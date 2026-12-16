@@ -1030,6 +1030,24 @@ body.in-room #fab{display:none!important}
 [role=radiogroup] .kopt:first-child{margin-top:2px}
 @media (max-width:699px){#vdock{left:12px;right:86px;transform:none;width:auto;bottom:calc(72px + env(safe-area-inset-bottom,0px))}body.in-room #vdock,body:not(:has(#fab:not([hidden]))) #vdock{right:12px}.stagewrap{margin:12px 0 0;border-radius:0}}
 @media (prefers-reduced-motion:reduce){.rxf{animation:rxfade 1.6s ease-out forwards}.rlive::before{animation:none}.rpg .rbar i{transition:none}}
+/* TMDB posters and credits */
+.poster .pimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .25s ease}
+body:not(.tmdb-on) .poster .pimg{display:none}
+body.tmdb-on .poster.img-on .pimg{opacity:1}
+body.tmdb-on .poster.img-on>:not(.pimg){visibility:hidden}
+.tmcard{display:flex;align-items:center;justify-content:space-between;gap:12px 16px;flex-wrap:wrap;margin:12px 16px 4px;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--soft)}
+.tmcard b{display:block}
+.tmcard p{margin:2px 0 0;color:var(--mute);font-size:14px;max-width:46ch}
+.tmcard .primary{margin:0}
+.credits{margin:8px 16px 28px;padding-top:16px;border-top:1px solid var(--line);color:var(--mute);font-size:13px}
+.credits h2{font-size:14px;color:var(--ink);margin:0 0 8px}
+.tmc{display:flex;align-items:center;gap:12px}
+.tmc p{margin:0;max-width:52ch}
+.tmlogo{height:12px;width:auto;flex:none}
+.tmname{color:var(--ink);flex:none}
+.credits .ghost{margin-top:4px}
+.tmsteps{margin:0 0 6px;padding-left:20px;display:grid;gap:6px;font-size:15px}
+@media (prefers-reduced-motion:reduce){.poster .pimg{transition:none}}
 </style>
 <nav id="tabs" aria-label="Main">
 <a href="#home" data-r="home" aria-label="Home"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 10.5 12 3.8l8.5 6.7V20a1 1 0 0 1-1 1h-5v-6.5h-5V21h-5a1 1 0 0 1-1-1z"/></svg></a>
@@ -2429,6 +2447,7 @@ function cleanReviews(d) {
 }
 const HEX = /^#[0-9a-f]{6}$/i;
 const GEN_RE = /^[\p{L}\p{N}][\p{L}\p{N} &'’\/-]{0,23}$/u;
+const TM_PP = /^\/[A-Za-z0-9_-]{4,80}\.(?:jpg|jpeg|png|webp)$/;
 function cleanFilm(d) {
   if (!isObj(d)) return null;
   const k = KINDS[d.k] ? d.k : 'film', ev = !!KINDS[k].ev;
@@ -2439,8 +2458,10 @@ function cleanFilm(d) {
   let y = Number.isInteger(d.y) && d.y >= (k === 'film' ? 1870 : -3000) && d.y <= 2100 && d.y !== 0 ? d.y : 0;
   if (ev && dt) y = +dt.slice(0, 4);
   const g = Array.isArray(d.g) ? [...new Set(d.g.map(x => { const v = String(x == null ? '' : x).trim().replace(/\s+/g, ' '); return k === 'film' ? GENRES.find(G => G.toLowerCase() === v.toLowerCase()) : GEN_RE.test(v) ? v.charAt(0).toUpperCase() + v.slice(1) : null; }).filter(Boolean))].slice(0, 4) : [];
+  const tmk = k === 'film' || k === 'tv';
   return { k, t, y, d: str(d.d, 80), g, s: str(d.s, 400), rt: Number.isInteger(d.rt) && d.rt > 0 && d.rt < 100000 ? d.rt : 0, c1: HEX.test(d.c1) ? d.c1 : '', c2: HEX.test(d.c2) ? d.c2 : '', at: num(d.at),
-    dt: ev ? dt : '', a, b, sc: k === 'sport' ? str(d.sc, 60) : '', sn: k === 'sport' ? str(d.sn, 30) : '' };
+    dt: ev ? dt : '', a, b, sc: k === 'sport' ? str(d.sc, 60) : '', sn: k === 'sport' ? str(d.sn, 30) : '',
+    tm: tmk && Number.isInteger(d.tm) && d.tm > 0 && d.tm < 1e9 ? d.tm : 0, pp: tmk && typeof d.pp === 'string' && TM_PP.test(d.pp) ? d.pp : '', pq: tmk ? num(d.pq) : 0 };
 }
 function cleanCom(c) {
   const fl = [], seen = new Set();
@@ -3589,6 +3610,31 @@ const lum = hex => { const n = parseInt(hex.slice(1), 16), c = [n >> 16, (n >> 8
 const dateLabel = dt => new Date(dt + 'T12:00:00Z').toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
 const yearOf = f => (f.dt ? dateLabel(f.dt) : f.y ? (f.y < 0 ? -f.y + ' BC' : String(f.y)) : '');
 function poster(id, f, mini) {
+  const el = posterArt(id, f, mini);
+  if (f.k !== 'film' && f.k !== 'tv') return el;
+  if (f.pp) addPosterImg(el, f.pp, mini);
+  else if (id) { el.dataset.fid = id; if (S.tmdb) wantPoster(id); }
+  return el;
+}
+function addPosterImg(el, pp, mini) {
+  if (el.querySelector('.pimg')) return;
+  const img = h('img', { class: 'pimg', alt: '', loading: 'lazy', decoding: 'async', referrerpolicy: 'no-referrer', src: tmImg(pp, mini ? 'w92' : 'w342'),
+    srcset: mini ? tmImg(pp, 'w92') + ' 1x, ' + tmImg(pp, 'w185') + ' 2x' : tmImg(pp, 'w185') + ' 185w, ' + tmImg(pp, 'w342') + ' 342w, ' + tmImg(pp, 'w500') + ' 500w',
+    sizes: mini ? null : '(max-width: 699px) 46vw, 240px' });
+  img.addEventListener('load', () => el.classList.add('img-on'));
+  img.addEventListener('error', () => { img.remove(); el.classList.remove('img-on'); });
+  el.append(img);
+}
+/* posters already on screen pick up a poster found since they were drawn, here or on someone else's phone */
+function patchPosters() {
+  if (!S.tmdb) return;
+  for (const el of D.querySelectorAll('.poster[data-fid]')) {
+    const id = el.dataset.fid, f = S.films.get(id);
+    if (f && f.pp) { el.removeAttribute('data-fid'); addPosterImg(el, f.pp, el.classList.contains('mini')); }
+    else if (f) wantPoster(id);
+  }
+}
+function posterArt(id, f, mini) {
   const k = f.k || 'film', [a, b] = posterColors(f, id), grad = 'linear-gradient(160deg,' + a + ',' + b + ')';
   const ini = (f.t.replace(/^(the|a|an)\s+/i, '').match(/[\p{L}\p{N}]/u) || ['?'])[0].toUpperCase();
   const el = h('span', { class: 'poster k-' + k + (mini ? ' mini' : '') + ((lum(a) + lum(b)) / 2 > 0.4 ? ' dk' : ''), 'aria-hidden': 'true' });
@@ -3659,7 +3705,7 @@ async function saveFilm(f) {
 /* ---------- finding real things to review in open databases ---------- */
 const getJSON = (url, signal) => fetch(url, { signal, credentials: 'omit', headers: { Accept: 'application/json' } }).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
 const inTime = (p, ms) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error('timeout')), ms))]);
-const SRC_NAME = { wp: 'Wikipedia and Wikidata', tvm: 'TVmaze', mb: 'MusicBrainz', ol: 'Open Library' };
+const SRC_NAME = { wp: 'Wikipedia and Wikidata', tvm: 'TVmaze', mb: 'MusicBrainz', ol: 'Open Library', tm: 'TMDB' };
 /* what to add to a Wikipedia search for each kind, how to recognise the right pages, and who made them on Wikidata */
 const WIKI = {
   film: { add: 'film', re: /\bfilms?\b|\bmovie\b/i, who: ['P57'] },
@@ -3767,7 +3813,7 @@ async function bookFind(k, q, signal) {
   });
 }
 async function catalogFind(k, q, signal) {
-  const order = { tv: [tvFind, wikiFind], album: [albumFind, wikiFind], book: [bookFind, wikiFind] }[k] || [wikiFind];
+  const order = { film: [tmdbFind, wikiFind], tv: [tmdbFind, tvFind, wikiFind], album: [albumFind, wikiFind], book: [bookFind, wikiFind] }[k] || [wikiFind];
   let ok = false, err = null;
   for (const fn of order) {
     try { const r = await fn(k, q, signal); ok = true; if (r.length) return r; }
@@ -3777,9 +3823,143 @@ async function catalogFind(k, q, signal) {
   return [];
 }
 function catalogDetails(k, c, signal) {
+  if (c.src === 'tm') return tmdbDetails(k, c, signal);
   if (c.src === 'wp') return wikiDetails(k, c, signal);
   if (c.src === 'tvm') return tvDetails(k, c, signal);
   return Promise.resolve({});
+}
+
+/* ---------- TMDB: posters and details for films and TV ----------
+   Free for non-commercial use with credit. The admin pastes a key once; it lives in the database, where only admins can
+   change it and only signed-in people can read it, so it never sits in the public code. */
+const TMDB_DOC = 'people/leto-config/cfg/tmdb';
+const TMDB_KEY = /^[a-f0-9]{32}$/i, TMDB_TOKEN = /^eyJ[\w-]+\.[\w-]+\.[\w-]+$/;
+const TMDB_LOGO = 'https://www.themoviedb.org/assets/2/v4/logos/v2/blue_short-8e7b30f73a4020692ccca9c88bafe5dcb6f8a62a4c6bc55cd9ba82bb2cd95f6c.svg';
+const tmImg = (pp, size) => 'https://image.tmdb.org/t/p/' + size + pp;
+const tmYear = d => (/^\d{4}/.test(d || '') ? +String(d).slice(0, 4) : 0);
+const tmNames = a => (Array.isArray(a) ? a : []).map(x => (x && typeof x.name === 'string' ? x.name.trim() : '')).filter(Boolean);
+function cleanTmdbKey(v) { v = String(v == null ? '' : v).trim(); return TMDB_KEY.test(v) || TMDB_TOKEN.test(v) ? v : ''; }
+function watchTmdb() {
+  if (S.tmdbSub || !S.db || !S.uid || !liveOK()) return;
+  S.tmdbSub = true;
+  try {
+    S.db.doc(TMDB_DOC).onSnapshot(snap => {
+      const k = snap.exists ? cleanTmdbKey(snap.data().k) : '';
+      if (k !== S.tmdb) { S.tmdb = k; posterQ.off = false; }
+      S.tmdbReady = true; schedule();
+    }, () => { S.tmdbReady = true; schedule(); });
+  } catch (e) { S.tmdbReady = true; }
+}
+function tmdbGet(path, params, signal, key) {
+  key = key || S.tmdb;
+  if (!key) return Promise.reject(new Error('nokey'));
+  const q = new URLSearchParams(Object.assign({ language: 'en-US' }, params || {})), bearer = TMDB_TOKEN.test(key);
+  if (!bearer) q.set('api_key', key);
+  return fetch('https://api.themoviedb.org/3' + path + '?' + q, { signal, credentials: 'omit', headers: bearer ? { Accept: 'application/json', Authorization: 'Bearer ' + key } : { Accept: 'application/json' } })
+    .then(r => { if (!r.ok) { const e = new Error('HTTP ' + r.status); e.status = r.status; throw e; } return r.json(); });
+}
+async function tmdbFind(k, q, signal) {
+  if (!S.tmdb || (k !== 'film' && k !== 'tv')) return [];
+  const tv = k === 'tv', path = tv ? '/search/tv' : '/search/movie';
+  let d = await tmdbGet(path, { query: q, include_adult: 'false', page: '1' }, signal);
+  let res = Array.isArray(d.results) ? d.results : [];
+  /* "dune 2021": if the whole thing finds nothing, try the title in that year */
+  const ym = q.match(/^(.*\S)\s+\(?((?:18|19|20)\d\d)\)?$/);
+  if (!res.length && ym) { d = await tmdbGet(path, { query: ym[1], include_adult: 'false', page: '1', [tv ? 'first_air_date_year' : 'primary_release_year']: ym[2] }, signal); res = Array.isArray(d.results) ? d.results : []; }
+  return res.filter(x => x && Number.isInteger(x.id) && x.id > 0 && (tv ? x.name : x.title)).slice(0, 8).map(x => {
+    const t = String(tv ? x.name : x.title).slice(0, 120), o = String((tv ? x.original_name : x.original_title) || ''), y = tmYear(tv ? x.first_air_date : x.release_date);
+    return { src: 'tm', tm: x.id, t, y, pp: TM_PP.test(x.poster_path || '') ? x.poster_path : '', meta: [y || '', o && o !== t ? o : ''].filter(Boolean).join(', ') };
+  });
+}
+async function tmdbDetails(k, c, signal) {
+  const tv = k === 'tv', d = await tmdbGet((tv ? '/tv/' : '/movie/') + c.tm, tv ? {} : { append_to_response: 'credits' }, signal);
+  const made = tv ? tmNames(d.created_by) : tmNames(((d.credits && d.credits.crew) || []).filter(x => x && x.job === 'Director'));
+  return {
+    y: tmYear(tv ? d.first_air_date : d.release_date), d: [...new Set(made)].slice(0, 2).join(' & '), g: tmNames(d.genres).slice(0, 4),
+    rt: tv ? (Number.isInteger(d.number_of_seasons) ? d.number_of_seasons : 0) : (Number.isInteger(d.runtime) ? d.runtime : 0),
+    pp: TM_PP.test(d.poster_path || '') ? d.poster_path : c.pp || '', tm: Number.isInteger(d.id) && d.id > 0 ? d.id : c.tm
+  };
+}
+/* films and shows added before TMDB was connected find their posters as people browse: a few at a time, title and year must match */
+const posterQ = { q: [], seen: new Set(), busy: false, n: 0, off: false };
+const tmNorm = x => String(x || '').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, ' ').trim();
+function wantPoster(id) {
+  if (posterQ.off || posterQ.seen.has(id) || posterQ.n >= 40 || !canPost()) return;
+  const f = S.films.get(id);
+  if (!f || f.pp || (f.pq && Date.now() - f.pq < 30 * DAY)) return;
+  posterQ.seen.add(id);
+  posterQ.q.push(id);
+  if (!posterQ.busy) { posterQ.busy = true; setTimeout(nextPoster, 250); }
+}
+async function nextPoster() {
+  const id = posterQ.q.shift();
+  if (!id || posterQ.off) { posterQ.busy = false; return; }
+  posterQ.n++;
+  try { await findPoster(id); } catch (e) { if (e && (e.status === 401 || e.status === 403)) posterQ.off = true; }
+  setTimeout(nextPoster, 350);
+}
+async function findPoster(id) {
+  const f = S.films.get(id);
+  if (!f || f.pp || !S.tmdb) return;
+  const tv = f.k === 'tv', want = tmNorm(f.t);
+  const d = await inTime(tmdbGet(tv ? '/search/tv' : '/search/movie', { query: f.t, include_adult: 'false', page: '1' }), 8000);
+  const hit = (Array.isArray(d.results) ? d.results : []).find(x => x && Number.isInteger(x.id) && x.id > 0
+    && (tmNorm(tv ? x.name : x.title) === want || tmNorm(tv ? x.original_name : x.original_title) === want)
+    && (!f.y || Math.abs(tmYear(tv ? x.first_air_date : x.release_date) - f.y) <= 1));
+  const ref = S.db.doc('films/' + id), snap = await ref.get();
+  if (!snap.exists) return;
+  const body = Object.assign({}, snap.data());
+  if (body.pp) return;
+  if (hit) body.tm = hit.id;
+  if (hit && TM_PP.test(hit.poster_path || '')) body.pp = hit.poster_path; else body.pq = Date.now();
+  await put(ref, body);
+}
+function connectTmdb() {
+  if (!S.owner || !liveOK()) return;
+  const inp = h('input', { id: 'tm-k', class: 'inp', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', placeholder: 'Paste your API key', value: S.tmdb || '' });
+  const err = h('p', { class: 'err', role: 'alert' }), go = h('button', { type: 'submit', class: 'primary', text: S.tmdb ? 'Save' : 'Connect' });
+  const off = S.tmdb ? h('button', { type: 'button', class: 'ghost danger', text: 'Turn off posters' }) : null;
+  const f = h('form', { class: 'joinf tmform' },
+    h('ol', { class: 'tmsteps' },
+      h('li', null, 'Make a free account at ', h('a', { href: 'https://www.themoviedb.org/signup', target: '_blank', rel: 'noopener noreferrer', text: 'themoviedb.org' }), '. It’s easiest on a computer.'),
+      h('li', null, 'Open ', h('a', { href: 'https://www.themoviedb.org/settings/api', target: '_blank', rel: 'noopener noreferrer', text: 'Settings, then API' }), ', and ask for a Developer key. Say Leto is a personal, non-commercial site.'),
+      h('li', { text: 'Copy the API Key (the short one) and paste it here.' })),
+    h('label', { class: 'lab', for: 'tm-k', text: 'TMDB API key' }), inp, err,
+    h('p', { class: 'fine', text: 'Everyone’s browser uses this key to load posters, so people signed in to Leto could find it, but it stays out of your public code. You can make a new one on TMDB any time.' }),
+    go, off);
+  f.addEventListener('submit', async e => {
+    e.preventDefault();
+    const k = cleanTmdbKey(inp.value);
+    if (!k) { err.textContent = 'That doesn’t look like a TMDB API key. It’s 32 letters and numbers.'; inp.focus(); return; }
+    go.disabled = true; err.textContent = 'Checking it with TMDB…';
+    try { await inTime(tmdbGet('/configuration', {}, null, k), 9000); }
+    catch (x) { go.disabled = false; err.textContent = x && (x.status === 401 || x.status === 403) ? 'TMDB didn’t accept that key. Check you copied all of it.' : 'Couldn’t reach TMDB. Check your connection and try again.'; return; }
+    try { await put(S.db.doc(TMDB_DOC), { k, by: S.uid, at: Date.now(), v: 1 }); }
+    catch (x) { go.disabled = false; err.textContent = ''; writeFailed(x); return; }
+    S.tmdb = k; posterQ.off = false;
+    closeDlg(); toast('TMDB is connected. Posters fill in as people browse.'); schedule();
+  });
+  if (off) off.addEventListener('click', async () => {
+    off.disabled = true;
+    try { await S.db.doc(TMDB_DOC).delete(); S.tmdb = ''; closeDlg(); toast('Posters are off.'); schedule(); } catch (x) { off.disabled = false; writeFailed(x); }
+  });
+  openDlg(h('div', null, dlgHead(S.tmdb ? 'TMDB' : 'Connect TMDB'), f), true);
+  setTimeout(() => inp.focus(), 60);
+}
+function tmdbCard() {
+  if (!liveOK() || !S.owner || !S.tmdbReady || S.tmdb) return null;
+  return h('section', { class: 'tmcard' },
+    h('div', null, h('b', { text: 'Show real posters' }), h('p', { text: 'Connect a free TMDB key and Leto shows posters and fills in details for films and TV. Only you see this.' })),
+    h('button', { type: 'button', class: 'primary', text: 'Connect TMDB', onclick: connectTmdb }));
+}
+function tmdbCredits() {
+  if (!S.tmdb) return null;
+  const logo = h('img', { class: 'tmlogo', src: TMDB_LOGO, alt: 'TMDB', loading: 'lazy', referrerpolicy: 'no-referrer' });
+  logo.addEventListener('error', () => logo.replaceWith(h('b', { class: 'tmname', text: 'TMDB' })));
+  return h('section', { class: 'credits', 'aria-label': 'Credits' }, h('h2', { text: 'Credits' }),
+    h('div', { class: 'tmc' }, logo, h('p', { text: 'Film and TV details and posters come from TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB.' })),
+    h('p', { class: 'fine', text: 'Other details come from Wikipedia, Wikidata, TVmaze, MusicBrainz and Open Library.' }),
+    S.owner ? h('button', { type: 'button', class: 'ghost', text: 'TMDB settings', onclick: connectTmdb }) : null);
 }
 function addFilm(q0, k0) {
   if (!needJoin()) return;
@@ -3797,7 +3977,7 @@ function addFilm(q0, k0) {
     };
     let seq = 0, timer = 0, ctl = null;
     const row = (c, shown) => {
-      const base = { k, t: c.t, y: c.y, d: c.d, g: c.g, rt: c.rt, dt: c.dt };
+      const base = { k, t: c.t, y: c.y, d: c.d, g: c.g, rt: c.rt, dt: c.dt, tm: c.tm, pp: c.pp };
       const f = cleanFilm(base);
       if (!f) return null;
       const id = filmId(f), have = S.films.has(id);
@@ -3809,7 +3989,7 @@ function addFilm(q0, k0) {
         let more = {};
         try { more = await inTime(catalogDetails(k, c), 7000); } catch (e) {}
         const full = Object.assign({}, base);
-        for (const key of ['y', 'd', 'rt', 'dt']) if (more[key]) full[key] = more[key];
+        for (const key of ['y', 'd', 'rt', 'dt', 'tm', 'pp']) if (more[key]) full[key] = more[key];
         if (more.g && more.g.length) full.g = more.g;
         const fid = await saveFilm(cleanFilm(full) || f);
         if (fid) { closeDlg(); W.location.hash = filmHref(fid); } else { btn.disabled = false; btn.textContent = 'Add'; }
@@ -6162,11 +6342,14 @@ const VIEWS = {
       v.inp = h('input', { type: 'search', id: 'fq', placeholder: 'Search reviews on Leto', 'aria-label': 'Search reviews', autocomplete: 'off' });
       v.inp.addEventListener('input', () => schedule());
       v.chips = h('div'); v.body = h('div');
-      v.root = h('div', null, vhead('Reviews', false, 'Rate and review anything', h('button', { type: 'button', class: 'primary', 'data-a': 'addfilm' }, 'Add something')), h('div', { class: 'row pad' }, h('label', { class: 'search' }, icon('search'), v.inp)), v.chips, v.body);
+      v.tmTop = h('div'); v.cred = h('div');
+      v.root = h('div', null, vhead('Reviews', false, 'Rate and review anything', h('button', { type: 'button', class: 'primary', 'data-a': 'addfilm' }, 'Add something')), v.tmTop, h('div', { class: 'row pad' }, h('label', { class: 'search' }, icon('search'), v.inp)), v.chips, v.body, v.cred);
     },
     update(v) {
       const q = v.inp.value.trim().toLowerCase(), K = v.kind, ok = id => K === 'all' || kindOf(id) === K;
       setKey(v.chips, K, () => kindChips(K, null, k => { v.kind = k; v.chips._k = ''; schedule(); }));
+      setKey(v.tmTop, [liveOK(), S.owner, S.tmdbReady, !!S.tmdb].join('|'), tmdbCard);
+      setKey(v.cred, [!!S.tmdb, S.owner].join('|'), tmdbCredits);
       const fol = (S.me && S.me.following) || {};
       const friendRevs = [];
       for (const [fid, rs] of S.idx.byFilm) if (ok(fid) && S.films.has(fid)) for (const r of rs) if (r.uid !== S.uid && (fol[r.uid] || mutual(r.uid)) && (r.r || r.t)) friendRevs.push(r);
@@ -6177,7 +6360,7 @@ const VIEWS = {
       const pool = [...S.films].filter(([id]) => ok(id));
       const hits = q ? pool.filter(([, f]) => [f.t, f.d, f.a, f.b, f.sn].join(' ').toLowerCase().includes(q)).slice(0, 24) : [];
       const label = K === 'all' ? '' : KINDS[K].pl.toLowerCase();
-      const tile = (id, f, kids) => h('a', { class: 'ptile', href: filmHref(id) }, poster(id, f), kids);
+      const tile = (id, f, kids) => h('a', { class: 'ptile', href: filmHref(id), title: filmName(f), 'aria-label': filmName(f) }, poster(id, f), kids);
       const sig = [K, q, hits.map(x => x[0]).join(), friendRevs.slice(0, 8).map(r => r.uid + r.fid + r.r + r.at).join(), pop.map(x => x[0] + x[1].n + x[1].avg).join(), rec.map(x => x.id).join(), myList.map(x => x[0] + x[1].r).join(), S.films.size, taste().t.size].join('|');
       setKey(v.body, sig, () => {
         if (q) return hits.length ? h('div', { class: 'pgrid' }, hits.map(([id, f]) => tile(id, f, h('small', { text: itemMeta(f) }))))
@@ -7136,6 +7319,8 @@ function chrome() {
   $('#railPost').hidden = !cp; $('#fab').hidden = !cp;
   D.body.classList.toggle('noai', !aiOK());
   D.body.classList.toggle('nolive', !liveOK());
+  D.body.classList.toggle('tmdb-on', !!S.tmdb);
+  patchPosters();
   D.body.classList.toggle('in-room', r === 'room');
   const onair = liveOK() && r !== 'radio' && r !== 'room' && [...RS.rooms.values()].some(onAir);
   for (const d of D.querySelectorAll('.dot.dr')) d.hidden = !onair;
@@ -7155,7 +7340,7 @@ function side() {
 }
 function afterIndex() {
   if (S.db && S.uid) watchPrefs();
-  if (S.live && S.db && S.uid) watchRadio();
+  if (S.live && S.db && S.uid) { watchRadio(); watchTmdb(); }
   if (S.me && canPost() && S.keyState === 'idle' && S.peopleReady) ensureKeys();
   if (S.prefsReady) { S.roomOff = !prefsNow().act; if (S.me && !S.roomOff && !S.roomState) roomStart(); }
   if (S.keyState === 'ready') {
