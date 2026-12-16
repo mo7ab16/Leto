@@ -1048,6 +1048,42 @@ body.tmdb-on .poster.img-on>:not(.pimg){visibility:hidden}
 .credits .ghost{margin-top:4px}
 .tmsteps{margin:0 0 6px;padding-left:20px;display:grid;gap:6px;font-size:15px}
 @media (prefers-reduced-motion:reduce){.poster .pimg{transition:none}}
+/* photos and videos in posts */
+.pmedia{display:grid;gap:2px;margin-top:10px;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--soft)}
+.pmedia.n2,.pmedia.n3,.pmedia.n4{grid-template-columns:1fr 1fr;aspect-ratio:16/9}
+.pmedia.n3,.pmedia.n4{grid-template-rows:minmax(0,1fr) minmax(0,1fr)}
+.pmedia.n3 .pm:first-child{grid-row:1/3}
+.pm{position:relative;display:block;width:100%;height:100%;min-height:0;margin:0;padding:0;border:0;border-radius:0;background:var(--soft) center/cover no-repeat;cursor:zoom-in;overflow:hidden}
+.pm img{display:block;width:100%;height:100%;object-fit:cover}
+.pmedia.n1 .pm img{height:auto;min-height:100px;max-height:520px}
+.pm.gone{min-height:110px;cursor:default;background-image:none!important}
+.pm.gone::after{content:'Photo unavailable';position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);font-size:14px}
+.pmedia .pvid{display:block;width:100%;max-height:520px;background:#000;object-fit:contain}
+.pmerr{display:flex;gap:10px;align-items:center;justify-content:center;padding:10px;font-size:14px;color:var(--mute);background:var(--bg)}
+.qmedia{display:flex;gap:2px;margin-top:8px;border-radius:10px;overflow:hidden;max-width:300px}
+.qm{position:relative;flex:1;aspect-ratio:1;background:var(--soft);overflow:hidden}
+.qm img{display:block;width:100%;height:100%;object-fit:cover}
+.qm .i{position:absolute;left:6px;bottom:6px;width:20px;height:20px;color:#fff;filter:drop-shadow(0 1px 2px rgb(0 0 0/.6))}
+.ptxt.mlab{color:var(--mute)}
+.cmb{width:40px;height:40px;padding:0;border-radius:50%;display:grid;place-items:center;color:var(--brand);border-color:transparent}
+.cmb:disabled{opacity:.4}
+.cbar .cmb{margin:0 0 0 -6px}
+.cmedia{display:flex;gap:8px;margin:10px 0 2px;overflow-x:auto;padding-bottom:2px}
+.cmi{position:relative;flex:none;width:104px;height:104px;border-radius:12px;overflow:hidden;background:var(--soft)}
+.cmi img,.cmi video{display:block;width:100%;height:100%;object-fit:cover}
+.cmx{position:absolute;top:5px;right:5px;width:28px;height:28px;padding:0;border-radius:50%;border:0;display:grid;place-items:center;background:rgb(0 0 0/.66);color:#fff}
+.cmx .i{width:16px;height:16px}
+.cmalt,.cmv{position:absolute;left:5px;bottom:5px;display:inline-flex;align-items:center;gap:3px;padding:3px 7px;border-radius:7px;border:0;background:rgb(0 0 0/.66);color:#fff;font-size:11px;font-weight:700;letter-spacing:.02em}
+.cmv .i{width:12px;height:12px}
+.altrow{margin-top:8px}
+.altrow .inp{width:100%}
+.cmnote{margin:8px 0 0;font-size:14px;color:var(--mute)}
+.cmnote.bad{color:#c8323c}
+.lb-prev,.lb-next{position:fixed;top:50%;transform:translateY(-50%)}
+.lb-prev{left:12px}
+.lb-next{right:12px}
+.lb-cap{position:fixed;left:16px;right:16px;bottom:18px;margin:0 auto;max-width:640px;color:#e8ecf5;font-size:14px;line-height:1.4;text-align:center}
+.lb-cap[hidden]{display:none}
 </style>
 <nav id="tabs" aria-label="Main">
 <a href="#home" data-r="home" aria-label="Home"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 10.5 12 3.8l8.5 6.7V20a1 1 0 0 1-1 1h-5v-6.5h-5V21h-5a1 1 0 0 1-1-1z"/></svg></a>
@@ -1503,6 +1539,7 @@ let sb = null, session = null, uid = null, email = '', myName = '', myPhoto = ''
 const ready = deferred();
 const NAMES = new Map(), PHOTOS = new Map();
 const PHOTO_BASE = BASE + '/storage/v1/object/public/avatars/';
+const POST_BASE = BASE + '/storage/v1/object/public/post-media/';
 const photoOk = (u, p) => typeof p === 'string' && p.startsWith(PHOTO_BASE + u + '/') && /^[A-Za-z0-9_-]{16,64}\.(webp|jpg|png)$/.test(p.slice(PHOTO_BASE.length + u.length + 1));
 const notePerson = (u, d) => {
   if (!d) return;
@@ -1794,7 +1831,7 @@ const userApi = Object.freeze({
   }
 });
 
-/* ---------- files: chat photos and videos (encrypted before they get here), and profile photos ---------- */
+/* ---------- files: chat photos and videos (encrypted before they get here), profile photos, and photos and videos in posts ---------- */
 function mapStoreErr(e) {
   const st = String((e && (e.statusCode || e.status)) || ''), m = String((e && (e.message || e.error)) || '');
   if (/bucket not found/i.test(m)) return fail('failed_precondition', 'Photos aren’t set up on this Leto yet. Whoever runs it needs to apply the latest database update.');
@@ -1806,6 +1843,9 @@ function mapStoreErr(e) {
   return fail('unavailable', 'Leto couldn’t reach its file storage. Try again.');
 }
 const MPATH = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\/[A-Za-z0-9_-]{20,64}$/;
+/* photos and videos in posts are public, like the posts they're in: one public link each, in the poster's own folder */
+const PPATH = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\/[A-Za-z0-9_-]{20,64}\.(?:jpg|png|webp|gif|mp4|webm|mov)$/;
+const POST_EXT = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/gif': 'gif', 'video/mp4': 'mp4', 'video/webm': 'webm', 'video/quicktime': 'mov' };
 const store = b => sb.storage.from(b);
 async function setPhoto(url) {
   const old = myPhoto;
@@ -1843,7 +1883,22 @@ const mediaApi = Object.freeze({
     await setPhoto(url);
     return url;
   },
-  async clearAvatar() { await setPhoto(''); }
+  async clearAvatar() { await setPhoto(''); },
+  maxPostVideo: 50 * 1024 * 1024,
+  async postUpload(blob) {
+    const ext = blob instanceof Blob ? POST_EXT[blob.type] : '';
+    if (!ext) throw fail('invalid_argument', 'That kind of file can’t be posted.');
+    if (blob.size > 50 * 1024 * 1024) throw fail('invalid_argument', 'That file is too big to post.');
+    const path = uid + '/' + rid() + rid() + '.' + ext;
+    await attempt(async () => { const { error } = await store('post-media').upload(path, blob, { contentType: blob.type, cacheControl: '31536000', upsert: false }); if (error) throw mapStoreErr(error); }, 3);
+    return { path, url: POST_BASE + path };
+  },
+  postUrl(path) { return typeof path === 'string' && PPATH.test(path) ? POST_BASE + path : ''; },
+  async postRemove(paths) {
+    const ok = [].concat(paths).filter(p => typeof p === 'string' && PPATH.test(p));
+    if (!ok.length) return;
+    try { await need(); await store('post-media').remove(ok); } catch (e) {}
+  }
 });
 
 /* ---------- who's online and who's typing; live rooms also pass small messages between the people in them ---------- */
@@ -2180,6 +2235,8 @@ const ICONS = {
   image: '<rect x="3.5" y="4.5" width="17" height="15" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="m4 17.5 5-5 4 4 2.5-2.5 4.5 4.5"/>',
   play: '<path d="M8 5.2v13.6L18.8 12z" fill="currentColor"/>',
   music: '<path d="M9 18V6.2l10-2.2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/>',
+  prev: '<path d="m14.5 5.5-6.5 6.5 6.5 6.5"/>',
+  next: '<path d="m9.5 5.5 6.5 6.5-6.5 6.5"/>',
   download: '<path d="M12 4v11"/><path d="m7.5 10.5 4.5 4.5 4.5-4.5"/><path d="M5 19.5h14"/>',
   repost: '<path d="M7 6.5h10.5V13"/><path d="m14.5 10 3 3 3-3"/><path d="M17 17.5H6.5V11"/><path d="m9.5 14-3-3-3 3"/>',
   like: '<path d="M12 20s-7.5-4.6-9-9.3C1.9 7.2 4.1 4.5 7.2 4.5c2 0 3.6 1.1 4.8 2.8 1.2-1.7 2.8-2.8 4.8-2.8 3.1 0 5.3 2.7 4.2 6.2C19.5 15.4 12 20 12 20z"/>',
@@ -2404,6 +2461,24 @@ function cleanProfile(d) {
     following: cleanMap(o.following, 5000), likes: cleanMap(o.likes, 5000), pk: cleanJwk(o.pk), song: cleanSong(o.song)
   };
 }
+/* photos and videos in posts: files in the poster's own public folder, described by their size, a tiny blurred preview and an optional description */
+const POST_MEDIA = 4, MAX_POST_VIDEO = 50 * 1024 * 1024;
+const PPATH = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\/[A-Za-z0-9_-]{20,64}\.(?:jpg|png|webp|gif|mp4|webm|mov)$/;
+function cleanPostMedia(a, uid) {
+  if (!Array.isArray(a)) return [];
+  const dim = x => (Number.isInteger(x) && x > 0 && x <= 20000 ? x : 0), mine = x => typeof x === 'string' && PPATH.test(x) && x.startsWith(uid + '/');
+  const out = [];
+  for (const o of a.slice(0, POST_MEDIA)) {
+    if (!isObj(o) || !mine(o.p) || !MEDIA_T[o.t]) continue;
+    const m = { p: o.p, t: o.t, w: dim(o.w), h: dim(o.h), alt: str(o.alt, 420), pv: typeof o.pv === 'string' && o.pv.length <= 4000 && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(o.pv) ? o.pv : '' };
+    if (MEDIA_T[o.t] === 'v') { m.d = typeof o.d === 'number' && o.d > 0 && o.d < 36000 ? Math.round(o.d) : 0; m.th = mine(o.th) && /\.(?:jpg|webp)$/.test(o.th) ? o.th : ''; }
+    out.push(m);
+  }
+  const v = out.find(m => MEDIA_T[m.t] === 'v');
+  return v ? [v] : out;
+}
+const mediaLabel = p => { const md = p && p.md; return !md || !md.length ? '' : MEDIA_T[md[0].t] === 'v' ? '🎥 Video' : md.length > 1 ? '📷 ' + md.length + ' photos' : '📷 Photo'; };
+const postMediaOK = () => !!(S.media && S.media.postUpload && S.media.postUrl);
 function cleanPost(uid, id, d) {
   if (!isObj(d) || !ID_RE.test(id)) return null;
   const ref = v => (typeof v === 'string' && ID_RE.test(v) ? v : null);
@@ -2412,8 +2487,9 @@ function cleanPost(uid, id, d) {
     film: typeof d.film === 'string' && SLUG_RE.test(d.film) ? d.film : null, rate: Number.isInteger(d.rate) && d.rate >= 1 && d.rate <= 10 ? d.rate : 0,
     game: typeof d.game === 'string' && SLUG_RE.test(d.game) && lgOf(d.game) ? d.game : null, gx: null };
   if (p.game) p.gx = cleanSnap(d.gx);
-  if (p.repost) { p.text = ''; p.reply = null; p.quote = null; p.ai = false; p.film = null; p.game = null; p.gx = null; }
-  else if (!p.text.trim() && !p.film) return null;
+  p.md = ai ? [] : cleanPostMedia(d.md, uid);
+  if (p.repost) { p.text = ''; p.reply = null; p.quote = null; p.ai = false; p.film = null; p.game = null; p.gx = null; p.md = []; }
+  else if (!p.text.trim() && !p.film && !p.md.length) return null;
   return p;
 }
 function cleanDigest(d) {
@@ -3141,11 +3217,12 @@ async function publish(f) {
   const id = newId();
   const body = { text: f.text || '', at: Date.now(), reply: f.reply || null, quote: f.quote || null, repost: f.repost || null, ai: !!f.ai };
   if (f.film) { body.film = f.film; if (f.rate) body.rate = f.rate; }
+  if (f.md && f.md.length) body.md = f.md;
   if (f.game) { body.game = f.game; const g = findGame(f.game); if (g) body.gx = { h: g.h, a: g.a, hi: g.hi, ai: g.ai, hs: g.hs, as: g.as, st: g.st, clk: g.clk, t: g.t, ti: g.ti, res: g.res }; }
   const p = cleanPost(S.uid, id, body);
   S.local.set(id, p); schedule();
   try { await put(S.db.doc('people/' + S.uid + '/posts/' + id), body); }
-  catch (e) { S.local.delete(id); writeFailed(e); throw e; }
+  catch (e) { S.local.delete(id); writeFailed(e); if (e && typeof e === 'object') e.reported = true; throw e; }
   saveMe(m => { m.lastPostAt = body.at; });
   return p;
 }
@@ -3211,7 +3288,7 @@ async function removePost(p) {
   const ok = await ask({ title: 'Delete post?', body: p.uid === S.uid ? 'This can’t be undone. Replies to it stay up.' : 'You’re removing someone else’s post as an admin. This can’t be undone.', ok: 'Delete', danger: true });
   if (!ok) return;
   S.hidden.add(p.id); S.local.delete(p.id); schedule();
-  try { await S.db.doc('people/' + p.uid + '/posts/' + p.id).delete(); toast('Post deleted.'); }
+  try { await S.db.doc('people/' + p.uid + '/posts/' + p.id).delete(); toast('Post deleted.'); if (p.md && p.md.length) dropPostMedia(p.md); }
   catch (e) { S.hidden.delete(p.id); writeFailed(e); }
 }
 
@@ -5537,8 +5614,8 @@ function fillPost(el, it) {
   const p = it.p, w = who(authorOf(p));
   const k = { lc: nLikes(p.id), rc: nReplies(p.id), sc: nReposts(p.id), on: liked(p.id), rp: !!myRepostOf(p.id) };
   const q = p.quote ? S.idx.posts.get(p.quote) : null, parent = p.reply ? S.idx.posts.get(p.reply) : null, f = p.film ? S.films.get(p.film) : null;
-  const sig = [p.id, p.text, k.lc, k.rc, k.sc, k.on, k.rp, w.name, w.avatar, w.handle, it.by ? who(it.by).name : '', it.mode, it.link, it.why || '', ago(p.at), S.pending.has(p.id), canDelete(p),
-    q ? q.text + who(authorOf(q)).name : p.quote ? 'gone' : '', parent ? who(authorOf(parent)).handle : '', S.idx.byHandle.size, f ? f.t + f.c1 : '', p.game ? (g => (g ? [g.hs, g.as, g.st, g.clk, g.res, freshLive(g)].join() : '-'))(findGame(p.game)) : ''].join('\u0001');
+  const sig = [p.id, p.text, (p.md || []).map(m => m.p).join(), k.lc, k.rc, k.sc, k.on, k.rp, w.name, w.avatar, w.handle, it.by ? who(it.by).name : '', it.mode, it.link, it.why || '', ago(p.at), S.pending.has(p.id), canDelete(p),
+    q ? q.text + who(authorOf(q)).name + (q.md || []).length : p.quote ? 'gone' : '', parent ? who(authorOf(parent)).handle : '', S.idx.byHandle.size, f ? f.t + f.c1 : '', p.game ? (g => (g ? [g.hs, g.as, g.st, g.clk, g.res, freshLive(g)].join() : '-'))(findGame(p.game)) : ''].join('\u0001');
   if (el._sig !== sig) {
     el._sig = sig;
     el.className = 'post ' + (it.mode || 'feed') + (it.link ? ' linked' : '') + (p.ai ? ' is-ai' : '');
@@ -5562,7 +5639,8 @@ function postParts(it, k, q, parent) {
     const ph = parent ? who(authorOf(parent)).handle : '';
     body.append(h('div', { class: 'rto' }, 'Replying to ', ph ? h('a', { href: '#post-' + p.reply, text: '@' + ph }) : 'a deleted post'));
   }
-  body.append(h('div', { class: 'ptxt' }, rich(p.text)));
+  if (p.text || !(p.md && p.md.length)) body.append(h('div', { class: 'ptxt' }, rich(p.text)));
+  if (p.md && p.md.length) body.append(postMedia(p));
   if (p.film) body.append(filmCard(p.film, p.rate));
   if (p.game) body.append(gameCard(p.game, p.gx));
   if (p.quote) body.append(quoteCard(q));
@@ -5584,7 +5662,8 @@ function filmCard(id, rate) {
 function quoteCard(q) {
   if (!q) return h('div', { class: 'qt gone', text: 'This post isn’t available.' });
   const a = authorOf(q), w = who(a);
-  return h('a', { class: 'qt', href: '#post-' + q.id }, h('div', { class: 'ph' }, avatar(a, 's24'), h('b', { text: w.name }), h('span', { class: 'hd', text: '@' + w.handle + ' · ' + ago(q.at) })), h('div', { class: 'ptxt', text: q.text }));
+  return h('a', { class: 'qt', href: '#post-' + q.id }, h('div', { class: 'ph' }, avatar(a, 's24'), h('b', { text: w.name }), h('span', { class: 'hd', text: '@' + w.handle + ' · ' + ago(q.at) })),
+    q.text ? h('div', { class: 'ptxt', text: q.text }) : h('div', { class: 'ptxt mlab', text: mediaLabel(q) }), quoteThumbs(q));
 }
 function actionBar(p, k) {
   const b = (cls, act, ic, n, label, extra) => h('button', Object.assign({ type: 'button', class: 'act ' + cls, 'data-a': act, 'aria-label': label }, extra || {}), icon(ic), n == null ? null : h('span', { text: n ? String(n) : '' }));
@@ -5643,14 +5722,14 @@ function followBtn(uid) {
 const NT = { reply: ['reply', 'replied to your post'], quote: ['quote', 'quoted your post'], mention: ['at', 'mentioned you'], like: ['like', 'liked your post'], repost: ['repost', 'reposted your post'], follow: ['user', 'followed you'], comment: ['reply', 'commented on your thread'] };
 function fillNote(el, x) {
   const w = who(x.who), fresh = x.at > ((V && V.seen) || 0);
-  const sig = [w.name, w.avatar, x.p ? x.p.text : x.t ? x.t.ti : '', ago(x.at), fresh].join('|');
+  const sig = [w.name, w.avatar, x.p ? x.p.text + mediaLabel(x.p) : x.t ? x.t.ti : '', ago(x.at), fresh].join('|');
   if (el._sig === sig) return;
   el._sig = sig;
   el.className = 'nt' + (fresh ? ' new' : '');
   el._go = x.type === 'follow' ? profHref(x.who) : x.t ? '#t-' + x.t.id : x.p ? '#post-' + x.p.id : '#home';
   el.replaceChildren(h('div', { class: 'ni ' + NT[x.type][0] }, icon(NT[x.type][0])), h('div', null,
     h('div', { class: 'who' }, h('a', { class: 'ava', href: profHref(x.who), tabindex: '-1', 'aria-hidden': 'true' }, avatar(x.who, 's32')), h('span', null, h('b', { text: w.name }), ' ' + NT[x.type][1]), h('time', { text: ago(x.at) })),
-    x.t ? h('div', { class: 'snip', text: x.t.ti }) : x.p && x.type !== 'follow' ? h('div', { class: 'snip', text: x.p.text || (x.p.film && S.films.get(x.p.film) ? filmName(S.films.get(x.p.film)) : '') }) : null));
+    x.t ? h('div', { class: 'snip', text: x.t.ti }) : x.p && x.type !== 'follow' ? h('div', { class: 'snip', text: x.p.text || mediaLabel(x.p) || (x.p.film && S.films.get(x.p.film) ? filmName(S.films.get(x.p.film)) : '') }) : null));
 }
 
 /* ---------- composer ---------- */
@@ -5692,6 +5771,178 @@ function mentions(ta, box) {
     else if (e.key === 'Escape') { e.stopPropagation(); close(); }
   });
 }
+
+/* ---------- photos and videos in posts ---------- */
+function mediaPicker(onChange) {
+  const pk = { files: [], altAt: -1 };
+  const input = h('input', { type: 'file', accept: 'image/*,video/*', multiple: true, hidden: true, tabindex: '-1', 'aria-hidden': 'true' });
+  const btn = h('button', { type: 'button', class: 'ghost cmb', 'aria-label': 'Add photos or a video', title: 'Add photos or a video' }, icon('image'));
+  const strip = h('div', { class: 'cmedia', hidden: true }), altRow = h('div', { class: 'altrow', hidden: true });
+  const note = h('p', { class: 'cmnote', role: 'status', 'aria-live': 'polite', hidden: true });
+  pk.say = (m, bad) => { note.textContent = m || ''; note.hidden = !m; note.classList.toggle('bad', !!bad); };
+  pk.lock = on => { pk.locked = on; paint(); };
+  const paint = () => {
+    const n = pk.files.length;
+    strip.hidden = !n;
+    strip.replaceChildren(...pk.files.map((x, i) => h('div', { class: 'cmi' },
+      x.kind === 'v' ? h('video', { src: x.url, muted: true, playsinline: true, preload: 'metadata', 'aria-hidden': 'true' }) : h('img', { src: x.url, alt: '' }),
+      h('button', { type: 'button', class: 'cmx', disabled: !!pk.locked, 'aria-label': x.kind === 'v' ? 'Remove the video' : 'Remove photo ' + (i + 1), onclick: () => {
+        URL.revokeObjectURL(x.url); pk.files.splice(pk.files.indexOf(x), 1); pk.altAt = -1; pk.say(''); paint(); onChange();
+      } }, icon('close')),
+      x.kind === 'v' ? h('span', { class: 'cmv' }, icon('play'), 'Video')
+        : h('button', { type: 'button', class: 'cmalt' + (x.alt ? ' on' : ''), disabled: !!pk.locked, 'aria-expanded': pk.altAt === i ? 'true' : 'false', 'aria-label': (x.alt ? 'Edit the description of photo ' : 'Describe photo ') + (i + 1), onclick: () => { pk.altAt = pk.altAt === i ? -1 : i; paint(); const f = altRow.querySelector('input'); if (f) f.focus(); } }, x.alt ? 'ALT ✓' : 'ALT'))));
+    const a = pk.files[pk.altAt];
+    altRow.hidden = !a;
+    if (a) {
+      const f = h('input', { class: 'inp', type: 'text', maxlength: '420', value: a.alt || '', disabled: !!pk.locked, placeholder: 'Describe photo ' + (pk.altAt + 1) + ' for people who can’t see it', 'aria-label': 'Description of photo ' + (pk.altAt + 1) });
+      f.addEventListener('input', () => { a.alt = f.value; const b = strip.querySelectorAll('.cmalt')[pk.files.filter(x => x.kind !== 'v').indexOf(a)]; if (b) { b.textContent = f.value.trim() ? 'ALT ✓' : 'ALT'; b.classList.toggle('on', !!f.value.trim()); } });
+      f.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); pk.altAt = -1; paint(); } });
+      altRow.replaceChildren(f);
+    } else altRow.replaceChildren();
+    btn.disabled = !!pk.locked || n >= POST_MEDIA || pk.files.some(x => x.kind === 'v');
+  };
+  pk.add = list => {
+    pk.say('');
+    for (const f of list) {
+      const k = fileKind(f);
+      if (!k) { pk.say('Only photos and videos can go in a post.', true); continue; }
+      if (k === 'v' ? pk.files.length : pk.files.some(x => x.kind === 'v')) { pk.say('A post can have one video, or up to 4 photos.', true); continue; }
+      if (pk.files.length >= POST_MEDIA) { pk.say('A post can have up to 4 photos.', true); break; }
+      if (k === 'v' && f.size > MAX_POST_VIDEO) { pk.say('Videos can be up to 50 MB. Try a shorter clip.', true); continue; }
+      if (k === 'i' && f.type === 'image/gif' && f.size > MAX_GIF) { pk.say('GIFs can be up to 8 MB.', true); continue; }
+      pk.files.push({ f, kind: k, url: URL.createObjectURL(f), alt: '' });
+    }
+    paint(); onChange();
+  };
+  pk.clear = () => { for (const x of pk.files) URL.revokeObjectURL(x.url); pk.files = []; pk.altAt = -1; pk.say(''); paint(); };
+  btn.addEventListener('click', () => input.click());
+  input.addEventListener('change', () => { pk.add([...input.files]); input.value = ''; });
+  return Object.assign(pk, { input, btn, strip, altRow, note });
+}
+/* a video's size and length, a tiny blurred preview, and a still frame to show until someone presses play */
+function prepPostVideo(f) {
+  if (f.size > MAX_POST_VIDEO) return Promise.reject(new Error('Videos can be up to 50 MB. Try a shorter clip.'));
+  const t = MEDIA_T[f.type] === 'v' ? f.type : /\.mov$/i.test(f.name || '') ? 'video/quicktime' : /\.webm$/i.test(f.name || '') ? 'video/webm' : 'video/mp4';
+  return new Promise(res => {
+    const vd = D.createElement('video'), url = URL.createObjectURL(f);
+    let done = false;
+    const fin = async ok => {
+      if (done) return;
+      done = true;
+      const w = ok ? vd.videoWidth : 0, hh = ok ? vd.videoHeight : 0, d = ok && isFinite(vd.duration) ? vd.duration : 0;
+      let pv = '', poster = null;
+      if (w && hh) {
+        pv = tinyPv(vd, w, hh);
+        try {
+          const sc = Math.min(1, 720 / Math.max(w, hh)), cv = D.createElement('canvas');
+          cv.width = Math.max(1, Math.round(w * sc)); cv.height = Math.max(1, Math.round(hh * sc));
+          cv.getContext('2d').drawImage(vd, 0, 0, cv.width, cv.height);
+          poster = await toBlob(cv, 'image/jpeg', 0.8);
+        } catch (e) { poster = null; }
+      }
+      vd.removeAttribute('src'); vd.load(); URL.revokeObjectURL(url);
+      res({ t, w, h: hh, d, pv, poster: poster && poster.type === 'image/jpeg' && poster.size < 600000 ? poster : null });
+    };
+    vd.muted = true; vd.playsInline = true; vd.preload = 'auto';
+    vd.addEventListener('loadeddata', () => { try { vd.currentTime = Math.min(0.5, (vd.duration || 1) / 3); } catch (e) { fin(true); } });
+    vd.addEventListener('seeked', () => fin(true));
+    vd.addEventListener('error', () => fin(false));
+    setTimeout(() => fin(!!vd.videoWidth), 6000);
+    vd.src = url;
+  });
+}
+async function uploadPostMedia(files, say) {
+  const out = [];
+  try {
+    for (let i = 0; i < files.length; i++) {
+      const x = files[i];
+      say(x.kind === 'v' ? 'Uploading your video. Keep Leto open until it’s posted.' : files.length > 1 ? 'Uploading photo ' + (i + 1) + ' of ' + files.length + '…' : 'Uploading your photo…');
+      if (x.kind === 'v') {
+        const pr = await prepPostVideo(x.f);
+        const up = await S.media.postUpload(x.f.type === pr.t ? x.f : new Blob([x.f], { type: pr.t }));
+        const m = { p: up.path, t: pr.t, w: pr.w, h: pr.h };
+        if (pr.d) m.d = Math.round(pr.d);
+        if (pr.pv) m.pv = pr.pv;
+        out.push(m);
+        if (pr.poster) { try { m.th = (await S.media.postUpload(pr.poster)).path; } catch (e) {} }
+      } else {
+        const pr = await prepPhoto(x.f);
+        const up = await S.media.postUpload(pr.blob.type === pr.t ? pr.blob : new Blob([pr.blob], { type: pr.t }));
+        const m = { p: up.path, t: pr.t, w: pr.w, h: pr.h }, alt = String(x.alt || '').trim().slice(0, 420);
+        if (pr.pv) m.pv = pr.pv;
+        if (alt) m.alt = alt;
+        out.push(m);
+      }
+    }
+  } catch (e) { dropPostMedia(out); throw e; }
+  return out;
+}
+function dropPostMedia(md) { if (S.media && S.media.postRemove) Promise.resolve(S.media.postRemove(md.flatMap(m => [m.p, m.th].filter(Boolean)))).catch(() => {}); }
+/* in a post: one photo at its own shape, two to four in a grid, or a video that only downloads when someone presses play */
+function postMedia(p) {
+  const md = p.md || [], n = md.length;
+  if (!n || !postMediaOK()) return null;
+  const url = path => S.media.postUrl(path);
+  if (MEDIA_T[md[0].t] === 'v') {
+    const m = md[0];
+    const v = h('video', { class: 'pvid', src: url(m.p), controls: true, playsinline: true, preload: 'none', poster: (m.th && url(m.th)) || m.pv || null, 'aria-label': m.alt || 'Video' + (m.d ? ', ' + fmtDur(m.d) : '') });
+    if (m.w && m.h) v.style.aspectRatio = m.w + ' / ' + m.h;
+    const box = h('div', { class: 'pmedia n1 vid' }, v);
+    v.addEventListener('error', () => { if (!box.querySelector('.pmerr')) box.append(h('div', { class: 'pmerr' }, h('span', { text: 'This video can’t play here.' }), h('a', { href: url(m.p), target: '_blank', rel: 'noopener noreferrer', text: 'Open it' }))); }, { once: true });
+    return box;
+  }
+  const box = h('div', { class: 'pmedia n' + n });
+  md.forEach((m, i) => {
+    const img = h('img', { src: url(m.p), alt: '', loading: 'lazy', decoding: 'async' });
+    if (n === 1 && m.w && m.h) { img.width = m.w; img.height = m.h; }
+    const b = h('button', { type: 'button', class: 'pm', 'aria-label': (m.alt || 'Photo') + (n > 1 ? ', ' + (i + 1) + ' of ' + n : '') + '. Open it larger', onclick: () => openPostPhotos(md, i) }, img);
+    if (m.pv) b.style.backgroundImage = 'url("' + m.pv + '")';
+    img.addEventListener('error', () => { img.remove(); b.classList.add('gone'); b.disabled = true; }, { once: true });
+    box.append(b);
+  });
+  return box;
+}
+function quoteThumbs(q) {
+  if (!q.md || !q.md.length || !postMediaOK()) return null;
+  const v = MEDIA_T[q.md[0].t] === 'v';
+  return h('div', { class: 'qmedia', 'aria-hidden': 'true' }, q.md.map(m => h('span', { class: 'qm' + (v ? ' v' : '') },
+    v ? (m.th ? h('img', { src: S.media.postUrl(m.th), alt: '', loading: 'lazy' }) : null) : h('img', { src: S.media.postUrl(m.p), alt: '', loading: 'lazy' }), v ? icon('play') : null)));
+}
+function openPostPhotos(md, start) {
+  const lb = h('dialog', { class: 'lightbox', 'aria-label': md.length > 1 ? 'Photos' : 'Photo' });
+  const img = h('img', { alt: '' }), cap = h('p', { class: 'lb-cap' });
+  let at = start;
+  const go = d => { const n = at + d; if (n >= 0 && n < md.length) { at = n; show(); } };
+  const prev = md.length > 1 ? h('button', { type: 'button', class: 'lb-b lb-prev', 'aria-label': 'Previous photo', onclick: e => { e.stopPropagation(); go(-1); } }, icon('prev')) : null;
+  const next = md.length > 1 ? h('button', { type: 'button', class: 'lb-b lb-next', 'aria-label': 'Next photo', onclick: e => { e.stopPropagation(); go(1); } }, icon('next')) : null;
+  const show = () => {
+    const m = md[at];
+    img.src = S.media.postUrl(m.p); img.alt = m.alt || 'Photo' + (md.length > 1 ? ' ' + (at + 1) + ' of ' + md.length : '');
+    cap.textContent = m.alt || ''; cap.hidden = !m.alt;
+    if (prev) { prev.hidden = at === 0; next.hidden = at === md.length - 1; }
+  };
+  const close = () => lb.close();
+  lb.append(img, cap, prev, next, h('div', { class: 'lb-bar' },
+    h('button', { type: 'button', class: 'lb-b', 'aria-label': 'Save photo', title: 'Save photo', onclick: () => savePostPhoto(md[at]) }, icon('download')),
+    h('button', { type: 'button', class: 'lb-b', 'aria-label': 'Close', title: 'Close', onclick: close }, icon('close'))));
+  lb.addEventListener('click', e => { if (e.target === lb || e.target === img) close(); });
+  lb.addEventListener('keydown', e => { if (e.key === 'ArrowLeft') go(-1); else if (e.key === 'ArrowRight') go(1); });
+  let tx = null;
+  lb.addEventListener('touchstart', e => { tx = e.touches.length === 1 ? e.touches[0].clientX : null; }, { passive: true });
+  lb.addEventListener('touchend', e => { if (tx == null) return; const dx = e.changedTouches[0].clientX - tx; tx = null; if (Math.abs(dx) > 50) go(dx < 0 ? 1 : -1); }, { passive: true });
+  lb.addEventListener('close', () => lb.remove());
+  D.body.append(lb); show(); lb.showModal();
+}
+async function savePostPhoto(m) {
+  const url = S.media.postUrl(m.p), name = 'leto-photo.' + (m.p.split('.').pop() || 'jpg');
+  try {
+    const r = await fetch(url, { credentials: 'omit' });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const u = URL.createObjectURL(await r.blob()), a = h('a', { href: u, download: name });
+    D.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(u), 4000);
+  } catch (e) { W.open(url, '_blank', 'noopener'); }
+}
 function composer(o) {
   const c = {};
   const ta = h('textarea', { class: 'cta', rows: '1', id: o.id || null, placeholder: o.reply ? 'Post your reply' : o.quote ? 'Add a comment' : o.game ? 'What do you make of it?' : 'What’s happening?', 'aria-label': o.reply ? 'Write a reply' : 'Write a post', maxlength: '1200' });
@@ -5701,14 +5952,16 @@ function composer(o) {
   const aiBtn = h('button', { type: 'button', class: 'ghost ai ai-only', title: 'Write with Leto AI' }, icon('spark'), aiLabel);
   const mbox = h('div', { class: 'mbox', hidden: true, role: 'listbox', 'aria-label': 'Mention someone' });
   const sugg = h('div', { class: 'sugg', hidden: true });
+  const pm = postMediaOK() ? mediaPicker(() => sync()) : null;
   const form = h('form', { class: 'composer' + (o.big ? ' big' : '') }, h('span', { class: 'ava' }, avatar(S.uid)),
-    h('div', null, ta, mbox, o.quote ? quoteCard(S.idx.posts.get(o.quote)) : null, o.game ? gameCard(o.game) : null, sugg, h('div', { class: 'cbar' }, aiBtn, h('span', { class: 'grow' }), count, go)));
-  Object.assign(c, { ta, sugg, form });
+    h('div', null, ta, mbox, pm ? [pm.strip, pm.altRow] : null, o.quote ? quoteCard(S.idx.posts.get(o.quote)) : null, o.game ? gameCard(o.game) : null, sugg, pm ? pm.note : null,
+      h('div', { class: 'cbar' }, pm ? [pm.btn, pm.input] : null, aiBtn, h('span', { class: 'grow' }), count, go)));
+  Object.assign(c, { ta, sugg, form, pm });
   const sync = () => {
     const n = [...ta.value].length, left = LIMIT - n;
     count.textContent = n ? String(left) : '';
     count.className = 'count' + (left < 0 ? ' over' : left < 20 ? ' warn' : '');
-    go.disabled = !ta.value.trim() || left < 0 || !!c.busy;
+    go.disabled = (!ta.value.trim() && !(pm && pm.files.length)) || left < 0 || !!c.busy;
     aiLabel.textContent = ta.value.trim() ? 'Rewrite' : 'Ideas';
     ta.style.height = 'auto';
     ta.style.height = Math.min(ta.scrollHeight + 2, 480) + 'px';
@@ -5721,16 +5974,24 @@ function composer(o) {
   ta.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); form.requestSubmit(); } });
   form.addEventListener('submit', async e => {
     e.preventDefault();
-    const text = ta.value.trim();
-    if (!text || [...text].length > LIMIT || c.busy || !needJoin()) return;
+    const text = ta.value.trim(), has = !!(pm && pm.files.length);
+    if ((!text && !has) || [...text].length > LIMIT || c.busy || !needJoin()) return;
     c.busy = true; sync();
+    if (pm) pm.lock(true);
+    let md = [];
     try {
-      const p = await publish({ text, reply: o.reply || null, quote: o.quote || null, game: o.game || null });
+      if (has) md = await uploadPostMedia(pm.files, m => pm.say(m));
+      const p = await publish({ text, reply: o.reply || null, quote: o.quote || null, game: o.game || null, md });
       c.set(''); sugg.hidden = true;
+      if (pm) pm.clear();
       const asks = AI_RE.test(text);
       if (asks) aiReply(p.id);
       if (o.done) o.done(p, asks);
-    } catch (err) { /* already reported */ }
+    } catch (err) {
+      if (md.length) dropPostMedia(md);
+      if (pm) pm.say(err && err.message && !err.reported ? err.message : '', true);
+    }
+    if (pm) pm.lock(false);
     c.busy = false; sync();
   });
   if (o.prefill) ta.value = o.prefill;
@@ -8337,7 +8598,7 @@ function act(btn) {
   switch (a) {
     case 'reply': if (p) compose({ reply: p.id }); break;
     case 'repost': if (p && needJoin()) openMenu(btn, [{ icon: 'repost', label: myRepostOf(p.id) ? 'Undo repost' : 'Repost', fn: () => toggleRepost(p) }, { icon: 'quote', label: 'Quote', fn: () => compose({ quote: p.id }) }]); break;
-    case 'pmenu': if (p) openMenu(btn, [{ icon: 'copy', label: 'Copy text', fn: () => copyText(p.text) }].concat(canDelete(p) ? [{ icon: 'trash', label: p.uid === S.uid ? 'Delete post' : 'Remove post', danger: true, fn: () => removePost(p) }] : [])); break;
+    case 'pmenu': if (p) openMenu(btn, (p.text ? [{ icon: 'copy', label: 'Copy text', fn: () => copyText(p.text) }] : []).concat(canDelete(p) ? [{ icon: 'trash', label: p.uid === S.uid ? 'Delete post' : 'Remove post', danger: true, fn: () => removePost(p) }] : [])); break;
     case 'like': if (p) toggleLike(p.id); break;
     case 'explain': if (p) explain(p.id); break;
     case 'xclose': { const x = p && S.explains.get(p.id); if (x) { x.open = false; schedule(); } break; }
@@ -8398,7 +8659,7 @@ D.addEventListener('click', e => {
   if (S.emo && !S.emo.contains(t) && !t.closest('[data-emo],[data-m=rxp]')) closeEmoji();
   const btn = t.closest('[data-a]');
   if (btn && !btn.disabled) { act(btn); return; }
-  if (t.closest('a,button,input,textarea,select,label,form,.xp,dialog')) return;
+  if (t.closest('a,button,input,textarea,select,label,form,.xp,dialog,video')) return;
   const post = t.closest('article.post');
   if (post && post._p && !post.classList.contains('focal') && !String(W.getSelection ? W.getSelection() : '').length) { W.location.hash = '#post-' + post._p.id; return; }
   const row = t.closest('.nt,.th');
