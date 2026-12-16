@@ -98,6 +98,7 @@ a{color:inherit;text-decoration:none}img{max-width:100%}
 <a href="#messages" data-r="messages"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5h12v8.5H9.5L6 17v-3H4z"/><path d="M16 9.5h4v8.5h-2v3l-3.5-3H10V14"/></svg><span>Messages</span><i class="dot dm" hidden></i></a>
 <a href="#forums" data-r="forums"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9.2 12 4l9 5.2z"/><path d="M5.5 9.5v8.5M10 9.5v8.5M14 9.5v8.5M18.5 9.5v8.5M3.5 20.5h17"/></svg><span>Communities</span></a>
 <a href="#reviews" data-r="reviews"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l2.6 5.5 6 .8-4.4 4.1 1.1 5.9L12 16.6l-5.3 2.9 1.1-5.9L3.4 9.5l6-.8z"/></svg><span>Reviews</span></a>
+<a href="#radio" data-r="radio"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="2"/><path d="M8.5 8.5a5 5 0 0 0 0 7M15.5 8.5a5 5 0 0 1 0 7M5.6 5.6a9 9 0 0 0 0 12.8M18.4 5.6a9 9 0 0 1 0 12.8"/></svg><span>Radio</span><i class="dot dr" hidden></i></a>
 <a href="#at-letoai" data-r="ai"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12.6" r="8"/><path d="M12 8.6c.3 2 1.4 3.1 3.4 3.4-2 .3-3.1 1.4-3.4 3.4-.3-2-1.4-3.1-3.4-3.4 2-.3 3.1-1.4 3.4-3.4z"/><circle cx="19.4" cy="4.8" r="1.2"/></svg><span>Leto AI</span></a>
 <a href="#me" data-r="me"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 21c1.2-4 4-6 7.5-6s6.3 2 7.5 6"/></svg><span>Profile</span></a>
 </nav>
@@ -926,11 +927,115 @@ h1,h2,h3{letter-spacing:-.015em}
 .song-x{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:8px;font-size:14px;color:var(--mute)}
 .song-x a{color:var(--sea);font-weight:600}
 .websrc{margin:8px 2px 0;color:var(--mute)}
+/* Radio: live rooms */
+body.nolive [data-r=radio]{display:none!important}
+.dot.dr{background:var(--gold)}
+body.in-room #fab{display:none!important}
+.rlist{display:grid;gap:10px;padding:14px 16px 28px}
+.rlist>h2{font-size:14px;font-weight:600;color:var(--mute);margin:10px 2px 0}
+.rcard{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 14px;border:1px solid var(--line);border-radius:16px;color:inherit;text-decoration:none}
+.rcard:hover{background:var(--hover)}
+.rtile{display:grid;place-items:center;width:52px;height:52px;border-radius:14px;background:var(--soft);color:var(--mute)}
+.rcard.on .rtile{background:var(--btn);color:var(--btn-ink)}
+.rtile .i{width:26px;height:26px}
+.rbody{min-width:0}
+.rbody b{display:block;font-size:16px;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rmeta{display:block;color:var(--mute);font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rwho{display:flex;align-items:center;gap:8px;margin-top:6px;color:var(--mute);font-size:13px}
+.rav{display:flex}
+.rav .av{box-shadow:0 0 0 2px var(--bg)}
+.rav .av+.av{margin-left:-7px}
+.rlive{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--ink)}
+.rlive::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--gold);animation:rpulse 1.8s ease-in-out infinite}
+.rkind{font-size:13px;color:var(--mute)}
+@keyframes rpulse{50%{opacity:.25}}
+.rnone{display:grid;justify-items:center;gap:6px;padding:36px 16px;text-align:center;color:var(--mute)}
+.rnone>.i{width:34px;height:34px;color:var(--gold)}
+.rnone p{margin:0;max-width:36ch}
+.rnone .primary{margin-top:12px;display:inline-flex;align-items:center;text-decoration:none}
+.roomv{padding-bottom:32px}
+.stagewrap{position:relative;margin:14px 16px 0;border-radius:16px;overflow:hidden;background:#060b17}
+.stage{width:100%;aspect-ratio:16/9}
+.stage.sc{aspect-ratio:auto;height:166px;background:var(--soft)}
+.stage.none{aspect-ratio:auto;height:190px}
+.ytbox,.ytbox>*,.scfr{display:block;width:100%;height:100%;border:0}
+.stage-over{position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:10px;padding:20px;text-align:center;color:#fff;background:radial-gradient(130% 100% at 50% 115%,#1f3c96 0%,#0b1630 60%)}
+.stage-over[hidden]{display:none}
+.stage-over .i{width:32px;height:32px;color:#d8c08b}
+.stage-over p{margin:0;max-width:36ch;color:#d5dcef;font-size:15px;line-height:1.4}
+.np{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:start;padding:14px 16px 0}
+.np:empty{display:none}
+.npt{min-width:0}
+.npt h2{margin:0;font-size:19px;line-height:1.25;overflow-wrap:anywhere}
+.npt .by{color:var(--mute);font-size:14px;margin-top:3px}
+.rpg{grid-column:1/-1;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;margin-top:10px;font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
+.rpg.watch{grid-template-columns:auto auto minmax(0,1fr) auto}
+.rpg .rbar{height:4px;border-radius:4px;background:var(--line);overflow:hidden}
+.rpg .rbar i{display:block;height:100%;width:0;background:var(--gold);transition:width .5s linear}
+.rpg input[type=range]{width:100%;margin:0;accent-color:var(--gold)}
+.rpg .pp{width:42px;height:42px;border-radius:50%;border:0;background:var(--btn);color:var(--btn-ink);display:grid;place-items:center}
+.nb{grid-column:1/-1;display:flex;align-items:center;gap:10px 12px;flex-wrap:wrap;margin-top:12px;padding:10px 12px;border-radius:12px;background:var(--soft);font-size:14px}
+.nb .primary{margin:0;display:inline-flex;align-items:center;gap:6px}
+.rxrow{position:relative;display:flex;gap:8px;padding:14px 16px 0}
+.rxb{min-width:48px;height:40px;border-radius:999px;border:1px solid var(--line);background:none;font-size:20px;line-height:1}
+.rxb:active{transform:scale(.92)}
+.rxfloat{position:absolute;left:16px;right:16px;bottom:44px;height:150px;pointer-events:none;overflow:hidden}
+.rxf{position:absolute;bottom:0;font-size:26px;animation:rxup 2.4s ease-out forwards}
+@keyframes rxup{0%{transform:translateY(0) scale(.6);opacity:0}15%{opacity:1;transform:translateY(-16px) scale(1)}100%{transform:translateY(-140px) scale(1.1);opacity:0}}
+@keyframes rxfade{0%,70%{opacity:1}100%{opacity:0}}
+.rsec{padding:22px 16px 0}
+.rsh{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:12px}
+.rsh h2{font-size:17px;margin:0}
+.rsh span{color:var(--mute);font-size:13px}
+.vgrid{display:flex;flex-wrap:wrap;gap:14px;margin-bottom:14px}
+.vp{position:relative;display:grid;justify-items:center;gap:4px;width:68px;font-size:12px;color:var(--mute);text-align:center}
+.vp .av{transition:box-shadow .12s}
+.vp.talking .av{box-shadow:0 0 0 2px var(--bg),0 0 0 4.5px var(--gold)}
+.vn{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink)}
+.vmu{position:absolute;top:26px;left:44px;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--bg);color:var(--mute);box-shadow:0 0 0 1px var(--line)}
+.vmu .i{width:13px;height:13px}
+.vst{font-size:11px}
+.vbtns{display:flex;gap:8px;flex-wrap:wrap}
+.vbtns .primary{margin:0;display:inline-flex;align-items:center;gap:8px}
+.vbtns .ghost.on{background:var(--soft)}
+.ghost.danger{color:#c8323c}
+.rqform .row{flex-wrap:nowrap}
+.rqform .primary{margin:0}
+.qlist{display:grid;gap:8px;margin-top:12px}
+.qrow{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 4px 8px 10px;border:1px solid var(--line);border-radius:12px}
+.qn{color:var(--mute);font-variant-numeric:tabular-nums;text-align:center;font-size:14px}
+.qtx{min-width:0}
+.qtx b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px}
+.qtx span{display:block;color:var(--mute);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.qrow .iconbtn{margin:0}
+.ppl{display:flex;flex-wrap:wrap;gap:6px}
+.pp-a{border-radius:50%}
+#vdock{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:9;display:flex;align-items:center;gap:6px;padding:6px 6px 6px 14px;border-radius:999px;background:var(--btn);color:var(--btn-ink);box-shadow:0 10px 30px rgb(0 0 0/.28);width:max-content;max-width:calc(100vw - 24px)}
+#vdock[hidden]{display:none}
+.vd-room{display:flex;align-items:center;gap:10px;min-width:0;color:inherit;text-decoration:none;padding-right:6px}
+.vd-t{min-width:0}
+.vd-t b{display:block;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:40vw}
+.vd-t span{display:block;font-size:12px;opacity:.72}
+.vd-dot{width:10px;height:10px;border-radius:50%;background:var(--gold);flex:none;transition:box-shadow .12s}
+.vd-dot.talking{box-shadow:0 0 0 4px color-mix(in srgb,var(--gold) 35%,transparent)}
+.vd-b{width:42px;height:42px;border-radius:50%;border:0;display:grid;place-items:center;background:color-mix(in srgb,var(--btn-ink) 14%,transparent);color:inherit}
+.vd-b.off{background:color-mix(in srgb,var(--btn-ink) 30%,transparent)}
+.vd-b.leave{background:#c8323c;color:#fff}
+.kopt{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:start;padding:12px;border:1px solid var(--line);border-radius:12px;margin-top:8px;cursor:pointer}
+.kopt:has(input:checked){border-color:var(--brand);background:var(--soft)}
+.kopt input{margin-top:3px;accent-color:var(--brand)}
+.kopt b{display:block}
+.kopt span span{display:block;color:var(--mute);font-size:14px;margin-top:2px}
+.joinf p.lab{margin-bottom:0}
+[role=radiogroup] .kopt:first-child{margin-top:2px}
+@media (max-width:699px){#vdock{left:12px;right:86px;transform:none;width:auto;bottom:calc(72px + env(safe-area-inset-bottom,0px))}body.in-room #vdock,body:not(:has(#fab:not([hidden]))) #vdock{right:12px}.stagewrap{margin:12px 0 0;border-radius:0}}
+@media (prefers-reduced-motion:reduce){.rxf{animation:rxfade 1.6s ease-out forwards}.rlive::before{animation:none}.rpg .rbar i{transition:none}}
 </style>
 <nav id="tabs" aria-label="Main">
 <a href="#home" data-r="home" aria-label="Home"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 10.5 12 3.8l8.5 6.7V20a1 1 0 0 1-1 1h-5v-6.5h-5V21h-5a1 1 0 0 1-1-1z"/></svg></a>
 <a href="#forums" data-r="forums" aria-label="Communities"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9.2 12 4l9 5.2z"/><path d="M5.5 9.5v8.5M10 9.5v8.5M14 9.5v8.5M18.5 9.5v8.5M3.5 20.5h17"/></svg></a>
 <a href="#reviews" data-r="reviews" aria-label="Reviews"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l2.6 5.5 6 .8-4.4 4.1 1.1 5.9L12 16.6l-5.3 2.9 1.1-5.9L3.4 9.5l6-.8z"/></svg></a>
+<a href="#radio" data-r="radio" aria-label="Radio"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="2"/><path d="M8.5 8.5a5 5 0 0 0 0 7M15.5 8.5a5 5 0 0 1 0 7M5.6 5.6a9 9 0 0 0 0 12.8M18.4 5.6a9 9 0 0 1 0 12.8"/></svg><i class="dot dr" hidden></i></a>
 <a href="#messages" data-r="messages" aria-label="Messages"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5h12v8.5H9.5L6 17v-3H4z"/><path d="M16 9.5h4v8.5h-2v3l-3.5-3H10V14"/></svg><i class="dot dm" hidden></i></a>
 <a href="#notifications" data-r="notifications" aria-label="Notifications"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 10a6 6 0 0 1 12 0c0 5.5 2.2 7 2.2 7H3.8S6 15.5 6 10z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></svg><i class="dot dn" hidden></i></a>
 </nav>
@@ -1723,14 +1828,19 @@ const mediaApi = Object.freeze({
   async clearAvatar() { await setPhoto(''); }
 });
 
-/* ---------- who's online and who's typing ---------- */
+/* ---------- who's online and who's typing; live rooms also pass small messages between the people in them ---------- */
 function makeRoom(name) {
   const key = uid + ':' + Math.random().toString(36).slice(2, 8);
-  const ch = sb.channel('presence-' + name, { config: { presence: { key } } });
-  const ls = new Set();
+  const ch = sb.channel('presence-' + name, { config: { presence: { key }, broadcast: { self: false, ack: false } } });
+  const ls = new Set(), ms = new Set();
   let state = {}, joined = false, gone = false;
   const meta = () => ({ by: uid, kind: 'viewer', presence: state, at: Date.now() });
   ch.on('presence', { event: 'sync' }, () => { for (const l of [...ls]) safe(l); });
+  ch.on('broadcast', { event: 'm' }, m => {
+    const p = m && m.payload;
+    if (!p || typeof p !== 'object' || Array.isArray(p) || typeof p.s !== 'string' || p.s === key) return;
+    for (const l of [...ms]) safe(l, p);
+  });
   const up = new Promise(res => {
     ch.subscribe(async st => {
       if (st === 'SUBSCRIBED') { joined = true; try { await ch.track(meta()); } catch (e) {} res(); }
@@ -1740,10 +1850,20 @@ function makeRoom(name) {
   return {
     peers() {
       const ps = ch.presenceState(), out = [];
-      for (const k in ps) for (const m of ps[k]) if (m && m.by) out.push({ by: m.by, kind: m.kind || 'viewer', isMe: m.by === uid, presence: m.presence || {}, updatedAt: m.at || 0 });
+      for (const k in ps) for (const m of ps[k]) if (m && m.by) out.push({ by: m.by, sid: k, kind: m.kind || 'viewer', isMe: m.by === uid, me: k === key, presence: m.presence || {}, updatedAt: m.at || 0 });
       return out;
     },
+    sid: key,
     onPeers(cb) { ls.add(cb); return () => ls.delete(cb); },
+    onMessage(cb) { ms.add(cb); return () => ms.delete(cb); },
+    async send(msg) {
+      if (!msg || typeof msg !== 'object' || Array.isArray(msg)) return false;
+      await up;
+      if (!joined || gone) return false;
+      const payload = Object.assign({}, msg, { s: key, by: uid });
+      if (JSON.stringify(payload).length > 64000) return false;
+      try { return (await ch.send({ type: 'broadcast', event: 'm', payload })) === 'ok'; } catch (e) { return false; }
+    },
     async presence(s) { state = s && typeof s === 'object' ? s : {}; await up; if (joined && !gone) await ch.track(meta()); },
     async join(n) { const r = makeRoom(n); await r.ready; return r; },
     async leave() { gone = true; ls.clear(); try { await ch.untrack(); } catch (e) {} try { await sb.removeChannel(ch); } catch (e) {} },
@@ -1751,13 +1871,27 @@ function makeRoom(name) {
   };
 }
 
+/* calls connect people directly; these servers only help two devices find each other (add your own TURN server in the settings if some networks can't connect) */
+const ICE = Object.freeze((Array.isArray(CFG.ice) ? CFG.ice : [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }].concat(CFG.turn ? [].concat(CFG.turn) : []))
+  .filter(x => x && typeof x === 'object' && (typeof x.urls === 'string' || Array.isArray(x.urls)))
+  .map(x => Object.freeze(Object.assign({ urls: x.urls }, typeof x.username === 'string' ? { username: x.username } : {}, typeof x.credential === 'string' ? { credential: x.credential } : {}))));
+const liveApi = Object.freeze({
+  ice: ICE,
+  join(name) {
+    if (typeof name !== 'string' || !/^[a-z0-9]{6,40}$/.test(name)) return Promise.reject(fail('invalid_argument', 'Bad room.'));
+    const r = makeRoom('live-' + name);
+    return r.ready.then(() => r);
+  }
+});
+
 W.letoHost = Object.freeze({
-  features: Object.freeze(['media']),
+  features: Object.freeze(['media', 'live']),
   use(name) {
     if (name === 'db') return ready.p.then(() => dbApi);
     if (name === 'user') return ready.p.then(() => userApi);
     if (name === 'room') return ready.p.then(() => makeRoom('lobby'));
     if (name === 'media') return ready.p.then(() => mediaApi);
+    if (name === 'live') return ready.p.then(() => liveApi);
     return Promise.resolve(null);
   }
 });
@@ -2071,6 +2205,11 @@ const ICONS = {
   game: '<path d="M7 7.5h10a4.5 4.5 0 0 1 4.3 5.8l-1.1 3.8a2.2 2.2 0 0 1-3.8.8L14 15.5h-4l-2.4 2.4a2.2 2.2 0 0 1-3.8-.8l-1.1-3.8A4.5 4.5 0 0 1 7 7.5z"/><path d="M7.5 10.5v3M6 12h3"/><circle cx="16" cy="11" r=".9" fill="currentColor" stroke="none"/><circle cx="17.6" cy="13" r=".9" fill="currentColor" stroke="none"/>',
   ball: '<circle cx="12" cy="12" r="9"/><path d="M12 7.2l3.6 2.6-1.4 4.2H9.8L8.4 9.8z"/><path d="M12 3v4.2M15.6 9.8l4.6-1.4M14.2 14l2.8 4.6M9.8 14 7 18.6M8.4 9.8 3.8 8.4"/>',
   mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/>',
+  micoff: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 11.4 4.3M12 17.5V21M8.5 21h7M4 3.5l16 17"/>',
+  radio: '<circle cx="12" cy="12" r="2"/><path d="M8.5 8.5a5 5 0 0 0 0 7M15.5 8.5a5 5 0 0 1 0 7M5.6 5.6a9 9 0 0 0 0 12.8M18.4 5.6a9 9 0 0 1 0 12.8"/>',
+  pause: '<path d="M7.5 5h3v14h-3zM13.5 5h3v14h-3z" fill="currentColor" stroke="none"/>',
+  skip: '<path d="M6 5.5v13l9.5-6.5z" fill="currentColor" stroke="none"/><path d="M18 5.5v13"/>',
+  hangup: '<path d="M3 13.6c5-4.3 13-4.3 18 0l-2.4 2.9-3.6-1.5v-2.7a12.3 12.3 0 0 0-6 0V15l-3.6 1.5z"/>',
   ticket: '<path d="M3.5 7.5h17v3a1.5 1.5 0 0 0 0 3v3h-17v-3a1.5 1.5 0 0 0 0-3z"/><path d="M14.5 8v1.5M14.5 11.25v1.5M14.5 14.5V16"/>',
   star: '<path d="M12 3.2l2.6 5.5 6 .8-4.4 4.1 1.1 5.9L12 16.6l-5.3 2.9 1.1-5.9L3.4 9.5l6-.8z"/>'
 };
@@ -6980,7 +7119,7 @@ function render() {
 }
 function chrome() {
   const r = S.route.name;
-  const nav = r === 'profile' ? (V.route.handle === 'letoai' ? 'ai' : S.me && V.route.handle === S.me.handle ? 'me' : '') : r === 'chat' ? 'messages' : r === 'com' || r === 'thread' || r === 'team' || r === 'game' ? 'forums' : r === 'film' ? 'reviews' : r;
+  const nav = r === 'profile' ? (V.route.handle === 'letoai' ? 'ai' : S.me && V.route.handle === S.me.handle ? 'me' : '') : r === 'chat' ? 'messages' : r === 'com' || r === 'thread' || r === 'team' || r === 'game' ? 'forums' : r === 'film' ? 'reviews' : r === 'room' ? 'radio' : r;
   for (const a of D.querySelectorAll('[data-r]')) { if (a.dataset.r === nav) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }
   const ev = S.me ? alerts() : [], seen = +(LS.get('odyssey.seen') || 0);
   const un = r !== 'notifications' && ev.length > 0 && ev[0].at > seen;
@@ -6996,6 +7135,11 @@ function chrome() {
   const cp = canPost();
   $('#railPost').hidden = !cp; $('#fab').hidden = !cp;
   D.body.classList.toggle('noai', !aiOK());
+  D.body.classList.toggle('nolive', !liveOK());
+  D.body.classList.toggle('in-room', r === 'room');
+  const onair = liveOK() && r !== 'radio' && r !== 'room' && [...RS.rooms.values()].some(onAir);
+  for (const d of D.querySelectorAll('.dot.dr')) d.hidden = !onair;
+  paintDock();
   for (const el of D.querySelectorAll('.composer > .ava')) { const w = who(S.uid), k = w.avatar + w.handle; if (el._k !== k) { el._k = k; el.replaceChildren(avatar(S.uid)); } }
   if (W.innerWidth >= 1100) side();
 }
@@ -7011,6 +7155,7 @@ function side() {
 }
 function afterIndex() {
   if (S.db && S.uid) watchPrefs();
+  if (S.live && S.db && S.uid) watchRadio();
   if (S.me && canPost() && S.keyState === 'idle' && S.peopleReady) ensureKeys();
   if (S.prefsReady) { S.roomOff = !prefsNow().act; if (S.me && !S.roomOff && !S.roomState) roomStart(); }
   if (S.keyState === 'ready') {
@@ -7033,11 +7178,951 @@ function schedule() {
   });
 }
 
+/* ---------- Radio: live rooms to listen, watch and talk together ----------
+   A room keeps three things in the database: its name (for the list), what's on now, and the queue.
+   "Now" says when the track started, or where it's paused, so everyone plays the same moment. Whoever has been in the
+   room longest (the host, if they're there) sends a heartbeat every few seconds so other players stay in step, moves the
+   queue on, and keeps the room's line in the list fresh.
+   Voice goes straight between people's devices. The messages that set a call up are sealed with keys that only the two
+   people on each end can work out, so nobody else can listen in or pretend to be someone. */
+const RADIO = 'shared/radio/rooms', ROOM_ID = /^[a-z0-9]{10,16}$/, QID = /^[a-z0-9]{6,40}$/;
+const YT_ID = /^[A-Za-z0-9_-]{11}$/, SC_URL = /^https:\/\/(?:on\.)?soundcloud\.com(?:\/[A-Za-z0-9_\-.%~]+)+$/;
+const RXS = ['🔥', '😂', '❤️', '👏'], VMAX = 8, LAT = 0.12;
+const roomPath = id => RADIO + '/' + id, nowPath = id => RADIO + '/' + id + '/s/now', qPath = id => RADIO + '/' + id + '/q';
+const RS = { rooms: new Map(), ready: false, sub: false };
+const liveOK = () => !!S.live;
+const onAir = m => !!m && m.cnt > 0 && Date.now() - m.seen < 100000;
+const fmtT = s => { s = Math.max(0, Math.floor(s || 0)); const hh = Math.floor(s / 3600), mm = Math.floor(s / 60) % 60, ss = String(s % 60).padStart(2, '0'); return hh ? hh + ':' + String(mm).padStart(2, '0') + ':' + ss : mm + ':' + ss; };
+const roomId = () => { let s = ''; for (const b of W.crypto.getRandomValues(new Uint8Array(12))) s += 'abcdefghijklmnopqrstuvwxyz0123456789'[b % 36]; return s; };
+let LR = null, ytP = null, scP = null;
+
+function cleanTrack(t) {
+  if (!isObj(t)) return null;
+  const s = t.s === 'yt' ? 'yt' : t.s === 'sc' ? 'sc' : '';
+  const id = s === 'yt' ? (typeof t.id === 'string' && YT_ID.test(t.id) ? t.id : '') : s === 'sc' && typeof t.id === 'string' && t.id.length <= 300 && SC_URL.test(t.id) && !/\/sets\//.test(t.id) ? t.id : '';
+  if (!id) return null;
+  return { s, id, t: str(t.t, 140), a: str(t.a, 80), by: typeof t.by === 'string' ? t.by.slice(0, 64) : '', len: Math.max(0, Math.min(86400, Math.round(num(t.len) * 10) / 10)) };
+}
+function cleanRoom(d) {
+  if (!isObj(d) || typeof d.host !== 'string' || !d.host) return null;
+  const n = str(d.n, 60);
+  if (!n) return null;
+  return { n, k: d.k === 'watch' ? 'watch' : 'radio', host: d.host.slice(0, 64), at: num(d.at), seen: num(d.seen),
+    cnt: Math.max(0, Math.min(999, Math.floor(num(d.cnt)))), talk: Math.max(0, Math.min(99, Math.floor(num(d.talk)))),
+    who: Array.isArray(d.who) ? d.who.filter(x => typeof x === 'string' && x && x.length <= 64).slice(0, 6) : [], np: cleanTrack(d.np) };
+}
+function cleanNow(d) {
+  if (!isObj(d)) return { tr: null, q: '', at: 0, p: null, rv: 0, w: '' };
+  const tr = cleanTrack(d.tr);
+  return { tr, q: tr && typeof d.q === 'string' && QID.test(d.q) ? d.q : '', at: num(d.at), p: tr && typeof d.p === 'number' && isFinite(d.p) && d.p >= 0 ? d.p : null,
+    rv: Math.max(0, Math.floor(num(d.rv))), w: typeof d.w === 'string' ? d.w.slice(0, 80) : '' };
+}
+function cleanQ(id, d) { if (!QID.test(id)) return null; const tr = cleanTrack(d); return tr ? Object.assign(tr, { qid: id, at: num(d && d.at) }) : null; }
+const byQ = (a, b) => a.at - b.at || (a.qid < b.qid ? -1 : 1);
+const trackName = tr => tr.t || (tr.s === 'yt' ? 'A YouTube video' : 'A SoundCloud track');
+
+/* a link someone pasted: a YouTube video or a SoundCloud track */
+function parseTrack(raw) {
+  let u;
+  try { u = new URL(String(raw || '').trim()); } catch (e) { return null; }
+  if (u.protocol !== 'https:' && u.protocol !== 'http:') return null;
+  const host = u.hostname.toLowerCase().replace(/^(?:www|m|music)\./, '');
+  let id = '';
+  if (host === 'youtu.be') id = u.pathname.slice(1).split('/')[0];
+  else if (host === 'youtube.com' || host === 'youtube-nocookie.com') {
+    if (u.pathname === '/watch') id = u.searchParams.get('v') || '';
+    else { const m = u.pathname.match(/^\/(?:shorts|live|embed|v)\/([^/?#]+)/); if (m) id = m[1]; }
+    if (!id) return { bad: 'yt' };
+  }
+  if (id) return YT_ID.test(id) ? { s: 'yt', id } : { bad: 'yt' };
+  if (host === 'soundcloud.com' || host === 'on.soundcloud.com') {
+    const path = u.pathname.replace(/\/+$/, ''), parts = path.split('/').filter(Boolean);
+    if (host === 'soundcloud.com' && (parts[1] === 'sets' || parts.length < 2)) return { bad: 'set' };
+    const url = 'https://' + host + path;
+    return parts.length && SC_URL.test(url) && url.length <= 300 ? { s: 'sc', id: url } : { bad: 'sc' };
+  }
+  if (/(^|\.)(spotify\.com|spotify\.link|apple\.com|deezer\.com|tidal\.com|amazon\.[a-z.]+)$/.test(host)) return { bad: 'service' };
+  return { bad: 'other' };
+}
+function badTrack(b) {
+  if (b === 'service') return 'Spotify and Apple Music links can’t play in step for everyone. Paste a YouTube or SoundCloud link instead.';
+  if (b === 'set') return 'Paste a single SoundCloud track, not a playlist or profile.';
+  return 'That link isn’t a YouTube video or a SoundCloud track.';
+}
+async function trackInfo(p) {
+  const url = p.s === 'yt' ? 'https://www.youtube.com/watch?v=' + p.id : p.id;
+  try {
+    const d = await inTime(getJSON('https://noembed.com/embed?url=' + encodeURIComponent(url)), 5000);
+    if (isObj(d) && !d.error) return { t: str(d.title, 140), a: str(d.author_name, 80) };
+  } catch (e) {}
+  return { t: '', a: '' };
+}
+
+/* the list of rooms */
+function watchRadio() {
+  if (RS.sub || !S.db || !S.live || !S.uid) return;
+  RS.sub = true;
+  try {
+    S.db.collection(RADIO).orderBy('seen', 'desc').limit(40).onSnapshot(snap => {
+      const m = new Map();
+      for (const d of snap.docs) { const r = ROOM_ID.test(d.id) ? cleanRoom(d.data()) : null; if (r) m.set(d.id, r); }
+      RS.rooms = m; RS.ready = true; schedule();
+    }, () => { RS.ready = true; schedule(); });
+  } catch (e) { RS.ready = true; }
+}
+
+/* ---------- players: YouTube and SoundCloud, both driven the same way ---------- */
+function ytApi() {
+  if (!ytP) ytP = new Promise((res, rej) => {
+    if (W.YT && W.YT.Player) { res(W.YT); return; }
+    const prev = W.onYouTubeIframeAPIReady;
+    W.onYouTubeIframeAPIReady = () => { if (typeof prev === 'function') { try { prev(); } catch (e) {} } res(W.YT); };
+    const s = D.createElement('script');
+    s.src = 'https://www.youtube.com/iframe_api'; s.async = true;
+    s.onerror = () => { ytP = null; rej(new Error('load')); };
+    D.head.append(s);
+    setTimeout(() => { if (!(W.YT && W.YT.Player)) { ytP = null; rej(new Error('timeout')); } }, 15000);
+  });
+  return ytP;
+}
+function scApi() {
+  if (!scP) scP = new Promise((res, rej) => {
+    if (W.SC && W.SC.Widget) { res(W.SC); return; }
+    const s = D.createElement('script');
+    s.src = 'https://w.soundcloud.com/player/api.js'; s.async = true;
+    s.onload = () => { if (W.SC && W.SC.Widget) res(W.SC); else { scP = null; rej(new Error('load')); } };
+    s.onerror = () => { scP = null; rej(new Error('load')); };
+    D.head.append(s);
+  });
+  return scP;
+}
+/* each player says what it did itself, so a pause from someone tapping the video isn't mistaken for one of ours */
+function playerBase(kind) {
+  const P = { kind, key: '', ready: false, st: 'loading', blocked: false, seekAt: 0, playAt: 0, loadAt: 0, ex: null, dead: false, want: null };
+  P.expect = (s, ms) => { P.ex = { s, until: Date.now() + (ms || 2000) }; };
+  P.expected = s => !!P.ex && P.ex.s === s && Date.now() < P.ex.until;
+  P.playing = () => P.st === 'playing';
+  return P;
+}
+function ytPlayer(host, emit) {
+  const box = h('div', { class: 'ytbox' }), slot = h('div');
+  box.append(slot); host.append(box);
+  const P = playerBase('yt');
+  ytApi().then(YT => {
+    if (P.dead) return;
+    try { make(YT); } catch (e) { P.st = 'error'; emit('error', 'api'); }
+  }, () => { if (!P.dead) { P.st = 'error'; emit('error', 'api'); } });
+  const make = YT => {
+    P.y = new YT.Player(slot, {
+      host: 'https://www.youtube-nocookie.com', width: '100%', height: '100%',
+      playerVars: { playsinline: 1, controls: 0, disablekb: 1, rel: 0, fs: 0, iv_load_policy: 3, modestbranding: 1, origin: W.location.origin },
+      events: {
+        onReady: () => { if (P.dead) return; P.ready = true; P.st = 'cued'; if (P.want) { const w = P.want; P.want = null; P.load(w[0], w[1], w[2], w[3]); } emit('state'); },
+        onStateChange: e => {
+          if (P.dead) return;
+          const d = e && e.data;
+          if (d === 1) { const mine = P.expected('play'); P.st = 'playing'; P.blocked = false; P.waitPlay = 0; if (!mine) emit('userplay'); }
+          else if (d === 2) { const mine = P.expected('pause'); P.st = 'paused'; if (!mine) { if (Date.now() - P.playAt < 2500) P.blocked = true; else emit('userpause'); } }
+          else if (d === 3) P.st = 'buffering';
+          else if (d === 0) P.st = 'ended';
+          else P.st = 'cued';
+          emit('state');
+        },
+        onError: e => { if (!P.dead) { P.st = 'error'; emit('error', e && e.data); } }
+      }
+    });
+  };
+  P.load = (tr, pos, play, key) => {
+    P.key = key;
+    if (!P.ready) { P.want = [tr, pos, play, key]; return; }
+    P.st = 'loading'; P.blocked = false; P.loadAt = Date.now();
+    const o = { videoId: tr.id, startSeconds: Math.max(0, pos || 0) };
+    try { if (play) { P.expect('play', 10000); P.playAt = P.waitPlay = Date.now(); P.y.loadVideoById(o); } else { P.expect('pause', 3000); P.y.cueVideoById(o); } } catch (e) {}
+  };
+  P.play = () => { if (!P.ready) return; P.expect('play', 5000); P.playAt = Date.now(); try { P.y.playVideo(); } catch (e) {} };
+  P.pause = () => { if (!P.ready) return; P.expect('pause', 2500); try { P.y.pauseVideo(); } catch (e) {} };
+  P.seek = s => { if (!P.ready) return; P.seekAt = Date.now(); if (P.st === 'playing' || P.st === 'buffering') P.expect('play', 5000); try { P.y.seekTo(Math.max(0, s), true); } catch (e) {} };
+  P.time = () => { try { return P.ready ? +P.y.getCurrentTime() || 0 : 0; } catch (e) { return 0; } };
+  P.dur = () => { try { return P.ready ? +P.y.getDuration() || 0 : 0; } catch (e) { return 0; } };
+  P.meta = () => { try { const d = P.y.getVideoData(); return d && d.title ? { t: str(d.title, 140), a: str(d.author, 80) } : null; } catch (e) { return null; } };
+  P.volume = v => { try { P.y.setVolume(v); } catch (e) {} };
+  P.destroy = () => { P.dead = true; try { if (P.y) P.y.destroy(); } catch (e) {} box.remove(); };
+  return P;
+}
+function scPlayer(host, emit) {
+  const fr = h('iframe', { class: 'scfr', title: 'SoundCloud player', allow: 'autoplay', referrerpolicy: 'strict-origin-when-cross-origin' });
+  host.append(fr);
+  const P = playerBase('sc');
+  P.pos = 0; P.posAt = 0; P.len = 0; P.info = null; P.go = null;
+  const opts = { auto_play: false, hide_related: true, show_comments: false, show_reposts: false, show_teaser: false, visual: false, color: '#b89a5e' };
+  /* the widget can say it's ready twice for one track (its event and the load callback): only act once */
+  const ready = () => {
+    if (P.dead || !P.w || P.readyFor === P.tok) return;
+    P.readyFor = P.tok;
+    P.ready = true; P.st = 'cued';
+    P.w.getDuration(ms => { P.len = (+ms || 0) / 1000; emit('state'); });
+    P.w.getCurrentSound(s => { if (s && s.title) P.info = { t: str(s.title, 140), a: str(s.user && s.user.username, 80) }; });
+    const go = P.go;
+    P.go = null;
+    if (go) {
+      if (go.pos > 1) P.w.seekTo(Math.round(go.pos * 1000));
+      P.pos = go.pos; P.posAt = Date.now();
+      if (go.play) { P.expect('play', 8000); P.playAt = P.waitPlay = Date.now(); P.w.play(); }
+    }
+    emit('state');
+  };
+  const bind = SC => {
+    const E = SC.Widget.Events, w = P.w;
+    w.bind(E.READY, ready);
+    w.bind(E.PLAY, () => { if (P.dead) return; const mine = P.expected('play'); P.st = 'playing'; P.blocked = false; P.waitPlay = 0; P.posAt = Date.now(); if (!mine) emit('userplay'); emit('state'); });
+    w.bind(E.PAUSE, () => { if (P.dead) return; const mine = P.expected('pause'); P.st = 'paused'; if (!mine) { if (Date.now() - P.playAt < 2500) P.blocked = true; else emit('userpause'); } emit('state'); });
+    w.bind(E.FINISH, () => { if (!P.dead) { P.st = 'ended'; emit('state'); } });
+    w.bind(E.PLAY_PROGRESS, e => { if (e && typeof e.currentPosition === 'number') { P.pos = e.currentPosition / 1000; P.posAt = Date.now(); } });
+    if (E.ERROR) w.bind(E.ERROR, () => { if (!P.dead) { P.st = 'error'; emit('error', 'sc'); } });
+  };
+  scApi().then(SC => { P.api = SC; if (P.want && !P.dead) { const w = P.want; P.want = null; P.load(w[0], w[1], w[2], w[3]); } }, () => { if (!P.dead) { P.st = 'error'; emit('error', 'api'); } });
+  P.load = (tr, pos, play, key) => {
+    P.key = key;
+    if (!P.api) { P.want = [tr, pos, play, key]; return; }
+    P.ready = false; P.st = 'loading'; P.blocked = false; P.len = 0; P.info = null; P.loadAt = Date.now(); P.tok = (P.tok || 0) + 1;
+    P.go = { pos: Math.max(0, pos || 0), play };
+    if (!P.w) {
+      fr.src = 'https://w.soundcloud.com/player/?url=' + encodeURIComponent(tr.id) + '&auto_play=false&hide_related=true&show_comments=false&show_reposts=false&show_teaser=false&visual=false&color=%23b89a5e';
+      P.w = P.api.Widget(fr);
+      bind(P.api);
+    } else P.w.load(tr.id, Object.assign({}, opts, { callback: ready }));
+  };
+  P.play = () => { if (!P.ready) return; P.expect('play', 5000); P.playAt = Date.now(); P.w.play(); };
+  P.pause = () => { if (!P.ready) return; P.expect('pause', 2500); P.w.pause(); };
+  P.seek = s => { if (!P.ready) return; P.seekAt = Date.now(); P.pos = Math.max(0, s); P.posAt = Date.now(); P.w.seekTo(Math.round(P.pos * 1000)); };
+  P.time = () => (P.st === 'playing' ? P.pos + (Date.now() - P.posAt) / 1000 : P.pos);
+  P.dur = () => P.len;
+  P.meta = () => P.info;
+  P.volume = v => { try { if (P.w) P.w.setVolume(v); } catch (e) {} };
+  P.destroy = () => { P.dead = true; fr.remove(); };
+  return P;
+}
+function playErr(c) {
+  if (c === 101 || c === 150) return 'Whoever uploaded this video doesn’t let it play outside YouTube.';
+  if (c === 100) return 'This video was removed or made private.';
+  if (c === 'sc') return 'SoundCloud couldn’t play this track.';
+  if (c === 'api') return 'The player couldn’t load. Check your connection.';
+  return 'This couldn’t play here.';
+}
+const permanentErr = c => c === 2 || c === 100 || c === 101 || c === 150 || c === 'sc';
+
+/* ---------- the room you're in: kept while its page is open, or while you're in its voice chat ---------- */
+function sendLR(m) { if (LR && LR.conn) LR.conn.send(m).catch(() => {}); }
+const keyOf = n => (n.tr ? n.q + '|' + n.tr.s + '|' + n.tr.id : '');
+function peersOf(R) { return R && R.conn ? R.peers.filter(p => p && typeof p.sid === 'string' && typeof p.by === 'string') : []; }
+function order(R) {
+  const host = R.meta && R.meta.host;
+  return peersOf(R).filter(p => isObj(p.presence) && num(p.presence.j) > 0)
+    .sort((a, b) => ((b.by === host) - (a.by === host)) || (a.presence.j - b.presence.j) || (a.sid < b.sid ? -1 : a.sid > b.sid ? 1 : 0));
+}
+function rankOf(R) {
+  if (!R || !R.conn) return 99;
+  const o = order(R), i = o.findIndex(p => p.sid === R.sid);
+  return i >= 0 ? i : o.length ? 99 : 0;
+}
+function wantPos(R) { const n = R.now; return !n.tr ? 0 : n.p != null ? n.p : (Date.now() - n.at) / 1000 + R.adj; }
+function lenOf(R) { const n = R.now, P = R.player; return (n.tr && n.tr.len) || (P && P.key === keyOf(n) ? P.dur() : 0) || 0; }
+
+async function enterRoom(id, v) {
+  if (LR && LR.id !== id) leaveRoom();
+  if (LR) { LR.view = v; schedule(); return; }
+  const R = LR = { id, view: v, meta: null, metaState: 'loading', now: cleanNow(null), nowOK: false, queue: [], qOK: false, conn: null, sid: '', peers: [], j: Date.now(),
+    adj: 0, hbAt: 0, metaAt: 0, metaKey: '', advAt: 0, player: null, voice: null, subs: [], localPause: false, errQ: '', errAt: 0, errMsg: '', rxAt: 0, fillQ: '', pres: null };
+  const sub = (ref, fn) => { try { R.subs.push(ref.onSnapshot(fn, () => {})); } catch (e) {} };
+  sub(S.db.doc(roomPath(id)), s => { if (LR !== R) return; R.meta = s.exists ? cleanRoom(s.data()) : null; R.metaState = s.exists ? (R.meta ? 'ok' : 'bad') : 'gone'; schedule(); });
+  sub(S.db.doc(nowPath(id)), s => { if (LR !== R) return; adoptNow(R, cleanNow(s.exists ? s.data() : null), true, null); R.nowOK = true; schedule(); });
+  sub(S.db.collection(qPath(id)).orderBy('at').limit(60), s => {
+    if (LR !== R) return;
+    R.queue = s.docs.map(d => cleanQ(d.id, d.data())).filter(Boolean).filter(q => q.qid !== R.now.q).sort(byQ);
+    R.qOK = true; schedule();
+  });
+  R.tick = setInterval(() => radioTick(R), 500);
+  try {
+    const c = await S.live.join(id);
+    if (LR !== R) { c.leave().catch(() => {}); return; }
+    R.conn = c; R.sid = c.sid;
+    c.onPeers(() => { if (LR !== R) return; R.peers = c.peers(); reconcile(R); schedule(); });
+    c.onMessage(m => onRoomMsg(R, m));
+    R.pres = { j: R.j, vo: 0, mu: 0 };
+    await c.presence(R.pres);
+    if (LR !== R) return;
+    R.peers = c.peers();
+    sendLR({ t: 'sync?' });
+  } catch (e) { R.connErr = true; }
+  schedule();
+}
+function leaveRoom() {
+  const R = LR;
+  if (!R) return;
+  LR = null;
+  /* the last one out takes the room off air, so the list doesn't show it live for another minute */
+  if (R.conn && !R.ended && R.metaState === 'ok' && R.meta && !peersOf(R).some(p => p.sid !== R.sid)) {
+    const m = Object.assign({}, R.meta, { seen: Date.now(), cnt: 0, talk: 0, who: [], v: 1 }), ref = S.db.doc(roomPath(R.id));
+    ref.get().then(s => (s.exists ? put(ref, m) : null)).catch(() => {});
+  }
+  if (R.voice) stopVoice(R);
+  clearInterval(R.tick);
+  if (R.player) { R.player.destroy(); R.player = null; }
+  for (const un of R.subs) { try { un(); } catch (e) {} }
+  if (R.conn) R.conn.leave().catch(() => {});
+  schedule();
+}
+function roomGone(v) {
+  const R = LR;
+  if (!R || R.view !== v) return;
+  R.view = null;
+  if (R.player) { R.player.destroy(); R.player = null; }
+  if (!R.voice) leaveRoom();
+  schedule();
+}
+function setPresence(R, patch) { if (!R || !R.conn) return; R.pres = Object.assign({ j: R.j, vo: 0, mu: 0 }, R.pres || {}, patch); R.conn.presence(R.pres).catch(() => {}); }
+
+/* what's on now: the newest version wins; the database settles a tie */
+function adoptNow(R, n, fromDoc, pos) {
+  const cur = R.now, same = JSON.stringify(n) === JSON.stringify(cur);
+  /* the same state again, with a position read just now: better than our clock, even if the database got here first */
+  if (same && pos != null && n.w !== R.sid) { if (n.p == null) R.adj = pos + LAT - (Date.now() - n.at) / 1000; return false; }
+  if (n.rv < cur.rv || (n.rv === cur.rv && (!fromDoc || same))) return false;
+  const moved = n.at !== cur.at || n.p !== cur.p || n.q !== cur.q;
+  R.now = n;
+  if (n.q !== cur.q) { R.localPause = false; R.errQ = ''; R.errMsg = ''; R.queue = R.queue.filter(q => q.qid !== n.q); }
+  if (n.w === R.sid && moved) R.adj = 0;
+  else if (pos != null) R.adj = n.p == null ? pos + LAT - (Date.now() - n.at) / 1000 : 0;
+  else if (moved) R.adj = 0;
+  return true;
+}
+async function writeNow(R, st, pos) {
+  adoptNow(R, st, false, pos);
+  sendLR({ t: 'now', now: st, pos });
+  schedule();
+  try { await put(S.db.doc(nowPath(R.id)), st); } catch (e) { if (LR === R) writeFailed(e); }
+}
+async function advance(R) {
+  R.advAt = Date.now();
+  const n = R.now, next = R.queue[0] || null;
+  if (!next && !n.tr) return;
+  const st = next ? { tr: { s: next.s, id: next.id, t: next.t, a: next.a, by: next.by, len: 0 }, q: next.qid, at: Date.now(), p: null, rv: n.rv + 1, w: R.sid }
+    : { tr: null, q: '', at: Date.now(), p: null, rv: n.rv + 1, w: R.sid };
+  await writeNow(R, st, 0);
+  if (next) { try { await S.db.doc(qPath(R.id) + '/' + next.qid).delete(); } catch (e) {} }
+}
+function canSkip(R) { const n = R.now; return !!(n.tr && R.meta && (R.meta.k === 'watch' || R.meta.host === S.uid || n.tr.by === S.uid)); }
+function skip() { const R = LR; if (R && canSkip(R) && Date.now() - R.advAt > 1500) advance(R); }
+function ctlPlay() {
+  const R = LR;
+  if (!R || !R.now.tr || !R.meta || R.meta.k !== 'watch') return;
+  const n = R.now, pos = Math.max(0, wantPos(R));
+  writeNow(R, Object.assign({}, n, n.p == null ? { p: pos } : { p: null, at: Date.now() - n.p * 1000 }, { rv: n.rv + 1, w: R.sid }), n.p == null ? pos : n.p);
+}
+function ctlSeek(s) {
+  const R = LR;
+  if (!R || !R.now.tr || !R.meta || R.meta.k !== 'watch') return;
+  const n = R.now;
+  s = Math.max(0, Math.min(s, (lenOf(R) || s + 1) - 1));
+  writeNow(R, Object.assign({}, n, n.p == null ? { at: Date.now() - s * 1000 } : { p: s }, { rv: n.rv + 1, w: R.sid }), s);
+}
+function backToLive() { const R = LR; if (!R) return; R.localPause = false; const P = R.player; if (P) { P.blocked = false; P.seek(wantPos(R)); P.play(); P.waitPlay = Date.now(); } schedule(); }
+
+function onRoomMsg(R, m) {
+  if (LR !== R || !isObj(m) || typeof m.s !== 'string') return;
+  if (m.t === 'sync?') { if (rankOf(R) === 0 && R.now.tr && Date.now() - R.hbAt > 500) { R.hbAt = Date.now(); sendLR({ t: 'hb', rv: R.now.rv, q: R.now.q, pos: wantPos(R) }); } }
+  else if (m.t === 'hb') onHb(R, m);
+  else if (m.t === 'now') { const n = cleanNow(m.now); if (n.w === m.s && adoptNow(R, n, false, typeof m.pos === 'number' && isFinite(m.pos) ? m.pos : null)) schedule(); }
+  else if (m.t === 'err') { if (m.q && m.q === R.now.q && R.errQ !== m.q) { R.errQ = m.q; R.errAt = Date.now(); schedule(); } }
+  else if (m.t === 'rx') { if (RXS.includes(m.e)) floatRx(m.e); }
+  else if (m.t === 'sig') onSig(R, m);
+}
+function onHb(R, m) {
+  const n = R.now;
+  if (!n.tr || n.p != null || m.rv !== n.rv || m.q !== n.q || typeof m.pos !== 'number' || !isFinite(m.pos)) return;
+  const o = order(R);
+  if (!o.length || o[0].sid !== m.s || o[0].sid === R.sid) return;
+  const target = m.pos + LAT - (Date.now() - n.at) / 1000;
+  R.adj = Math.abs(target - R.adj) > 0.35 ? target : R.adj * 0.6 + target * 0.4;
+}
+
+/* twice a second: keep the player in step and do the jobs that fall to whoever's been here longest */
+function radioTick(R) {
+  if (LR !== R) return;
+  const n = R.now, t = Date.now(), rank = rankOf(R);
+  if (R.conn && rank === 0 && n.tr && n.p == null && t - R.hbAt > 4000) { R.hbAt = t; sendLR({ t: 'hb', rv: n.rv, q: n.q, pos: wantPos(R) }); }
+  if (R.conn && R.nowOK && R.qOK && R.metaState === 'ok') moveOn(R, rank);
+  if (R.conn && rank === 0 && R.metaState === 'ok') keepListed(R);
+  if (R.view) drive(R);
+  if (R.voice) voiceCheck(R);
+  paintProgress(R);
+}
+function moveOn(R, rank) {
+  const n = R.now, t = Date.now();
+  if (R.ended || t - R.advAt < 4000) return;
+  if (!n.tr) { if (R.queue.length && (rank === 0 || t - (R.idleAt || (R.idleAt = t)) > 2500 + rank * 3000)) advance(R); return; }
+  R.idleAt = 0;
+  if (n.p != null) return;
+  let over;
+  if (R.errQ === n.q) over = t - R.errAt - 2500;
+  else { const len = lenOf(R); if (!len) return; over = (wantPos(R) - len) * 1000 - 300; }
+  if (over > rank * 5000) advance(R);
+}
+function keepListed(R) {
+  const m = R.meta, n = R.now, t = Date.now();
+  if (!m || R.ended) return;
+  const ps = peersOf(R), uids = [...new Set(ps.map(p => p.by))];
+  const talk = new Set(ps.filter(p => p.presence && p.presence.vo === 1).map(p => p.by)).size;
+  const np = n.tr ? { s: n.tr.s, id: n.tr.id, t: n.tr.t, a: n.tr.a } : null;
+  const key = [uids.length, talk, np ? np.id + np.t : '', uids.slice(0, 6).join()].join('|');
+  if (key === R.metaKey ? t - R.metaAt < 45000 : t - R.metaAt < 2500) return;
+  R.metaKey = key; R.metaAt = t;
+  /* only while the room still exists: a host may have just ended it */
+  const ref = S.db.doc(roomPath(R.id));
+  ref.get().then(s => (s.exists && LR === R && !R.ended ? put(ref, Object.assign({}, cleanRoom(s.data()) || m, { seen: t, cnt: Math.max(1, uids.length), talk, who: uids.slice(0, 6), np, v: 1 })) : null)).catch(() => {});
+}
+function playerEvent(R, ev, data) {
+  if (LR !== R) return;
+  const n = R.now, watch = !!(R.meta && R.meta.k === 'watch');
+  if (ev === 'userpause') { if (n.tr && n.p == null) { if (watch) ctlPlay(); else R.localPause = true; } }
+  else if (ev === 'userplay') {
+    if (R.player) R.player.blocked = false;
+    if (watch && n.p != null && R.player && Date.now() - R.player.loadAt > 10000) ctlPlay();
+    else if (R.localPause) { R.localPause = false; if (R.player) R.player.seek(wantPos(R)); }
+  } else if (ev === 'error') {
+    R.errMsg = playErr(data);
+    if (permanentErr(data) && n.tr && R.errQ !== n.q) { R.errQ = n.q; R.errAt = Date.now(); sendLR({ t: 'err', q: n.q }); }
+  }
+  schedule();
+}
+function drive(R) {
+  const v = R.view, n = R.now, tr = n.tr;
+  if (!v || !v.stage) return;
+  if (!tr || R.metaState !== 'ok') { if (R.player) { R.player.destroy(); R.player = null; } return; }
+  if (R.player && R.player.kind !== tr.s) { R.player.destroy(); R.player = null; }
+  if (!R.player) R.player = (tr.s === 'yt' ? ytPlayer : scPlayer)(v.stage, (ev, d) => playerEvent(R, ev, d));
+  const P = R.player, key = keyOf(n), want = wantPos(R), paused = n.p != null, t = Date.now();
+  if (R.errQ === n.q) return;
+  const len = lenOf(R);
+  if (len && !paused && want >= len - 0.3) { if (P.playing()) P.pause(); return; }
+  if (P.key !== key) { P.load(tr, want, !paused && !R.localPause, key); return; }
+  if (!P.ready || P.st === 'error') return;
+  if (paused) { if (P.playing()) P.pause(); else if (Math.abs(P.time() - n.p) > 1 && t - P.seekAt > 2500) P.seek(n.p); return; }
+  if (R.localPause) { if (P.playing()) P.pause(); return; }
+  if (!P.playing()) {
+    if (P.st === 'buffering' || P.st === 'loading' || P.blocked) return;
+    if (P.waitPlay) { if (t - P.waitPlay > 3500) { P.waitPlay = 0; P.blocked = true; schedule(); } return; }
+    if (Math.abs(P.time() - want) > 1) P.seek(want);
+    P.play(); P.waitPlay = t;
+    return;
+  }
+  const drift = P.time() - want, tol = R.meta.k === 'watch' ? 1 : 1.6;
+  if (Math.abs(drift) > tol && t - P.seekAt > 3000) P.seek(want + 0.2);
+  if (R.fillQ !== n.q && t - P.playAt > 2000) fillTrack(R);
+}
+/* the first player to know a track's length or title writes it down, so the queue can move on even if nobody's watching */
+async function fillTrack(R) {
+  const n = R.now, P = R.player;
+  if (!n.tr || !P || P.key !== keyOf(n)) return;
+  const len = P.dur(), info = P.meta();
+  if (!((!n.tr.len && len > 0) || (!n.tr.t && info && info.t))) { R.fillQ = n.q; return; }
+  R.fillQ = n.q;
+  try {
+    const snap = await S.db.doc(nowPath(R.id)).get();
+    if (LR !== R || !snap.exists) return;
+    const cur = cleanNow(snap.data());
+    if (cur.rv !== n.rv || cur.q !== n.q || !cur.tr) return;
+    const tr = Object.assign({}, cur.tr);
+    if (!tr.len && len > 0) tr.len = Math.round(len * 10) / 10;
+    if (!tr.t && info && info.t) { tr.t = info.t; if (!tr.a) tr.a = info.a || ''; }
+    await put(S.db.doc(nowPath(R.id)), Object.assign({}, cur, { tr }));
+  } catch (e) {}
+}
+
+/* ---------- things people do in a room ---------- */
+async function addTrack(p) {
+  const R = LR;
+  if (!R || !needJoin()) return false;
+  if (R.queue.length >= 50) { toast('The queue’s full: 50 at most.'); return false; }
+  if (R.queue.some(x => x.s === p.s && x.id === p.id)) { toast('That’s already in the queue.'); return false; }
+  const info = await trackInfo(p);
+  if (LR !== R) return false;
+  const qid = newId(), item = { s: p.s, id: p.id, t: info.t, a: info.a, by: S.uid, at: Date.now(), v: 1 };
+  try { await put(S.db.doc(qPath(R.id) + '/' + qid), item); } catch (e) { writeFailed(e); return false; }
+  const q = cleanQ(qid, item);
+  if (q && LR === R && !R.queue.some(x => x.qid === qid) && R.now.q !== qid) R.queue = R.queue.concat([q]).sort(byQ);
+  schedule();
+  return true;
+}
+async function removeQ(q) {
+  const R = LR;
+  if (!R || !(R.meta && R.meta.host === S.uid) && q.by !== S.uid) return;
+  R.queue = R.queue.filter(x => x.qid !== q.qid); schedule();
+  try { await S.db.doc(qPath(R.id) + '/' + q.qid).delete(); } catch (e) { writeFailed(e); }
+}
+function react(e) {
+  const R = LR, t = Date.now();
+  if (!R || !R.conn || t - R.rxAt < 600) return;
+  R.rxAt = t;
+  floatRx(e);
+  sendLR({ t: 'rx', e });
+}
+function floatRx(e) {
+  const v = LR && LR.view, box = v && v.rxf;
+  if (!box || box.childElementCount > 24) return;
+  const f = h('span', { class: 'rxf', text: e });
+  f.style.left = (4 + Math.random() * 86) + '%';
+  f.addEventListener('animationend', () => f.remove());
+  box.append(f);
+  setTimeout(() => f.remove(), 3200);
+}
+function startRoom() {
+  if (!liveOK() || !needJoin()) return;
+  let k = 'radio';
+  const name = h('input', { id: 'sr-n', class: 'inp', maxlength: '60', autocomplete: 'off', placeholder: 'Friday night tunes' });
+  const opt = (val, title, body) => h('label', { class: 'kopt' },
+    h('input', { type: 'radio', name: 'sr-k', value: val, checked: val === k, onchange: () => { k = val; } }),
+    h('span', null, h('b', { text: title }), h('span', { text: body })));
+  const err = h('p', { class: 'err', role: 'alert' });
+  const go = h('button', { type: 'submit', class: 'primary', text: 'Start room' });
+  const f = h('form', { class: 'joinf' }, h('label', { class: 'lab', for: 'sr-n', text: 'Name' }), name,
+    h('p', { class: 'lab', id: 'sr-kl', text: 'What’s it for?' }),
+    h('div', { role: 'radiogroup', 'aria-labelledby': 'sr-kl' }, opt('radio', 'Radio', 'Songs play back to back, and everyone hears the same moment.'), opt('watch', 'Watch party', 'YouTube together. Anyone can pause, scrub or skip.')),
+    err, go);
+  f.addEventListener('submit', async e => {
+    e.preventDefault();
+    const n = name.value.trim().replace(/\s+/g, ' ').slice(0, 60);
+    if (!n) { err.textContent = 'Give your room a name.'; name.focus(); return; }
+    go.disabled = true;
+    const id = roomId(), t = Date.now();
+    try {
+      await put(S.db.doc(nowPath(id)), { tr: null, q: '', at: t, p: null, rv: 0, w: '' });
+      await put(S.db.doc(roomPath(id)), { n, k, host: S.uid, at: t, seen: t, cnt: 1, talk: 0, who: [S.uid], np: null, v: 1 });
+    } catch (x) { go.disabled = false; writeFailed(x); return; }
+    closeDlg();
+    W.location.hash = '#room-' + id;
+  });
+  openDlg(h('div', null, dlgHead('Start a room'), f), true);
+  setTimeout(() => name.focus(), 60);
+}
+function renameRoom() {
+  const R = LR;
+  if (!R || !R.meta || R.meta.host !== S.uid) return;
+  const inp = h('input', { id: 'rn-n', class: 'inp', maxlength: '60', autocomplete: 'off', value: R.meta.n });
+  const f = h('form', { class: 'joinf' }, h('label', { class: 'lab', for: 'rn-n', text: 'Name' }), inp, h('button', { type: 'submit', class: 'primary', text: 'Save' }));
+  f.addEventListener('submit', async e => {
+    e.preventDefault();
+    const n = inp.value.trim().replace(/\s+/g, ' ').slice(0, 60);
+    if (!n || LR !== R || !R.meta) return;
+    try { await put(S.db.doc(roomPath(R.id)), Object.assign({}, R.meta, { n, v: 1 })); closeDlg(); } catch (x) { writeFailed(x); }
+  });
+  openDlg(h('div', null, dlgHead('Rename room'), f), true);
+}
+async function endRoom() {
+  const R = LR;
+  if (!R || !R.meta || R.meta.host !== S.uid) return;
+  if (!(await ask({ title: 'End this room?', body: 'The music stops, voice ends for everyone, and the queue is cleared.', ok: 'End room', danger: true }))) return;
+  const id = R.id, qs = R.queue.slice();
+  R.ended = true;
+  try {
+    await S.db.doc(roomPath(id)).delete();
+    await S.db.doc(nowPath(id)).delete();
+    for (const q of qs) await S.db.doc(qPath(id) + '/' + q.qid).delete();
+  } catch (e) { R.ended = false; writeFailed(e); return; }
+  leaveRoom();
+  W.location.hash = '#radio';
+  toast('Room ended.');
+}
+function roomMenu(btn) {
+  const R = LR;
+  if (!R || !R.meta) return;
+  const items = [{ icon: 'copy', label: 'Copy link', fn: () => copyText(W.location.href.split('#')[0] + '#room-' + R.id) }];
+  if (R.meta.host === S.uid) items.push({ icon: 'edit', label: 'Rename', fn: renameRoom }, { icon: 'trash', label: 'End room', danger: true, fn: endRoom });
+  openMenu(btn, items);
+}
+
+/* ---------- voice ---------- */
+const rtcOK = () => !!(W.RTCPeerConnection && W.navigator.mediaDevices && W.navigator.mediaDevices.getUserMedia);
+function voiceBox() { let b = $('#voiceOut'); if (!b) { b = h('div', { id: 'voiceOut', hidden: true }); D.body.append(b); } return b; }
+function inVoice(R) { return peersOf(R).filter(p => p.presence && p.presence.vo === 1); }
+async function joinVoice() {
+  const R = LR;
+  if (!R || R.voice || R.vBusy || !needJoin()) return;
+  if (!rtcOK()) { toast('Voice chat doesn’t work in this browser.'); return; }
+  if (!R.conn) { toast('Still joining the room. Try again in a moment.'); return; }
+  if (!S.keys) { ensureKeys(); toast('Setting up secure voice. Try again in a moment.'); return; }
+  if (new Set(inVoice(R).filter(p => p.sid !== R.sid).map(p => p.sid)).size >= VMAX) { toast('Voice is full: ' + VMAX + ' people at most.'); return; }
+  R.vBusy = true; schedule();
+  let stream;
+  try { stream = await W.navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }, video: false }); }
+  catch (e) {
+    R.vBusy = false; schedule();
+    toast(e && e.name === 'NotAllowedError' ? 'Leto needs your microphone for voice. Allow it in your browser’s settings for this site.' : e && e.name === 'NotFoundError' ? 'No microphone found.' : 'Couldn’t start your microphone.');
+    return;
+  }
+  R.vBusy = false;
+  if (LR !== R) { stream.getTracks().forEach(t => t.stop()); return; }
+  let ctx = null;
+  try { const AC = W.AudioContext || W.webkitAudioContext; if (AC) { ctx = new AC(); ctx.resume().catch(() => {}); } } catch (e) {}
+  const track = stream.getAudioTracks()[0] || null;
+  const v = R.voice = { stream, track, muted: false, peers: new Map(), ctx, me: null, talk: new Map(), keys: new Map(), at: Date.now() };
+  v.me = meter(v, stream);
+  v.timer = setInterval(() => levels(R), 150);
+  if (track) track.addEventListener('ended', () => { if (LR === R && R.voice === v) leaveVoice(); });
+  setPresence(R, { vo: 1, mu: 0 });
+  reconcile(R);
+  schedule();
+}
+function stopVoice(R) {
+  const v = R.voice;
+  if (!v) return;
+  R.voice = null;
+  clearInterval(v.timer);
+  for (const e of v.peers.values()) closePeer(e);
+  v.peers.clear();
+  try { v.stream.getTracks().forEach(t => t.stop()); } catch (e) {}
+  try { if (v.ctx) v.ctx.close(); } catch (e) {}
+}
+function leaveVoice() {
+  const R = LR;
+  if (!R || !R.voice) return;
+  stopVoice(R);
+  setPresence(R, { vo: 0, mu: 0 });
+  if (!R.view) leaveRoom();
+  schedule();
+}
+function toggleMute() {
+  const R = LR, v = R && R.voice;
+  if (!v) return;
+  v.muted = !v.muted;
+  if (v.track) v.track.enabled = !v.muted;
+  setPresence(R, { mu: v.muted ? 1 : 0 });
+  schedule();
+}
+function hearAll() { for (const a of voiceBox().querySelectorAll('audio')) a.play().catch(() => {}); const v = LR && LR.voice; if (v) v.needTap = false; schedule(); }
+/* the person whose session id sorts first rings the other; anyone who's left voice is hung up on */
+function reconcile(R) {
+  const v = R && R.voice;
+  if (!v || !R.conn) return;
+  const want = new Map();
+  for (const p of inVoice(R)) if (p.sid !== R.sid) want.set(p.sid, p);
+  for (const [sid, e] of [...v.peers]) if (!want.has(sid) || want.get(sid).by !== e.uid) { closePeer(e); v.peers.delete(sid); }
+  for (const [sid, p] of want) if (!v.peers.has(sid) && R.sid < sid) callPeer(R, p, 0);
+}
+function pairKey(R, uid, sid) {
+  const v = R.voice, k = uid + '|' + sid;
+  if (v.keys.has(k)) return v.keys.get(k);
+  const p = (async () => {
+    const pr = prof(uid), pk = pr && pr.pk;
+    if (!pk || !S.keys) throw new Error('nokey');
+    const bits = await subtle().deriveBits({ name: 'ECDH', public: await pubKey(pk) }, S.keys.priv, 256);
+    const base = await subtle().importKey('raw', bits, 'HKDF', false, ['deriveKey']);
+    return subtle().deriveKey({ name: 'HKDF', hash: 'SHA-256', salt: te.encode('leto-voice-v1'), info: te.encode(R.id + '|' + [R.sid, sid].sort().join('|')) }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+  })();
+  v.keys.set(k, p);
+  p.catch(() => v.keys.delete(k));
+  return p;
+}
+async function sendSig(R, p, k, body) {
+  const box = await seal(await pairKey(R, p.by, p.sid), body, 'voice|' + k + '|' + R.sid + '>' + p.sid);
+  return R.conn.send({ t: 'sig', to: p.sid, k, box });
+}
+function newPeer(R, p) {
+  const v = R.voice;
+  const pc = new RTCPeerConnection({ iceServers: (S.live && S.live.ice) || [] });
+  if (v.track) pc.addTrack(v.track, v.stream);
+  const au = h('audio', { autoplay: true, playsinline: true });
+  au.dataset.sid = p.sid;
+  voiceBox().append(au);
+  const e = { sid: p.sid, uid: p.by, pc, au, m: null, st: 'connecting', at: Date.now(), tries: 0, caller: false };
+  pc.ontrack = ev => {
+    const st = (ev.streams && ev.streams[0]) || new MediaStream([ev.track]);
+    if (au.srcObject === st) return;
+    au.srcObject = st;
+    au.play().catch(() => { if (R.voice === v) { v.needTap = true; schedule(); } });
+    e.m = meter(v, st);
+  };
+  const upd = () => { const s = pc.connectionState || pc.iceConnectionState; e.st = s === 'completed' ? 'connected' : s; if (e.st === 'connected') e.ok = true; schedule(); };
+  pc.addEventListener('connectionstatechange', upd);
+  pc.addEventListener('iceconnectionstatechange', upd);
+  v.peers.set(p.sid, e);
+  return e;
+}
+function closePeer(e) { try { e.pc.close(); } catch (x) {} try { e.au.srcObject = null; e.au.remove(); } catch (x) {} }
+function gathered(pc) {
+  return new Promise(res => {
+    if (pc.iceGatheringState === 'complete') { res(); return; }
+    let t = 0;
+    const done = () => { if (pc.iceGatheringState !== 'complete') return; pc.removeEventListener('icegatheringstatechange', done); clearTimeout(t); res(); };
+    t = setTimeout(() => { pc.removeEventListener('icegatheringstatechange', done); res(); }, 2500);
+    pc.addEventListener('icegatheringstatechange', done);
+  });
+}
+function callPeer(R, p, tries) {
+  const v = R.voice, e = newPeer(R, p);
+  e.tries = tries; e.caller = true;
+  (async () => {
+    try {
+      await pairKey(R, p.by, p.sid);
+      await e.pc.setLocalDescription(await e.pc.createOffer());
+      await gathered(e.pc);
+      if (LR !== R || R.voice !== v || v.peers.get(p.sid) !== e) return;
+      await sendSig(R, p, 'o', { sdp: e.pc.localDescription.sdp });
+      e.sent = Date.now();
+    } catch (x) { e.st = 'failed'; e.nokey = !!(x && x.message === 'nokey'); schedule(); }
+  })();
+  return e;
+}
+async function onSig(R, m) {
+  const v = R.voice;
+  if (!v || m.to !== R.sid || (m.k !== 'o' && m.k !== 'a') || !isObj(m.box)) return;
+  const p = peersOf(R).find(x => x.sid === m.s);
+  if (!p || p.by !== m.by) return;
+  let body;
+  try { body = await unseal(await pairKey(R, p.by, p.sid), m.box, 'voice|' + m.k + '|' + m.s + '>' + R.sid); } catch (e) { return; }
+  if (LR !== R || R.voice !== v || !isObj(body) || typeof body.sdp !== 'string' || body.sdp.length > 30000) return;
+  try {
+    if (m.k === 'o') {
+      const old = v.peers.get(p.sid);
+      if (old) { closePeer(old); v.peers.delete(p.sid); }
+      const e = newPeer(R, p);
+      await e.pc.setRemoteDescription({ type: 'offer', sdp: body.sdp });
+      await e.pc.setLocalDescription(await e.pc.createAnswer());
+      await gathered(e.pc);
+      if (LR !== R || R.voice !== v || v.peers.get(p.sid) !== e) return;
+      await sendSig(R, p, 'a', { sdp: e.pc.localDescription.sdp });
+    } else {
+      const e = v.peers.get(p.sid);
+      if (e && e.caller && e.pc.signalingState === 'have-local-offer') await e.pc.setRemoteDescription({ type: 'answer', sdp: body.sdp });
+    }
+  } catch (e) {}
+}
+/* calls that fail or never get an answer are tried again, a few times */
+function voiceCheck(R) {
+  const v = R.voice, t = Date.now();
+  for (const [sid, e] of [...v.peers]) {
+    if (!e.ok && !e.slow && t - e.at > 30000) { e.slow = true; schedule(); }
+    if (!e.caller || e.ok || e.nokey || e.tries >= 4) continue;
+    if (e.st === 'failed' || (e.sent && t - e.sent > 12000 && e.st !== 'connected')) {
+      const p = peersOf(R).find(x => x.sid === sid);
+      closePeer(e); v.peers.delete(sid);
+      if (p) callPeer(R, p, e.tries + 1);
+    }
+  }
+}
+function meter(v, stream) {
+  if (!v.ctx || !stream) return null;
+  try { const src = v.ctx.createMediaStreamSource(stream), an = v.ctx.createAnalyser(); an.fftSize = 512; src.connect(an); return { an, buf: new Uint8Array(an.fftSize) }; } catch (e) { return null; }
+}
+function loud(m) {
+  if (!m) return 0;
+  try { m.an.getByteTimeDomainData(m.buf); } catch (e) { return 0; }
+  let s = 0;
+  for (let i = 0; i < m.buf.length; i++) { const x = (m.buf[i] - 128) / 128; s += x * x; }
+  return Math.sqrt(s / m.buf.length);
+}
+function levels(R) {
+  const v = R.voice;
+  if (!v || LR !== R) return;
+  const t = Date.now(), on = new Set();
+  if (!v.muted && loud(v.me) > 0.02) v.talk.set(R.sid, t);
+  for (const e of v.peers.values()) if (loud(e.m) > 0.02) v.talk.set(e.sid, t);
+  for (const [sid, at] of v.talk) if (t - at < 450) on.add(sid);
+  for (const el of D.querySelectorAll('[data-vsid]')) el.classList.toggle('talking', on.has(el.dataset.vsid));
+}
+
+/* ---------- painting rooms ---------- */
+function roomCard(id, m) {
+  const live = onAir(m), np = m.np;
+  return h('a', { class: 'rcard' + (live ? ' on' : ''), href: '#room-' + id },
+    h('span', { class: 'rtile', 'aria-hidden': 'true' }, icon(m.k === 'watch' ? 'tv' : 'radio')),
+    h('span', { class: 'rbody' },
+      h('b', { text: m.n }),
+      h('span', { class: 'rmeta', text: np ? trackName(np) + (np.a ? ' · ' + np.a : '') : live ? 'Nothing on yet' : 'Quiet since ' + agoLong(m.seen) }),
+      live ? h('span', { class: 'rwho' }, h('span', { class: 'rav' }, m.who.slice(0, 4).map(u => avatar(u, 's24'))), h('span', { text: m.cnt + ' here' + (m.talk ? ' · ' + m.talk + ' talking' : '') })) : null),
+    live ? h('span', { class: 'rlive', text: 'Live' }) : h('span', { class: 'rkind', text: m.k === 'watch' ? 'Watch party' : 'Radio' }));
+}
+function paintRooms(v) {
+  if (!liveOK()) { setKey(v.list, 'off', () => h('p', { class: 'state', text: 'Rooms work on the Leto website.' })); return; }
+  if (!RS.ready) { setKey(v.list, 'wait', () => h('p', { class: 'state', text: 'Tuning in…' })); return; }
+  const all = [...RS.rooms.entries()];
+  const live = all.filter(([, m]) => onAir(m)).sort((a, b) => b[1].cnt - a[1].cnt || b[1].seen - a[1].seen);
+  const quiet = all.filter(([, m]) => !onAir(m) && Date.now() - m.seen < 7 * DAY).slice(0, 12);
+  const key = JSON.stringify([live, quiet]) + Math.floor(Date.now() / 60000);
+  setKey(v.list, key, () => [
+    live.length ? [h('h2', { text: 'Live now' }), live.map(([id, m]) => roomCard(id, m))]
+      : h('div', { class: 'rnone' }, icon('radio'), h('p', { text: 'Nothing’s on air right now. Start a room, put a song on, and whoever’s around can tune in.' }),
+        h('button', { type: 'button', class: 'primary', text: 'Start a room', onclick: startRoom })),
+    quiet.length ? [h('h2', { text: 'Recently' }), quiet.map(([id, m]) => roomCard(id, m))] : null
+  ]);
+}
+function paintRoom(v) {
+  const id = v.route.id;
+  if (!liveOK()) { setKey(v.head, 'off', () => [vhead('Radio', true), h('p', { class: 'state', text: 'Rooms work on the Leto website.' })]); v.main.hidden = true; return; }
+  if (v.left) {
+    setKey(v.head, 'gone', () => [vhead('Radio', true), h('div', { class: 'rnone' }, icon('radio'), h('p', { text: 'This room has ended.' }), h('a', { class: 'primary', href: '#radio', text: 'See what’s on' }))]);
+    v.main.hidden = true;
+    return;
+  }
+  if (S.db && S.uid && (!LR || LR.id !== id)) enterRoom(id, v);
+  else if (LR && LR.id === id && LR.view !== v) LR.view = v;
+  const R = LR && LR.id === id ? LR : null;
+  if (!R || R.metaState === 'loading') { setKey(v.head, 'wait', () => vhead('Radio', true, 'Tuning in…')); v.main.hidden = true; return; }
+  if (R.metaState !== 'ok') { v.left = true; leaveRoom(); return; }
+  v.main.hidden = false;
+  const m = R.meta, n = R.now, tr = n.tr, watch = m.k === 'watch', host = m.host === S.uid;
+  const ps = peersOf(R), uids = [...new Set(ps.map(p => p.by))], here = Math.max(uids.length, 1);
+  setKey(v.head, [m.n, m.k, m.host, here, who(m.host).name].join('|'), () => vhead(m.n, true, (watch ? 'Watch party' : 'Radio') + ' · hosted by ' + who(m.host).name + ' · ' + here + ' here',
+    h('button', { type: 'button', class: 'iconbtn', 'aria-label': 'Room options', onclick: e => roomMenu(e.currentTarget) }, icon('dots'))));
+  /* the stage: the player, or a note when nothing's on */
+  v.stage.className = 'stage' + (tr ? ' ' + tr.s : ' none');
+  const over = !tr ? 'empty' : R.errQ === n.q ? 'err' : '';
+  setKey(v.over, over + R.errMsg + watch, () => over === 'empty' ? [icon(watch ? 'tv' : 'radio'), h('p', { text: watch ? 'Nothing on yet. Paste a YouTube link below to start watching together.' : 'Nothing on yet. Paste a YouTube or SoundCloud link below and it starts for everyone.' })]
+    : over === 'err' ? [icon('close'), h('p', { text: (R.errMsg || 'This couldn’t play.') + ' Skipping it.' })] : []);
+  v.over.hidden = !over;
+  /* now playing */
+  const P = R.player, blocked = !!(P && P.blocked && tr && n.p == null && !R.localPause);
+  const len = tr ? lenOf(R) : 0, skipOK = canSkip(R);
+  setKey(v.np, tr ? [n.q, tr.t, tr.a, tr.by, watch, skipOK, R.localPause, blocked, n.p != null, who(tr.by).name, !!len].join('|') : 'none', () => {
+    v.pg = null;
+    if (!tr) return null;
+    const t1 = h('span', { class: 'rpt', text: '0:00' }), t2 = h('span', { class: 'rpt', text: '' });
+    let pg;
+    if (watch) {
+      const range = h('input', { type: 'range', min: '0', max: String(Math.max(1, Math.floor(len))), step: '1', value: '0', 'aria-label': 'Position' });
+      range.addEventListener('input', () => { v.pg.drag = true; t1.textContent = fmtT(+range.value); });
+      range.addEventListener('change', () => { v.pg.drag = false; ctlSeek(+range.value); });
+      v.pg = { range, t1, t2, drag: false };
+      pg = h('div', { class: 'rpg watch' }, h('button', { type: 'button', class: 'pp', 'aria-label': n.p != null ? 'Play for everyone' : 'Pause for everyone', onclick: ctlPlay }, icon(n.p != null ? 'play' : 'pause')), t1, range, t2);
+    } else {
+      const bar = h('i');
+      v.pg = { bar, t1, t2 };
+      pg = h('div', { class: 'rpg' }, t1, h('span', { class: 'rbar' }, bar), t2);
+    }
+    const note = blocked ? h('div', { class: 'nb' }, h('button', { type: 'button', class: 'primary', onclick: backToLive }, icon('play'), 'Tap to listen'), h('span', { text: 'Your browser needs a tap before it plays sound.' }))
+      : R.localPause && !watch ? h('div', { class: 'nb' }, h('span', { text: 'Paused just for you.' }), h('button', { type: 'button', class: 'ghost', onclick: backToLive }, icon('radio'), 'Back to live'))
+      : null;
+    return [
+      h('div', { class: 'npt' }, h('h2', { text: trackName(tr) }), h('div', { class: 'by', text: [tr.a, tr.by ? 'put on by ' + who(tr.by).name : ''].filter(Boolean).join(' · ') })),
+      skipOK ? h('button', { type: 'button', class: 'ghost', onclick: skip, 'aria-label': 'Skip to the next one' }, icon('skip'), 'Skip') : h('span'),
+      pg, note];
+  });
+  paintProgress(R);
+  /* voice */
+  const v0 = R.voice, vps = inVoice(R), full = new Set(vps.filter(p => p.sid !== R.sid).map(p => p.sid)).size >= VMAX;
+  const vstate = sid => { if (!v0 || sid === R.sid) return ''; const e = v0.peers.get(sid); return !e ? 'wait' : e.st === 'connected' ? '' : e.nokey || e.slow ? 'nokey' : 'wait'; };
+  const vkey = JSON.stringify([!!v0, v0 && v0.muted, v0 && v0.needTap, !!R.vBusy, !!R.conn, full, vps.map(p => [p.sid, p.by, p.presence.mu, vstate(p.sid), who(p.by).name, who(p.by).avatar])]);
+  setKey(v.vsec, vkey, () => [
+    h('div', { class: 'rsh' }, h('h2', { text: 'Voice' }), h('span', { text: vps.length ? vps.length + ' in voice' : 'Nobody’s talking yet' })),
+    vps.length ? h('div', { class: 'vgrid' }, vps.map(p => {
+      const st = vstate(p.sid);
+      return h('div', { class: 'vp', 'data-vsid': p.sid }, avatar(p.by, 's40'), h('span', { class: 'vn', text: p.sid === R.sid ? 'You' : who(p.by).name }),
+        p.presence.mu ? h('span', { class: 'vmu', 'aria-label': 'Muted' }, icon('micoff')) : null, st === 'wait' ? h('span', { class: 'vst', text: 'Connecting…' }) : st === 'nokey' ? h('span', { class: 'vst', text: 'Can’t connect' }) : null);
+    })) : null,
+    h('div', { class: 'vbtns' }, v0 ? [
+      h('button', { type: 'button', class: 'ghost' + (v0.muted ? ' on' : ''), 'aria-pressed': v0.muted ? 'true' : 'false', onclick: toggleMute }, icon(v0.muted ? 'micoff' : 'mic'), v0.muted ? 'Unmute' : 'Mute'),
+      h('button', { type: 'button', class: 'ghost danger', onclick: leaveVoice }, icon('hangup'), 'Leave voice'),
+      v0.needTap ? h('button', { type: 'button', class: 'ghost', onclick: hearAll }, icon('play'), 'Tap to hear everyone') : null
+    ] : h('button', { type: 'button', class: 'primary', disabled: R.vBusy || full || !R.conn, onclick: joinVoice }, icon('mic'), R.vBusy ? 'Starting your mic…' : full ? 'Voice is full' : 'Join voice')),
+    h('p', { class: 'fine', text: v0 ? 'You’re live. Headphones stop the music echoing into your mic.' : 'Talk while you listen. Your voice goes straight to the others in the room, encrypted.' })
+  ]);
+  /* the queue */
+  const qk = JSON.stringify([R.queue.map(q => [q.qid, q.t, q.a, q.by, who(q.by).name]), host, watch]);
+  setKey(v.qlist, qk, () => R.queue.length ? R.queue.map((q, i) => h('div', { class: 'qrow' },
+    h('span', { class: 'qn', text: String(i + 1) }),
+    h('span', { class: 'qtx' }, h('b', { text: trackName(q) }), h('span', { text: [q.a, 'added by ' + who(q.by).name].filter(Boolean).join(' · ') })),
+    host || q.by === S.uid ? h('button', { type: 'button', class: 'iconbtn', 'aria-label': 'Remove ' + trackName(q), onclick: () => removeQ(q) }, icon('close')) : h('span')))
+    : h('p', { class: 'fine', text: tr ? 'Nothing queued. Add something to keep it going.' : '' }));
+  v.addIn.placeholder = watch ? 'Paste a YouTube link' : 'Paste a YouTube or SoundCloud link';
+  /* who's here */
+  setKey(v.psec, JSON.stringify(uids.map(u => [u, who(u).name, who(u).avatar])), () => uids.length ? [
+    h('div', { class: 'rsh' }, h('h2', { text: 'Here now' }), h('span', { text: uids.length === 1 ? 'Just you' : uids.length + ' people' })),
+    h('div', { class: 'ppl' }, uids.slice(0, 40).map(u => h('a', { href: profHref(u), class: 'pp-a', title: who(u).name, 'aria-label': who(u).name }, avatar(u, 's32'))))] : null);
+}
+function paintProgress(R) {
+  const v = R && R.view, g = v && v.pg;
+  if (!g || !R.now.tr) return;
+  const len = lenOf(R), pos = Math.max(0, len ? Math.min(wantPos(R), len) : wantPos(R));
+  if (g.bar) g.bar.style.width = len ? Math.min(100, (pos / len) * 100) + '%' : '0%';
+  if (g.range && !g.drag) { const mx = String(Math.max(1, Math.floor(len))); if (g.range.max !== mx) g.range.max = mx; g.range.value = String(Math.floor(pos)); }
+  if (!g.drag) g.t1.textContent = fmtT(pos);
+  const t2 = len ? fmtT(len) : '';
+  if (g.t2.textContent !== t2) g.t2.textContent = t2;
+}
+function addForm(v) {
+  const inp = h('input', { class: 'inp', id: 'rq-in', type: 'text', inputmode: 'url', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', placeholder: 'Paste a YouTube or SoundCloud link', 'aria-label': 'Link to a song or video' });
+  const go = h('button', { type: 'submit', class: 'primary', text: 'Add' });
+  const msg = h('p', { class: 'fine rq-msg', 'aria-live': 'polite' });
+  const f = h('form', { class: 'rqform' }, h('div', { class: 'row' }, inp, go), msg);
+  v.addIn = inp;
+  f.addEventListener('submit', async e => {
+    e.preventDefault();
+    const raw = inp.value.trim(), R = LR;
+    if (!raw) { inp.focus(); return; }
+    if (!R || !R.meta) return;
+    const p = parseTrack(raw);
+    if (!p) { msg.replaceChildren('Paste a link from YouTube or SoundCloud. ', h('a', { href: 'https://www.youtube.com/results?search_query=' + encodeURIComponent(raw.slice(0, 100)), target: '_blank', rel: 'noopener noreferrer', text: 'Search YouTube for “' + raw.slice(0, 60) + '”' }), ', then copy the video’s link.'); return; }
+    if (p.bad) { msg.textContent = badTrack(p.bad); return; }
+    if (R.meta.k === 'watch' && p.s !== 'yt') { msg.textContent = 'Watch parties play YouTube videos. Paste a YouTube link.'; return; }
+    go.disabled = true; msg.textContent = 'Adding…';
+    const ok = await addTrack(p);
+    go.disabled = false;
+    msg.textContent = '';
+    if (ok) inp.value = '';
+  });
+  return f;
+}
+function paintDock() {
+  const R = LR, show = !!(R && R.voice && !R.view);
+  let d = $('#vdock');
+  if (!show) { if (d) d.hidden = true; D.body.classList.remove('has-dock'); return; }
+  if (!d) { d = h('div', { id: 'vdock', role: 'region', 'aria-label': 'Voice chat' }); D.body.append(d); }
+  d.hidden = false;
+  D.body.classList.add('has-dock');
+  const name = (R.meta && R.meta.n) || 'Room', mu = R.voice.muted;
+  setKey(d, name + mu + R.id + R.sid, () => [
+    h('a', { class: 'vd-room', href: '#room-' + R.id }, h('span', { class: 'vd-dot', 'data-vsid': R.sid }), h('span', { class: 'vd-t' }, h('b', { text: name }), h('span', { text: 'In voice · back to room' }))),
+    h('button', { type: 'button', class: 'vd-b' + (mu ? ' off' : ''), 'aria-label': mu ? 'Unmute' : 'Mute', 'aria-pressed': mu ? 'true' : 'false', onclick: toggleMute }, icon(mu ? 'micoff' : 'mic')),
+    h('button', { type: 'button', class: 'vd-b leave', 'aria-label': 'Leave voice', onclick: leaveVoice }, icon('hangup'))
+  ]);
+}
+W.addEventListener('pagehide', () => { if (LR) leaveRoom(); });
+
+VIEWS.radio = {
+  mount(v) {
+    v.list = h('div', { class: 'rlist' });
+    v.root = h('div', null, vhead('Radio', false, 'Listen, watch and talk together, live', h('button', { type: 'button', class: 'primary', onclick: startRoom }, 'Start a room')), v.list);
+  },
+  update(v) { paintRooms(v); }
+};
+VIEWS.room = {
+  mount(v) {
+    v.head = h('div');
+    v.stage = h('div', { class: 'stage none' });
+    v.over = h('div', { class: 'stage-over' });
+    v.np = h('div', { class: 'np' });
+    v.rxf = h('div', { class: 'rxfloat', 'aria-hidden': 'true' });
+    v.vsec = h('section', { class: 'rsec vsec', 'aria-label': 'Voice' });
+    v.qlist = h('div', { class: 'qlist' });
+    v.psec = h('section', { class: 'rsec psec' });
+    v.main = h('div', { hidden: true },
+      h('div', { class: 'stagewrap' }, v.stage, v.over), v.np,
+      h('div', { class: 'rxrow' }, v.rxf, RXS.map(e => h('button', { type: 'button', class: 'rxb', 'aria-label': 'React with ' + e, text: e, onclick: () => react(e) }))),
+      v.vsec,
+      h('section', { class: 'rsec qsec', 'aria-label': 'Up next' }, h('div', { class: 'rsh' }, h('h2', { text: 'Up next' })), addForm(v), v.qlist),
+      v.psec);
+    v.root = h('div', { class: 'roomv' }, v.head, v.main);
+    v.unmount = () => roomGone(v);
+  },
+  update(v) { paintRoom(v); }
+};
+
 /* ---------- routing & events ---------- */
 function parseRoute() {
   let s = '', m;
   try { s = decodeURIComponent(W.location.hash.slice(1)); } catch (e) {}
-  if (['explore', 'notifications', 'me', 'messages', 'forums', 'reviews'].includes(s)) return { name: s };
+  if (['explore', 'notifications', 'me', 'messages', 'forums', 'reviews', 'radio'].includes(s)) return { name: s };
+  if ((m = s.match(/^room-([a-z0-9]{10,16})$/))) return { name: 'room', id: m[1] };
   if (s === 'films') return { name: 'reviews', kind: 'film' };
   if ((m = s.match(/^reviews-([a-z]+)$/)) && KINDS[m[1]]) return { name: 'reviews', kind: m[1] };
   if ((m = s.match(/^at-([a-z0-9-]{2,15})$/))) return { name: 'profile', handle: m[1].replace(/-/g, '_') };
@@ -7176,6 +8261,7 @@ function start(hot) {
     schedule();
   }, () => { S.conn = 'none'; schedule(); });
   try { if (W.letoHost.features && [].concat(W.letoHost.features).includes('media')) W.letoHost.use('media').then(md => { S.media = md || null; schedule(); }, () => {}); } catch (e) {}
+  try { if (W.letoHost.features && [].concat(W.letoHost.features).includes('live')) W.letoHost.use('live').then(l => { S.live = l || null; schedule(); }, () => {}); } catch (e) {}
   W.letoHost.use('sample').then(s => { S.sample = s; schedule(); Promise.resolve().then(() => s.limits()).then(l => { S.ws = !!(l && l.webSearch); schedule(); }, () => { S.ws = false; }); }, () => {});
 }
 const hotApi = W.letoHost && W.letoHost.hot;
