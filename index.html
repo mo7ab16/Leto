@@ -411,7 +411,7 @@ a.qt:hover,a.fcard:hover{background:var(--bg)}
 .rfilm:hover{background:var(--soft)}
 .fpick{display:grid;gap:8px;margin-top:10px}
 .frow{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;padding:8px;border:1px solid var(--line);border-radius:12px}
-.frow b{display:block;line-height:1.3}.frow span{color:var(--mute);font-size:14px}
+.frow b{display:block;line-height:1.3;color:var(--ink)}.frow>span:not(.poster){color:var(--mute);font-size:14px}
 @media (max-width:520px){.fhero{grid-template-columns:110px minmax(0,1fr);gap:14px}.fhero h2{font-size:27px}.havg{font-size:38px}}
 
 .crow{position:relative;display:flex;align-items:center;border-bottom:1px solid var(--line)}
@@ -925,6 +925,7 @@ h1,h2,h3{letter-spacing:-.015em}
 .song-fr.youtube{height:auto;aspect-ratio:16/9}
 .song-x{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:8px;font-size:14px;color:var(--mute)}
 .song-x a{color:var(--sea);font-weight:600}
+.websrc{margin:8px 2px 0;color:var(--mute)}
 </style>
 <nav id="tabs" aria-label="Main">
 <a href="#home" data-r="home" aria-label="Home"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 10.5 12 3.8l8.5 6.7V20a1 1 0 0 1-1 1h-5v-6.5h-5V21h-5a1 1 0 0 1-1-1z"/></svg></a>
@@ -3501,13 +3502,6 @@ function starInput(val, onSet) {
   show(val);
   return box;
 }
-function itemFromAI(k, x) {
-  if (!isObj(x)) return null;
-  const n = v => (Number.isInteger(v) ? v : parseInt(v, 10));
-  const sides = Array.isArray(x.sides) ? x.sides.map(s => str(s, 40)).filter(Boolean) : [];
-  return cleanFilm({ k, t: x.title, y: n(x.year), d: k === 'sport' ? x.competition : k === 'live' ? x.venue : x.creator || x.director, g: Array.isArray(x.genres) ? x.genres : [], s: x.synopsis, rt: n(x.length != null ? x.length : x.runtime),
-    dt: typeof x.date === 'string' ? x.date.slice(0, 10) : '', a: sides[0], b: sides[1], sn: x.sport, c1: Array.isArray(x.colors) ? x.colors[0] : '', c2: Array.isArray(x.colors) ? x.colors[1] : '' });
-}
 function filmId(f) {
   if (f.k === 'film') return ((slugify(f.t).slice(0, 50).replace(/-+$/, '') || 'film') + (f.y ? '-' + f.y : '')).slice(0, 56);
   const pre = KINDS[f.k].pre, tail = f.dt ? '-' + f.dt.replace(/-/g, '') : f.y ? '-' + (f.y < 0 ? 'bc' + -f.y : f.y) : '';
@@ -3522,12 +3516,131 @@ async function saveFilm(f) {
   }
   return id;
 }
-function aiFindPrompt(k, q) {
-  const K = KINDS[k], col = '"colors" (two hex colours that evoke its look, like ["#1b3a4b","#e0a458"])';
-  if (K.ev) return 'Find ' + K.ai + ' matching this search: "' + q + '". Return up to 5 real ones you are confident took place or are scheduled, best match first, as a JSON array of objects with "title" (' + (k === 'sport' ? 'like "Arsenal v Chelsea" or "Monaco Grand Prix"' : 'the artist, tour or show') + '), '
-    + (k === 'sport' ? '"sport", "competition", "sides" (the two teams or players for a head-to-head, otherwise []), ' : '"venue", ') + '"date" (YYYY-MM-DD) and ' + col + '. Don’t include results or scores. If you aren’t sure, return [].';
-  return 'Find ' + K.ai + ' matching this search: "' + q + '". Return up to 5 real ones you are confident exist, best match first, as a JSON array of objects with "title" (official English title), "year" (as a number), "creator" (the ' + K.cr.toLowerCase() + '), "genres" (1 to 3 short genre names' + (k === 'film' ? ' from: ' + GENRES.join(', ') : '') + '), '
-    + (K.len ? '"length" (' + K.len.toLowerCase() + ', as a number), ' : '') + '"synopsis" (one spoiler-free sentence under 200 characters) and ' + col + '. If nothing matches, return [].';
+
+/* ---------- finding real things to review in open databases ---------- */
+const getJSON = (url, signal) => fetch(url, { signal, credentials: 'omit', headers: { Accept: 'application/json' } }).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
+const inTime = (p, ms) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error('timeout')), ms))]);
+const SRC_NAME = { wp: 'Wikipedia and Wikidata', tvm: 'TVmaze', mb: 'MusicBrainz', ol: 'Open Library' };
+/* what to add to a Wikipedia search for each kind, how to recognise the right pages, and who made them on Wikidata */
+const WIKI = {
+  film: { add: 'film', re: /\bfilms?\b|\bmovie\b/i, who: ['P57'] },
+  tv: { add: 'TV series', re: /\b(television|tv|web|streaming) (series|show|programme|program|miniseries|sitcom|drama|serial)\b|\bminiseries\b|\bsitcom\b|\banime\b/i, who: ['P170'] },
+  album: { add: 'album', re: /\b(album|EP|mixtape|soundtrack)\b/i, who: ['P175'] },
+  sport: { add: '', re: /\b(match|final|finals|grand prix|race|bowl|cup|championship|tournament|derby|fight|bout|playoffs?|olympics?|open|marathon|rally|game|series)\b/i, not: /video game|board game|tv series|television|film|album|novel/i, who: [] },
+  game: { add: 'video game', re: /\b(video|board|card|tabletop|mobile|role-playing|computer|online)\s?games?\b/i, who: ['P178', 'P287'] },
+  book: { add: 'novel', re: /\b(novel|book|novella|memoir|manga|comic|poem|poetry|non-fiction|autobiography|short story)\b/i, who: ['P50'] },
+  podcast: { add: 'podcast', re: /\bpodcasts?\b/i, who: ['P371', 'P50', 'P170'] },
+  live: { add: '', re: /\b(concert|tour|festival|musical|play|show|residency|opera|ballet|comedy|gig|recital|production|stand-up)\b/i, not: /tv series|television|film|album|video game/i, who: [] }
+};
+const DISAMBIG = /\s*\(([^()]*\b(?:film|movie|series|tv|album|ep|game|novel|book|podcast|musical|play|tour|concert|song|soundtrack|miniseries|season|novella|manga|comics?|opera|band)\b[^()]*|\d{4})\)\s*$/i;
+async function wikiFind(k, q, signal) {
+  const W0 = WIKI[k], term = (q + ' ' + W0.add).trim();
+  const d = await getJSON('https://en.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&origin=*&generator=search&gsrlimit=20&gsrnamespace=0&prop=description%7Cpageprops&ppprop=wikibase_item&gsrsearch=' + encodeURIComponent(term), signal);
+  const pages = ((d.query && d.query.pages) || []).slice().sort((a, b) => (a.index || 99) - (b.index || 99));
+  const out = [];
+  for (const p of pages) {
+    const desc = String(p.description || ''), title = String(p.title || ''), paren = (title.match(DISAMBIG) || [])[1] || '';
+    if (!title || /^list of\b/i.test(title) || /disambiguation|wikimedia list|topics referred to/i.test(desc)) continue;
+    const hay = desc + ' ' + paren;
+    if (!W0.re.test(hay) || (W0.not && W0.not.test(hay))) continue;
+    const ym = hay.match(/\b(1[5-9]\d\d|20\d\d)\b/), qid = p.pageprops && p.pageprops.wikibase_item;
+    out.push({ src: 'wp', t: title.replace(DISAMBIG, '').trim() || title, y: ym ? +ym[1] : 0, meta: desc || paren, qid: /^Q\d+$/.test(qid || '') ? qid : '' });
+    if (out.length >= 8) break;
+  }
+  return out;
+}
+function wdValue(claims, p) {
+  const st = (claims[p] || []).filter(x => x.rank !== 'deprecated' && x.mainsnak && x.mainsnak.datavalue);
+  st.sort((a, b) => (b.rank === 'preferred') - (a.rank === 'preferred'));
+  return st.map(x => x.mainsnak.datavalue.value);
+}
+async function wikiDetails(k, c, signal) {
+  if (!c.qid) return {};
+  const ent = await getJSON('https://www.wikidata.org/w/api.php?action=wbgetentities&format=json&origin=*&props=claims&ids=' + c.qid, signal);
+  const cl = (ent.entities && ent.entities[c.qid] && ent.entities[c.qid].claims) || {};
+  const ids = p => wdValue(cl, p).map(v => v && v.id).filter(x => /^Q\d+$/.test(x || ''));
+  const when = (...ps) => {
+    for (const p of ps) {
+      const ts = wdValue(cl, p).filter(v => v && v.time).map(v => ({ m: String(v.time).match(/^([+-])(\d{4,})-(\d{2})-(\d{2})/), pr: v.precision })).filter(x => x.m);
+      ts.sort((a, b) => (a.m[2] + a.m[3] + a.m[4]).localeCompare(b.m[2] + b.m[3] + b.m[4]));
+      if (ts.length) { const x = ts[0], y = (x.m[1] === '-' ? -1 : 1) * +x.m[2]; return { y, dt: x.pr >= 11 && y > 0 ? x.m[2].padStart(4, '0') + '-' + x.m[3] + '-' + x.m[4] : '' }; }
+    }
+    return null;
+  };
+  const minutes = () => {
+    const v = wdValue(cl, 'P2047').find(x => x && x.amount);
+    if (!v) return 0;
+    const a = Math.abs(parseFloat(v.amount)), u = String(v.unit || '');
+    return Math.round(/Q11574$/.test(u) ? a / 60 : /Q25235$/.test(u) ? a * 60 : a);
+  };
+  const who = WIKI[k].who.map(ids).find(x => x.length) || [], gen = ids('P136').slice(0, 4), venue = ids('P276').slice(0, 1), comp = [...ids('P3450'), ...ids('P361')].slice(0, 1);
+  const all = [...new Set([...who.slice(0, 2), ...gen, ...venue, ...comp])];
+  const L = {};
+  if (all.length) {
+    const lab = await getJSON('https://www.wikidata.org/w/api.php?action=wbgetentities&format=json&origin=*&props=labels&languages=en&ids=' + all.join('%7C'), signal);
+    for (const id of all) { const e = lab.entities && lab.entities[id]; L[id] = (e && e.labels && e.labels.en && e.labels.en.value) || ''; }
+  }
+  const date = when('P577', 'P585', 'P580', 'P571');
+  return {
+    y: date ? date.y : 0, dt: date ? date.dt : '',
+    d: k === 'sport' ? comp.map(i => L[i]).find(Boolean) || '' : k === 'live' ? venue.map(i => L[i]).find(Boolean) || '' : who.slice(0, 2).map(i => L[i]).filter(Boolean).join(' & '),
+    g: gen.map(i => genreFrom(k, L[i])).filter(Boolean),
+    rt: k === 'film' ? minutes() : 0
+  };
+}
+/* Wikidata genres read like "superhero film"; films use Leto's own short list */
+const GENRE_WORDS = [[/science fiction|sci-fi/, 'Science Fiction'], [/anim/, 'Animation'], [/documentar/, 'Documentary'], [/horror|slasher/, 'Horror'], [/thriller|suspense/, 'Thriller'], [/comedy|comic/, 'Comedy'], [/romance|romantic/, 'Romance'],
+  [/crime|gangster|heist|noir|detective/, 'Crime'], [/\bwar\b/, 'War'], [/western/, 'Western'], [/fantasy/, 'Fantasy'], [/family|children/, 'Family'], [/histor|biograph|period/, 'History'], [/music/, 'Music'], [/mystery/, 'Mystery'], [/adventure/, 'Adventure'],
+  [/action|superhero|martial arts|spy/, 'Action'], [/drama/, 'Drama']];
+function genreFrom(k, label) {
+  const g = String(label || '').toLowerCase();
+  if (!g) return '';
+  if (k === 'film') { const hit = GENRE_WORDS.find(([re]) => re.test(g)); return hit ? hit[1] : ''; }
+  return g.replace(/\s+(film|video game|game|music|album|novel|podcast|television series|tv series)$/, '').slice(0, 24);
+}
+async function tvFind(k, q, signal) {
+  const d = await getJSON('https://api.tvmaze.com/search/shows?q=' + encodeURIComponent(q), signal);
+  return (Array.isArray(d) ? d : []).map(x => x && x.show).filter(sh => sh && sh.name && Number.isInteger(sh.id)).slice(0, 8).map(sh => {
+    const y = /^\d{4}/.test(sh.premiered || '') ? +sh.premiered.slice(0, 4) : 0, where = (sh.network && sh.network.name) || (sh.webChannel && sh.webChannel.name) || '';
+    return { src: 'tvm', id: sh.id, t: sh.name, y, g: (sh.genres || []).slice(0, 3), meta: [y || '', where].filter(Boolean).join(', ') };
+  });
+}
+async function tvDetails(k, c, signal) {
+  const [crew, seasons] = await Promise.all([getJSON('https://api.tvmaze.com/shows/' + c.id + '/crew', signal).catch(() => []), getJSON('https://api.tvmaze.com/shows/' + c.id + '/seasons', signal).catch(() => [])]);
+  const made = (Array.isArray(crew) ? crew : []).filter(x => x && x.type === 'Creator' && x.person && x.person.name).map(x => x.person.name);
+  return { d: [...new Set(made)].slice(0, 2).join(' & '), rt: Array.isArray(seasons) ? seasons.length : 0 };
+}
+async function albumFind(k, q, signal) {
+  const qq = q.replace(/[+\-&|!(){}\[\]^"~*?:\\/]/g, ' ').replace(/\s+/g, ' ').trim();
+  if (!qq) return [];
+  const d = await getJSON('https://musicbrainz.org/ws/2/release-group/?fmt=json&limit=10&query=' + encodeURIComponent('(releasegroup:(' + qq + ') OR artist:(' + qq + ')) AND (primarytype:album OR primarytype:ep)'), signal);
+  return (d['release-groups'] || []).filter(r => r && r.title).slice(0, 8).map(r => {
+    const by = (r['artist-credit'] || []).map(a => (a && a.name ? a.name : '') + (a && a.joinphrase ? a.joinphrase : '')).join('').trim();
+    const y = /^\d{4}/.test(r['first-release-date'] || '') ? +r['first-release-date'].slice(0, 4) : 0;
+    return { src: 'mb', t: r.title, y, d: by, meta: [y || '', by, r['primary-type'] === 'EP' ? 'EP' : ''].filter(Boolean).join(', ') };
+  });
+}
+async function bookFind(k, q, signal) {
+  const d = await getJSON('https://openlibrary.org/search.json?limit=8&fields=key,title,author_name,first_publish_year,number_of_pages_median&q=' + encodeURIComponent(q), signal);
+  return (d.docs || []).filter(b => b && b.title).slice(0, 8).map(b => {
+    const by = (b.author_name || [])[0] || '', y = Number.isInteger(b.first_publish_year) ? b.first_publish_year : 0;
+    return { src: 'ol', t: b.title, y, d: by, rt: Number.isInteger(b.number_of_pages_median) ? b.number_of_pages_median : 0, meta: [y || '', by].filter(Boolean).join(', ') };
+  });
+}
+async function catalogFind(k, q, signal) {
+  const order = { tv: [tvFind, wikiFind], album: [albumFind, wikiFind], book: [bookFind, wikiFind] }[k] || [wikiFind];
+  let ok = false, err = null;
+  for (const fn of order) {
+    try { const r = await fn(k, q, signal); ok = true; if (r.length) return r; }
+    catch (e) { if (e && e.name === 'AbortError') throw e; err = e; }
+  }
+  if (!ok && err) throw err;
+  return [];
+}
+function catalogDetails(k, c, signal) {
+  if (c.src === 'wp') return wikiDetails(k, c, signal);
+  if (c.src === 'tvm') return tvDetails(k, c, signal);
+  return Promise.resolve({});
 }
 function addFilm(q0, k0) {
   if (!needJoin()) return;
@@ -3536,29 +3649,56 @@ function addFilm(q0, k0) {
   const paint = () => {
     const K = KINDS[k];
     const inp = h('input', { type: 'search', id: 'af-q', class: 'inp', placeholder: K.q, 'aria-label': K.q, autocomplete: 'off', value: q });
-    const local = h('div', { class: 'fpick' }), aiBox = h('div', { class: 'fpick' });
-    const findBtn = h('button', { type: 'button', class: 'ghost ai ai-only' }, icon('spark'), 'Find it with Leto AI');
+    const local = h('div', { class: 'fpick' }), web = h('div', { class: 'fpick', 'aria-live': 'polite' }), src = h('p', { class: 'fine websrc', hidden: true });
+    const findBtn = h('button', { type: 'button', class: 'ghost' }, icon('search'), 'Search');
     const showLocal = () => {
       const s = inp.value.trim().toLowerCase();
       const hits = s ? [...S.films].filter(([, f]) => f.k === k && [f.t, f.d, f.a, f.b].join(' ').toLowerCase().includes(s)).slice(0, 5) : [];
       local.replaceChildren(...hits.map(([id, f]) => h('a', { class: 'frow', href: filmHref(id), onclick: closeDlg }, poster(id, f, true), h('span', null, h('b', { text: f.t }), h('span', { text: itemMeta(f) })), h('span', { class: 'tagx', text: 'On Leto' }))));
     };
-    inp.addEventListener('input', () => { q = inp.value; showLocal(); });
-    findBtn.addEventListener('click', async () => {
-      const s = inp.value.trim();
-      if (!s) { inp.focus(); return; }
-      aiBox.replaceChildren(h('p', { class: 'think', text: 'Looking for “' + s + '”…' }));
-      try {
-        const out = await S.sample.json(aiFindPrompt(k, s.slice(0, 120)), { modelTier: 'quick' });
-        const found = (Array.isArray(out) ? out : []).slice(0, 5).map(x => itemFromAI(k, x)).filter(Boolean);
-        if (!found.length) { aiBox.replaceChildren(h('p', { class: 'lead', text: 'Leto AI couldn’t find that. Check the spelling, or add it yourself below.' })); return; }
-        aiBox.replaceChildren(...found.map(f => {
-          const id = filmId(f), exists = S.films.has(id);
-          return h('div', { class: 'frow' }, poster(id, f, true), h('span', null, h('b', { text: f.t }), h('span', { text: itemMeta(f) })),
-            h('button', { type: 'button', class: 'primary', text: exists ? 'Open' : 'Add', onclick: async e => { e.currentTarget.disabled = true; const fid = await saveFilm(f); if (fid) { closeDlg(); W.location.hash = filmHref(fid); } } }));
-        }));
-      } catch (e) { aiBox.replaceChildren(h('p', { class: 'err', text: errCopy(e) })); offCheck(e); }
-    });
+    let seq = 0, timer = 0, ctl = null;
+    const row = (c, shown) => {
+      const base = { k, t: c.t, y: c.y, d: c.d, g: c.g, rt: c.rt, dt: c.dt };
+      const f = cleanFilm(base);
+      if (!f) return null;
+      const id = filmId(f), have = S.films.has(id);
+      if (have && shown.has(filmHref(id))) return null;
+      const btn = h('button', { type: 'button', class: have ? 'ghost' : 'primary', text: have ? 'Open' : 'Add' });
+      btn.addEventListener('click', async () => {
+        if (have) { closeDlg(); W.location.hash = filmHref(id); return; }
+        btn.disabled = true; btn.textContent = 'Adding…';
+        let more = {};
+        try { more = await inTime(catalogDetails(k, c), 7000); } catch (e) {}
+        const full = Object.assign({}, base);
+        for (const key of ['y', 'd', 'rt', 'dt']) if (more[key]) full[key] = more[key];
+        if (more.g && more.g.length) full.g = more.g;
+        const fid = await saveFilm(cleanFilm(full) || f);
+        if (fid) { closeDlg(); W.location.hash = filmHref(fid); } else { btn.disabled = false; btn.textContent = 'Add'; }
+      });
+      return h('div', { class: 'frow' }, poster(id, f, true), h('span', null, h('b', { text: f.t }), h('span', { text: c.meta || itemMeta(f) })), btn);
+    };
+    const runWeb = async () => {
+      clearTimeout(timer);
+      if (ctl) ctl.abort();
+      const t = inp.value.trim(), my = ++seq;
+      if (t.length < 2) { web.replaceChildren(); src.hidden = true; return; }
+      ctl = typeof AbortController === 'function' ? new AbortController() : null;
+      web.replaceChildren(h('p', { class: 'think', text: 'Searching for “' + t + '”…' }));
+      src.hidden = true;
+      let found;
+      try { found = await inTime(catalogFind(k, t.slice(0, 120), ctl && ctl.signal), 12000); }
+      catch (e) { if (my === seq && !(e && e.name === 'AbortError')) web.replaceChildren(h('p', { class: 'lead', text: 'Couldn’t search right now. Check your connection, or add it yourself below.' })); return; }
+      if (my !== seq) return;
+      const shown = new Set([...local.querySelectorAll('a.frow')].map(a => a.getAttribute('href')));
+      const rows = found.map(c => row(c, shown)).filter(Boolean);
+      if (!rows.length) { web.replaceChildren(...(local.childElementCount ? [] : [h('p', { class: 'lead', text: 'Nothing found for “' + t + '”. Try another spelling, or add it yourself below.' })])); return; }
+      web.replaceChildren(...rows);
+      src.textContent = 'Results from ' + SRC_NAME[found[0].src] + '.';
+      src.hidden = false;
+    };
+    inp.addEventListener('input', () => { q = inp.value; showLocal(); clearTimeout(timer); timer = setTimeout(runWeb, k === 'album' ? 800 : 450); });
+    inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); runWeb(); } });
+    findBtn.addEventListener('click', () => { if (!inp.value.trim()) { inp.focus(); return; } runWeb(); });
     const fld = (id, label, attrs) => h('div', { class: 'fld' }, h('label', { class: 'lab', for: id, text: label }), h('input', Object.assign({ id, class: 'inp', autocomplete: 'off' }, attrs)));
     const pair = (a, b) => h('div', { class: 'pair' }, a, b);
     const merr = h('p', { class: 'err', role: 'alert' });
@@ -3581,8 +3721,9 @@ function addFilm(q0, k0) {
     });
     box.replaceChildren(dlgHead('Add something to review'),
       h('div', { class: 'ichips kinds', role: 'radiogroup', 'aria-label': 'What is it?' }, KORDER.map(x => h('button', { type: 'button', class: 'ichip', role: 'radio', 'aria-checked': x === k ? 'true' : 'false', 'aria-pressed': x === k ? 'true' : 'false', onclick: () => { k = x; paint(); } }, icon(KINDS[x].ic), KINDS[x].n))),
-      h('p', { class: 'lead', text: 'Search what’s already on Leto, or add something new.' + (K.ev ? ' Recent events are best added yourself.' : '') }), h('div', { class: 'row' }, inp, findBtn), local, aiBox, h('h3', { class: 'lab', text: 'Or add it yourself' }), form);
+      h('p', { class: 'lead', text: 'Search for it, or add it yourself.' + (K.ev ? ' Very recent events may not be listed yet.' : '') }), h('div', { class: 'row' }, inp, findBtn), local, web, src, h('h3', { class: 'lab', text: 'Or add it yourself' }), form);
     showLocal();
+    if (inp.value.trim().length >= 2) runWeb();
     setTimeout(() => inp.focus(), 40);
   };
   paint();
