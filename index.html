@@ -1091,6 +1091,19 @@ body.tmdb-on .poster.img-on>:not(.pimg){visibility:hidden}
 .ni.invite{color:var(--gold)}
 @media (max-width:520px){.icard{grid-template-columns:44px minmax(0,1fr)}.icard .row{grid-column:1/-1}.ice{width:44px;height:44px}}
 
+/* chat in communities */
+.cchat .pmedia{max-width:440px;margin:6px 0 2px}
+.cchat .cm.pend{opacity:.6}
+.crole{align-self:center;font-size:12px;font-weight:700;line-height:18px;padding:0 6px;border-radius:6px;color:var(--gold);background:color-mix(in srgb,var(--gold) 14%,transparent)}
+a.cc-sub{display:block}
+a.cc-sub:hover{color:var(--ink);text-decoration:underline}
+.ccbin .cmedia{margin:8px 0 0}
+.ccbin .cmnote{margin:8px 4px 0}
+.ccbin .altrow{margin:6px 0 0}
+.ccno{text-align:center;padding:16px 0}
+.ccgo .udot{background:var(--pom)}
+.cp-card .ice{width:56px;height:56px;font-size:28px}
+
 /* photos and videos in posts */
 .pmedia{display:grid;gap:2px;margin-top:10px;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--soft)}
 .pmedia.n2,.pmedia.n3,.pmedia.n4{grid-template-columns:1fr 1fr;aspect-ratio:16/9}
@@ -1743,6 +1756,12 @@ const rawGroup = (kind, tries) => attempt(async () => {
   if (error) throw mapErr(error);
   return (data || []).map(r => [r.path, r.data]);
 }, tries || 4);
+/* community chat messages that mention this person */
+const rawMentions = (since, tries) => attempt(async () => {
+  const { data, error } = await sb.rpc('space_mentions', { p_since: since });
+  if (error) throw mapErr(error);
+  return (data || []).map(r => [r.path, r.data]);
+}, tries || 4);
 
 /* snapshots look like the ones the app had before */
 const snapDoc = (path, data) => {
@@ -1779,7 +1798,7 @@ function emitCol(sub) { safe(sub.next, snapQuery(shape([...sub.rows.entries()], 
 const peopleRows = r => { for (const [p, d] of r) notePerson(p.split('/')[1], d); };
 function refetch(sub) {
   clearTimeout(sub.t);
-  sub.t = setTimeout(() => (sub.grp ? rawGroup(sub.kind) : rawQuery(sub.col, sub.q)).then(r => { if (!sub.on) return; sub.rows = new Map(r); if (sub.col === 'people') peopleRows(r); emitCol(sub); }, () => {}), 300);
+  sub.t = setTimeout(() => (sub.grp ? (sub.kind === 'mn' ? rawMentions(sub.since) : rawGroup(sub.kind)) : rawQuery(sub.col, sub.q)).then(r => { if (!sub.on) return; sub.rows = new Map(r); if (sub.col === 'people') peopleRows(r); emitCol(sub); }, () => {}), 300);
 }
 function applyChange(path, data) {
   if (data !== undefined && /^people\/[^/]+$/.test(path)) notePerson(path.split('/')[1], data);
@@ -1788,6 +1807,7 @@ function applyChange(path, data) {
   const col = parentOf(path);
   for (const sub of colL) {
     if (sub.grp ? !sub.grp.test(path) : sub.col !== col) continue;
+    if (data !== undefined && sub.keep && !sub.keep(data)) { if (sub.rows.delete(path)) emitCol(sub); continue; }
     if (data === undefined) { if (!sub.rows.delete(path)) continue; if (sub.q.lim) refetch(sub); }
     else sub.rows.set(path, data);
     emitCol(sub);
@@ -2021,6 +2041,22 @@ const spacesApi = Object.freeze({
         const sub = { col: null, grp: new RegExp('^space/[a-z0-9]{8,24}/' + kind + '/[^/]+$'), kind, q: { wh: [], ob: null, lim: 0 }, rows: new Map(), next, on: true, t: 0 };
         colL.add(sub);
         rawGroup(kind, 7).then(r => {
+          if (!sub.on) return;
+          for (const [x, d] of r) if (!sub.rows.has(x)) sub.rows.set(x, d);
+          emitCol(sub);
+        }, e => { if (sub.on && err) safe(err, e); });
+        return () => { sub.on = false; clearTimeout(sub.t); colL.delete(sub); };
+      }
+    };
+  },
+  /* chat messages anywhere that mention you, kept up to date as new ones arrive */
+  mentions(since) {
+    return {
+      onSnapshot(next, err) {
+        const me = uid, from = Math.max(0, Math.floor(+since || 0));
+        const sub = { col: null, grp: /^space\/[a-z0-9]{8,24}\/x\/[a-z0-9-]{1,24}\/m\/[a-z0-9]{6,40}$/, kind: 'mn', since: from, keep: d => !!d && Array.isArray(d.mn) && d.mn.includes(me) && +d.at > from, q: { wh: [], ob: null, lim: 0 }, rows: new Map(), next, on: true, t: 0 };
+        colL.add(sub);
+        rawMentions(from, 7).then(r => {
           if (!sub.on) return;
           for (const [x, d] of r) if (!sub.rows.has(x)) sub.rows.set(x, d);
           emitCol(sub);
@@ -4492,7 +4528,7 @@ function cleanSpace(m) {
   }
   if (!chn.length) chn.push({ id: 'general', n: 'general' });
   if (isObj(m.md)) for (const u of Object.keys(m.md).slice(0, 40)) if (UID_S.test(u) && u !== m.o) md[u] = num(m.md[u]) || 1;
-  return Object.assign(c, { o: m.o, pub: m.pub === true, chn, md });
+  return Object.assign(c, { o: m.o, pub: m.pub === true, chn, md, rk: typeof m.rk === 'string' && CODE_RE.test(m.rk) ? m.rk : '' });
 }
 function cleanSpaceU(sid, d) {
   const o = isObj(d) ? d : {}, out = { th: {}, cm: {}, vt: {}, fl: '' };
@@ -4511,7 +4547,7 @@ function spOut(d) {
   for (const id in d.th) { const t = d.th[id]; th[id] = { ch: t.ch || '', ti: t.ti, s: t.s || '', at: t.at, sp: !!t.sp, nb: !!t.nb, tm: t.tm || '' }; }
   return { th, cm: clone(d.cm || {}), vt: clone(d.vt || {}), fl: d.fl || '' };
 }
-const spMetaOut = m => ({ o: m.o, n: m.n, d: m.d || '', e: m.e || '', col: m.col || '', fl: clone(m.fl || []), rules: (m.rules || []).slice(), pub: !!m.pub, chn: clone(m.chn), md: Object.assign({}, m.md), at: m.at || Date.now(), v: 1 });
+const spMetaOut = m => Object.assign({ o: m.o, n: m.n, d: m.d || '', e: m.e || '', col: m.col || '', fl: clone(m.fl || []), rules: (m.rules || []).slice(), pub: !!m.pub, chn: clone(m.chn), md: Object.assign({}, m.md), at: m.at || Date.now(), v: 1 }, m.rk ? { rk: m.rk } : {});
 const spRand = (n, abc) => { const a = new Uint8Array(n); crypto.getRandomValues(a); return Array.from(a, b => abc[b % abc.length]).join(''); };
 const spaceId = () => spRand(12, 'abcdefghijklmnopqrstuvwxyz0123456789');
 const linkCode = () => spRand(24, 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789');
@@ -4701,7 +4737,7 @@ async function spDrop(c) {
 async function saveSpaceMeta(c, body) {
   if (!c) {
     const id = spaceId();
-    return (await spPut('space/' + id, Object.assign({ o: S.uid, md: {}, at: Date.now(), v: 1 }, body))) ? id : null;
+    return (await spPut('space/' + id, Object.assign({ o: S.uid, md: {}, rk: linkCode(), at: Date.now(), v: 1 }, body))) ? id : null;
   }
   const sp = spx(c.id);
   if (!sp || sp.role !== 'owner') return null;
@@ -4825,6 +4861,7 @@ function comBanner(c, o) {
     r === 'banned' ? h('p', { class: 'cinv', text: 'You were removed from this community.' }) : null,
     h('div', { class: 'row' },
       joinBtn,
+      sp && inside ? h('a', { class: 'ghost ccgo', href: '#fc-' + c.id }, icon('msg'), 'Chat', o.ccun ? h('span', { class: 'udot', role: 'img', 'aria-label': 'New messages' }) : null) : null,
       sp && spMod(c.id) ? h('button', { type: 'button', class: 'ghost', 'data-a': 'spinvite' }, icon('invite'), 'Invite') : null,
       talk && o.defs.length ? (o.mine ? h('button', { type: 'button', class: 'ghost flb', 'data-a': 'pickflair', 'aria-label': 'Your flair is ' + o.mine.n + '. Change it' }, flairChip(o.mine), h('span', { class: 'mute', text: 'Change' }))
         : h('button', { type: 'button', class: 'ghost', 'data-a': 'pickflair' }, o.lg ? 'Rep your team' : 'Pick a flair')) : null,
@@ -6084,6 +6121,7 @@ function alerts() {
     for (const [u, d] of S.idx.F) if (u !== S.uid && d.cm[t.id] && d.cm[t.id].n) out.push({ type: 'comment', at: d.cm[t.id].at, who: u, t });
   }
   if (S.idx.sp) for (const sp of S.idx.sp.values()) if (sp.role === 'invited') { const x = sp.inv.get(S.uid); if (x) out.push({ type: 'invite', at: x.at || 1, who: UID_S.test(x.by) ? x.by : sp.m.o, sid: sp.id }); }
+  if (S.spaces) for (const x of chatPings()) out.push(x);
   return out.sort((a, b) => b.at - a.at).slice(0, 100);
 }
 
@@ -6219,16 +6257,23 @@ function followBtn(uid) {
   b._u = uid;
   return b;
 }
-const NT = { invite: ['invite', 'invited you to join'], reply: ['reply', 'replied to your post'], quote: ['quote', 'quoted your post'], mention: ['at', 'mentioned you'], like: ['like', 'liked your post'], repost: ['repost', 'reposted your post'], follow: ['user', 'followed you'], comment: ['reply', 'commented on your thread'] };
+const NT = { invite: ['invite', 'invited you to join'], cmention: ['at', 'mentioned you in'], creply: ['reply', 'replied to you in'], reply: ['reply', 'replied to your post'], quote: ['quote', 'quoted your post'], mention: ['at', 'mentioned you'], like: ['like', 'liked your post'], repost: ['repost', 'reposted your post'], follow: ['user', 'followed you'], comment: ['reply', 'commented on your thread'] };
 function fillNote(el, x) {
   const w = who(x.who), fresh = x.at > ((V && V.seen) || 0);
   const sp = x.sid ? spx(x.sid) : null;
-  const sig = [w.name, w.avatar, x.p ? x.p.text + mediaLabel(x.p) : x.t ? x.t.ti : '', ago(x.at), fresh, sp ? sp.m.n + sp.m.e + sp.role : ''].join('|');
+  const chn = x.cm && sp ? sp.m.chn.find(y => y.id === x.ch) : null;
+  const sig = [w.name, w.avatar, x.p ? x.p.text + mediaLabel(x.p) : x.t ? x.t.ti : '', ago(x.at), fresh, sp ? sp.m.n + sp.m.e + sp.role : '', x.cm ? x.cm.p.t + x.cm.p.ed + (chn ? chn.n : '') : ''].join('|');
   if (el._sig === sig) return;
   el._sig = sig;
   el.className = 'nt' + (fresh ? ' new' : '');
-  el._go = x.type === 'follow' ? profHref(x.who) : x.sid ? '#f-' + x.sid : x.t ? '#t-' + x.t.id : x.p ? '#post-' + x.p.id : '#home';
-  if (sp) {
+  el._go = x.type === 'follow' ? profHref(x.who) : x.cm ? '#fc-' + x.sid + '.' + x.ch + '~' + x.mid : x.sid ? '#f-' + x.sid : x.t ? '#t-' + x.t.id : x.p ? '#post-' + x.p.id : '#home';
+  if (x.cm) {
+    el.replaceChildren(h('div', { class: 'ni ' + NT[x.type][0] }, icon(NT[x.type][0])), h('div', null,
+      h('div', { class: 'who' }, h('a', { class: 'ava', href: profHref(x.who), tabindex: '-1', 'aria-hidden': 'true' }, avatar(x.who, 's32')), h('span', null, h('b', { text: w.name }), ' ' + NT[x.type][1] + ' ', h('b', { text: '#' + (chn ? chn.n : x.ch) }), sp ? ' in ' + sp.m.n : ''), h('time', { text: ago(x.at) })),
+      h('div', { class: 'snip', text: ccSnip(x.cm.p) })));
+    return;
+  }
+  if (sp && x.type === 'invite') {
     el.replaceChildren(h('div', { class: 'ni invite' }, icon('invite')), h('div', null,
       h('div', { class: 'who' }, h('a', { class: 'ava', href: profHref(x.who), tabindex: '-1', 'aria-hidden': 'true' }, avatar(x.who, 's32')), h('span', null, h('b', { text: w.name }), ' ' + NT.invite[1] + ' ', h('b', { text: (sp.m.e ? sp.m.e + ' ' : '') + sp.m.n })), h('time', { text: ago(x.at) })),
       h('div', { class: 'snip', text: (sp.m.pub ? 'A public community.' : 'A private community.') + (sp.m.d ? ' ' + sp.m.d : '') }),
@@ -6873,7 +6918,7 @@ const VIEWS = {
     },
     update(v) {
       const ev = alerts();
-      syncList(v.list, ev.map(x => Object.assign({ key: x.type + (x.p ? x.p.id : x.t ? x.t.id : x.sid || '') + '|' + x.who + '|' + x.at }, x)), fillNote, () => h('div', { class: 'nt', tabindex: '0' }));
+      syncList(v.list, ev.map(x => Object.assign({ key: x.type + (x.p ? x.p.id : x.t ? x.t.id : x.mid || x.sid || '') + '|' + x.who + '|' + x.at }, x)), fillNote, () => h('div', { class: 'nt', tabindex: '0' }));
       const msg = !S.me ? (canPost() ? 'Join Leto to get notifications.' : 'Notifications show up here once you can post.') : 'Nothing yet. Replies, mentions, likes, reposts, comments and new followers show up here.';
       setKey(v.foot, ev.length ? '' : msg, () => (ev.length ? null : h('p', { class: 'state', text: msg })));
       if (ev.length) LS.set('odyssey.seen', String(Math.max(Date.now(), ev[0].at)));
@@ -7004,7 +7049,9 @@ const VIEWS = {
       let fansN = 0;
       for (const f of defs) fansN += S.idx.fans.get(c.id + '|' + f.id) || 0;
       const by = r === 'invited' ? (sp.inv.get(S.uid) || {}).by || '' : '';
-      setKey(v.ban, [c.n, c.d, c.e, c.col, j, mine ? mine.id : '', mem, fansN, canPost(), defs.length, r, sp ? sp.m.pub : '', by, by ? who(by).name + who(by).avatar : ''].join('|'), () => comBanner(c, { lg, defs, mine, j, mem, fansN, sp }));
+      if (sp && spIn(c.id)) for (const x of sp.m.chn) liveSub(v, 'ccl:' + x.id, () => ccLastSub(c.id, x.id));
+      const ccun = sp && spIn(c.id) ? ccUnread(sp, '').size : 0;
+      setKey(v.ban, [c.n, c.d, c.e, c.col, j, mine ? mine.id : '', mem, fansN, canPost(), defs.length, r, sp ? sp.m.pub : '', by, by ? who(by).name + who(by).avatar : '', ccun].join('|'), () => comBanner(c, { lg, defs, mine, j, mem, fansN, sp, ccun }));
       const tabs = (inside ? [['threads', 'Threads'], defs.length ? ['teams', lg ? 'Teams' : 'Flairs'] : null, lg && SPORT_FEED ? ['scores', LEAGUES[lg].race ? 'Races' : 'Scores'] : null, sp ? ['members', 'Members'] : null] : []).concat([['about', 'About']]).filter(Boolean);
       if (!tabs.some(t => t[0] === v.tab)) v.tab = tabs[0][0];
       setKey(v.tabs, v.tab + tabs.map(t => t[0]).join(), () => h('div', { class: 'tabs', role: 'tablist' }, tabs.map(([k, l]) => h('button', { type: 'button', role: 'tab', 'aria-selected': v.tab === k ? 'true' : 'false', 'data-t': k, onclick: () => { v.tab = k; v.tabs._k = ''; v.body._k = ''; v.chn._k = ''; schedule(); } }, l))));
@@ -7459,6 +7506,531 @@ const VIEWS = {
   }
 };
 VIEWS.me = VIEWS.profile;
+/* ---------- live chat in communities, like Discord's text channels ----------
+   Each message is its own document at space/<id>/x/<channel>/m/<message>, so a channel's newest messages come back in one
+   query and new ones arrive live. Each person's reactions in a channel sit in one document, space/<id>/x/<channel>/r/<person>.
+   The database lets members (and, in a public community, anyone not removed) post as themselves, only the author edit a
+   message, and the author or a moderator delete one. Photos and videos use the same public storage as posts. */
+const CPAGE = 60, CCLAST = new Map(), CCL = new Map();
+const ccKey = (sid, ch) => 's:' + sid + ':' + ch;
+function cleanCMsg(id, d) {
+  if (!ID_RE.test(id) || !isObj(d) || typeof d.u !== 'string' || !UID_S.test(d.u)) return null;
+  const t = typeof d.t === 'string' ? d.t.slice(0, 4000) : '', md = cleanPostMedia(d.md, d.u);
+  if (!t.trim() && !md.length) return null;
+  const mn = Array.isArray(d.mn) ? d.mn.filter(x => typeof x === 'string' && (x === '*' || UID_S.test(x))).slice(0, 30) : [];
+  return { id, uid: d.u, at: Math.min(num(d.at), Date.now() + MIN), p: { t, md: md.length ? md : null, re: typeof d.re === 'string' && ID_RE.test(d.re) ? d.re : '', ru: typeof d.ru === 'string' && UID_S.test(d.ru) ? d.ru : '', ed: num(d.ed), mn } };
+}
+function cleanRx(d) {
+  const out = {};
+  if (isObj(d) && isObj(d.rx)) for (const k of Object.keys(d.rx).slice(0, 600)) {
+    if (!ID_RE.test(k) || !Array.isArray(d.rx[k])) continue;
+    const es = [...new Set(d.rx[k].map(cleanEmoji).filter(Boolean))].slice(0, 20);
+    if (es.length) out[k] = es;
+  }
+  return out;
+}
+const ccSnip = p => (!p ? '' : p.t.trim() ? plainMd(p.t).replace(/\s+/g, ' ').trim().slice(0, 140) : mediaLabel(p));
+/* who a message pings: @handles of people in the community, the person being replied to, and @everyone from a moderator */
+function ccMentions(sp, text, ru) {
+  const out = new Set();
+  for (const m of text.matchAll(/(?<![A-Za-z0-9_])@([A-Za-z0-9_]{2,15})/g)) {
+    const hd = m[1].toLowerCase();
+    if ((hd === 'everyone' || hd === 'here') && spMod(sp.id)) out.add('*');
+    const u = S.idx.byHandle.get(hd);
+    if (u && u !== S.uid && sp.mem.has(u)) out.add(u);
+  }
+  if (ru && ru !== S.uid) out.add(ru);
+  return [...out];
+}
+
+/* the newest message in each channel, for the unread dots */
+function ccLastSub(sid, ch) {
+  return S.db.collection('space/' + sid + '/x/' + ch + '/m').orderBy('at', 'desc').limit(1).onSnapshot(s => {
+    let x = null;
+    for (const d of s.docs) if (d.exists) { x = cleanCMsg(d.id, d.data()); break; }
+    CCL.set(sid + ':' + ch, x ? { at: x.at, u: x.uid } : { at: 0, u: '' });
+    schedule();
+  }, () => {});
+}
+function ccUnread(sp, skip) {
+  const out = new Set(), pf = prefsNow();
+  for (const x of sp.m.chn) {
+    if (x.id === skip) continue;
+    const l = CCL.get(sp.id + ':' + x.id);
+    if (l && l.at && l.u !== S.uid && l.at > (pf.chr[ccKey(sp.id, x.id)] || 0)) out.add(x.id);
+  }
+  return out;
+}
+
+function ccModel(v) {
+  const all = new Map([...v.old, ...v.win, ...v.pend]);
+  const msgs = [...all.values()].filter(m => !S.hidden.has(m.id)).sort((a, b) => a.at - b.at || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+  const byId = new Map(msgs.map(m => [m.id, m])), rx = new Map(), docs = new Map(v.rxd);
+  if (v.rxMine) docs.set(S.uid, v.rxMine);
+  for (const [u, r] of docs) for (const k in r) {
+    if (!byId.has(k)) continue;
+    let l = rx.get(k);
+    if (!l) rx.set(k, l = []);
+    for (const e of r[k]) { let g = l.find(x => x.e === e); if (!g) l.push(g = { e, us: [] }); if (!g.us.includes(u)) g.us.push(u); }
+  }
+  return { msgs, byId, rx };
+}
+function ccSetCh(v, id, quiet) {
+  if (v.ch === id) return;
+  if (v.cb && v.ch) S.drafts.set(ccKey(v.sid, v.ch), v.cb.ta.value);
+  ccTyping(v, false);
+  v.ch = id; v.sel = null; v.edit = null; v.reply = null; v.didScroll = false; v.newAway = 0; v.mark = null; v.loaded = false; v.noOlder = false; v.full = false;
+  v.win = new Map(); v.old = new Map(); v.pend = new Map(); v.rxd = new Map(); v.rxMine = null;
+  for (const k of ['ccm', 'ccr']) { const un = v.subs.get(k); if (un) { try { un(); } catch (e) {} v.subs.delete(k); } }
+  for (const b of [v.list, v.intro, v.older]) { b.replaceChildren(); b._k = ''; }
+  CCLAST.set(v.sid, id);
+  if (v.cb) { v.cb.ta.value = S.drafts.get(ccKey(v.sid, id)) || ''; v.cb.sync(); }
+  try { W.history.replaceState(null, '', '#fc-' + v.sid + '.' + id); } catch (e) {}
+  if (!quiet) { W.scrollTo(0, 0); schedule(); }
+}
+function ccSubs(v, sp) {
+  const base = 'space/' + v.sid + '/x/' + v.ch;
+  liveSub(v, 'ccm', () => S.db.collection(base + '/m').orderBy('at', 'desc').limit(CPAGE).onSnapshot(s => {
+    const m = new Map();
+    for (const d of s.docs) if (d.exists) { const x = cleanCMsg(d.id, d.data()); if (x) m.set(x.id, x); }
+    /* a message pushed out of the newest page by a new one stays on screen; one that's gone from inside it was deleted */
+    const floor = s.docs.length >= CPAGE && m.size ? Math.min(...[...m.values()].map(x => x.at)) : -Infinity;
+    for (const [id, x] of v.win) if (!m.has(id) && x.at < floor) v.old.set(id, x);
+    v.win = m; v.full = v.full || s.docs.length >= CPAGE;
+    for (const id of m.keys()) v.pend.delete(id);
+    if (!s.metadata.fromCache) v.loaded = true;
+    schedule();
+  }, () => { v.loaded = true; schedule(); }));
+  liveSub(v, 'ccr', () => S.db.collection(base + '/r').onSnapshot(s => {
+    const m = new Map();
+    for (const d of s.docs) if (d.exists && UID_S.test(d.id)) m.set(d.id, cleanRx(d.data()));
+    v.rxd = m; schedule();
+  }, () => {}));
+  for (const x of sp.m.chn) liveSub(v, 'ccl:' + x.id, () => ccLastSub(v.sid, x.id));
+}
+async function ccOlder(v) {
+  if (v.busyOld) return;
+  const M = ccModel(v), oldest = M.msgs.filter(m => !m.pend).reduce((a, m) => Math.min(a, m.at), Infinity);
+  if (!isFinite(oldest)) { v.noOlder = true; schedule(); return; }
+  v.busyOld = true; schedule();
+  const ch = v.ch;
+  try {
+    const s = await S.db.collection('space/' + v.sid + '/x/' + ch + '/m').where('at', '<', oldest).orderBy('at', 'desc').limit(CPAGE).get();
+    if (v.ch === ch) {
+      for (const d of s.docs) if (d.exists) { const x = cleanCMsg(d.id, d.data()); if (x && !v.win.has(x.id)) v.old.set(x.id, x); }
+      if (s.docs.length < CPAGE) v.noOlder = true;
+      v.holdScroll = true;
+    }
+  } catch (e) { toast('Couldn’t load earlier messages. Try again.'); }
+  v.busyOld = false; schedule();
+}
+let ccReadT = 0;
+function ccMarkRead(v, M) {
+  if (!S.prefsReady || !canPost() || !S.me) return;
+  let mx = 0;
+  for (const m of M.msgs) if (!m.pend && m.at > mx) mx = m.at;
+  const key = ccKey(v.sid, v.ch);
+  if (!mx || mx <= (prefsNow().chr[key] || 0) || ccReadT) return;
+  ccReadT = setTimeout(() => { ccReadT = 0; savePrefs(p => { p.chr[key] = Math.max(mx, p.chr[key] || 0); trimMap(p.chr, 500); }); }, 700);
+}
+
+/* who's here and who's typing: a live room whose name only people who can read the community can work out */
+async function ccRoom(v, sp) {
+  if (v.rbusy || v.rname) return;
+  if (!S.room) { if (!S.roomState) roomStart(); return; }
+  if (S.roomOff) return;
+  v.rbusy = true;
+  try {
+    const name = 's' + (await roomTag(te.encode('leto-space:' + sp.id + ':' + (sp.m.rk || sp.m.o + ':' + sp.m.at))));
+    const r = await S.room.join(name);
+    if (V !== v) r.leave().catch(() => {});
+    else { v.croom = r; v.rname = name; r.onPeers(() => schedule(), () => {}); }
+  } catch (e) { v.rname = 'x'; }
+  v.rbusy = false;
+}
+function ccTyping(v, on) {
+  const r = v.croom;
+  if (!r) return;
+  const now = Date.now();
+  if (on) { if (now - (v.tyAt || 0) < 2500 && v.tyCh === v.ch) return; v.tyAt = now; v.tyCh = v.ch; r.presence({ ty: v.ch, at: now }).catch(() => {}); }
+  else if (v.tyAt) { v.tyAt = 0; r.presence({ ty: null, at: null }).catch(() => {}); }
+}
+function ccPeers(v, sp) {
+  const r = v.croom, here = new Set(), ty = new Set(), now = Date.now();
+  if (!r) return { here: [], ty: [] };
+  try {
+    for (const p of r.peers()) {
+      if (!p.by || !(sp.m.pub || sp.mem.has(p.by))) continue;
+      here.add(p.by);
+      const pr = p.presence || {};
+      if (!p.isMe && pr.ty === v.ch && now - p.updatedAt < 6500) ty.add(p.by);
+    }
+  } catch (e) {}
+  return { here: [...here], ty: [...ty] };
+}
+
+/* sending, editing, deleting and reacting */
+async function ccSend(v, sp, text, files, pk) {
+  const sid = sp.id, ch = v.ch;
+  if (!canTalk(sid)) { toast(sp.role === 'banned' ? 'You were removed from ' + sp.m.n + '.' : 'Join ' + sp.m.n + ' to chat.'); return false; }
+  if (sp.m.pub && !spIn(sid) && sp.role !== 'owner' && !(await spJoin(sid, true))) return false;
+  const id = newId(), M = ccModel(v), re = v.reply ? M.byId.get(v.reply) : null, body = { u: S.uid, t: text, at: Date.now(), v: 1 };
+  if (re && !re.pend) { body.re = re.id; if (re.uid !== S.uid) body.ru = re.uid; }
+  const mn = ccMentions(sp, text, body.ru);
+  if (mn.length) body.mn = mn;
+  if (files.length) {
+    try { body.md = await uploadPostMedia(files, m => pk && pk.say(m)); }
+    catch (e) { if (pk) pk.say(e && /^Videos/.test(e.message || '') ? e.message : 'Couldn’t upload that. Check your connection and try again.', true); return false; }
+    if (pk) pk.say('');
+    body.at = Date.now();
+  }
+  const pm = cleanCMsg(id, body);
+  if (pm && v.ch === ch) { pm.pend = true; v.pend.set(id, pm); schedule(); }
+  try { await put(S.db.doc('space/' + sid + '/x/' + ch + '/m/' + id), body); }
+  catch (e) { v.pend.delete(id); if (body.md) dropPostMedia(body.md); spFail(e); schedule(); return false; }
+  return true;
+}
+async function ccEdit(v, sp, m, text) {
+  const body = { u: S.uid, t: text, at: m.at, ed: Date.now(), v: 1 };
+  if (m.p.md) body.md = m.p.md;
+  if (m.p.re) body.re = m.p.re;
+  if (m.p.ru) body.ru = m.p.ru;
+  const mn = ccMentions(sp, text, m.p.ru);
+  if (mn.length) body.mn = mn;
+  try { await put(S.db.doc('space/' + sp.id + '/x/' + v.ch + '/m/' + m.id), body); }
+  catch (e) { spFail(e); return false; }
+  if (v.old.has(m.id)) { const x = cleanCMsg(m.id, body); if (x) v.old.set(m.id, x); }
+  schedule();
+  return true;
+}
+async function ccDelete(v, sp, m) {
+  const mine = m.uid === S.uid;
+  if (!(await ask({ title: mine ? 'Delete message?' : 'Remove this message?', body: mine ? 'It’s deleted for everyone in ' + sp.m.n + '. This can’t be undone.' : spMod(sp.id) ? 'You’re removing someone else’s message as a moderator of ' + sp.m.n + '.' : 'You’re removing someone else’s message as an admin.', ok: mine ? 'Delete' : 'Remove', danger: true }))) return;
+  S.hidden.add(m.id); schedule();
+  try { await S.db.doc('space/' + sp.id + '/x/' + v.ch + '/m/' + m.id).delete(); }
+  catch (e) { S.hidden.delete(m.id); spFail(e); schedule(); return; }
+  if (mine && m.p.md) dropPostMedia(m.p.md);
+  v.old.delete(m.id);
+  schedule();
+}
+function ccReact(v, sp, m, e) {
+  if (!canTalk(sp.id)) { toast(sp.role === 'banned' ? 'You were removed from ' + sp.m.n + '.' : 'Join ' + sp.m.n + ' to react.'); return; }
+  recentEmo(e);
+  const cur = clone(v.rxMine || v.rxd.get(S.uid) || {}), l = cur[m.id] || [];
+  cur[m.id] = l.includes(e) ? l.filter(x => x !== e) : l.concat(e);
+  if (!cur[m.id].length) delete cur[m.id];
+  const ks = Object.keys(cur).sort();
+  if (ks.length > 500) for (const k of ks.slice(0, ks.length - 500)) delete cur[k];
+  v.rxMine = cur; schedule();
+  const ref = S.db.doc('space/' + sp.id + '/x/' + v.ch + '/r/' + S.uid);
+  v.rxQ = (v.rxQ || Promise.resolve()).then(async () => {
+    try { if (Object.keys(cur).length) await put(ref, { rx: cur, v: 1 }); else await ref.delete(); }
+    catch (err) { spFail(err); }
+    if (v.rxMine === cur) v.rxMine = null;
+    schedule();
+  });
+}
+
+/* messages: the same look as group chats, in the list layout */
+function ccReplyBit(re) {
+  if (!re) return h('div', { class: 'cm-re gone' }, icon('reply'), h('span', { text: 'The original message isn’t loaded or was deleted' }));
+  return h('button', { type: 'button', class: 'cm-re', 'data-m': 'jump', 'data-id': re.id, title: 'Jump to the original message' }, icon('reply'), avatar(re.uid, 's16'), h('b', { text: who(re.uid).name }), h('span', { text: ccSnip(re.p) }));
+}
+function ccEditBox(v, sp, m) {
+  const ta = h('textarea', { class: 'inp cm-edit', rows: '1', maxlength: '4000', 'aria-label': 'Edit message' });
+  ta.value = m.p.t;
+  const done = () => { v.edit = null; schedule(); setTimeout(() => { if (v.cb) v.cb.ta.focus(); }, 0); };
+  const save = async () => { const t = ta.value.trim(); if (!t && !m.p.md) { done(); ccDelete(v, sp, m); return; } v.edit = null; schedule(); if (t !== m.p.t) await ccEdit(v, sp, m, t); };
+  const fit = () => { ta.style.height = 'auto'; ta.style.height = Math.min(ta.scrollHeight + 2, 240) + 'px'; };
+  ta.addEventListener('input', fit);
+  ta.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); save(); } else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); done(); } });
+  setTimeout(() => { fit(); ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); }, 0);
+  return h('div', { class: 'cm-editw' }, ta, h('div', { class: 'fine' }, 'Escape to ', h('button', { type: 'button', class: 'linkbtn', text: 'cancel', onclick: done }), ', Enter to ', h('button', { type: 'button', class: 'linkbtn', text: 'save', onclick: save })));
+}
+function fillCMsg(el, it, v, M, sp) {
+  if (it.day) { if (el.textContent !== it.day) el.textContent = it.day; return; }
+  if (it.div) { if (!el.firstChild) el.append(h('span', { text: 'New' })); return; }
+  const m = it.m, p = m.p, me = S.uid, mine = m.uid === me, w = who(m.uid);
+  const rx = M.rx.get(m.id) || [], re = p.re ? M.byId.get(p.re) || null : null;
+  const hl = !mine && (p.mn.includes(me) || (p.mn.includes('*') && isModOf(sp, m.uid)));
+  const role = m.uid === sp.m.o ? 'Owner' : isModOf(sp, m.uid) ? 'Mod' : '';
+  const can = canPost() && !!S.me && canTalk(sp.id) && !m.pend, editing = v.edit === m.id && !m.pend;
+  const sig = [p.t, p.ed, it.first, it.last, w.name, w.avatar, role, rx.map(x => x.e + x.us.join()).join(';'), re ? re.id + ccSnip(re.p) + who(re.uid).name : p.re ? 'gone' : '', hl, editing, v.sel === m.id, when(m.at), can, !!m.pend, S.idx.byHandle.size, p.md ? p.md.map(x => x.p).join() : ''].join('\u0001');
+  if (el._sig === sig) return;
+  el._sig = sig;
+  el.className = 'cm' + (mine ? ' me' : '') + (it.first ? ' first' : '') + (it.last ? ' last' : '') + (hl ? ' hl' : '') + (v.sel === m.id ? ' sel' : '') + (!p.md && jumbo(p.t) ? ' jumbo' : '') + (p.md ? ' media' : '') + (m.pend ? ' pend' : '') + (editing ? ' editing' : '');
+  const main = h('div', { class: 'cm-main' });
+  if (it.first) main.append(h('div', { class: 'cm-h' }, h('a', { class: 'cm-n' + (role ? ' adm' : ''), href: profHref(m.uid), text: w.name }), role ? h('span', { class: 'crole', text: role }) : null, h('time', { title: fullTime(m.at), text: m.pend ? 'Sending…' : when(m.at) })));
+  if (editing) main.append(ccEditBox(v, sp, m));
+  else {
+    if (p.md) { const g = postMedia({ md: p.md }); if (g) main.append(g); }
+    if (p.t) { const body = h('div', { class: 'cm-body' }, md(p.t)); if (p.ed) body.append(h('span', { class: 'ed', title: 'Edited ' + fullTime(p.ed), text: ' (edited)' })); main.append(body); }
+  }
+  if (rx.length) main.append(h('div', { class: 'cm-rx' }, rx.map(g => { const on = g.us.includes(me); return h('button', { type: 'button', class: 'rxp' + (on ? ' on' : ''), 'data-m': 'rx', 'data-e': g.e, 'aria-pressed': on ? 'true' : 'false', 'aria-label': g.e + ', ' + plural(g.us.length, 'reaction', 'reactions'), disabled: !can, title: g.us.map(u => (u === me ? 'You' : who(u).name)).join(', ') }, h('span', { class: 'e', text: g.e }), h('span', { text: String(g.us.length) })); }),
+    can ? h('button', { type: 'button', class: 'rxp add', 'data-m': 'rxp', 'aria-label': 'Add reaction', title: 'Add reaction' }, icon('smile')) : null));
+  const av = it.first ? h('a', { class: 'cm-av', href: profHref(m.uid), tabindex: '-1', 'aria-hidden': 'true' }, avatar(m.uid, 's40')) : h('span', { class: 'cm-av' }, h('time', { text: clock(m.at), title: fullTime(m.at) }));
+  const kids = [];
+  if (p.re) kids.push(ccReplyBit(re));
+  kids.push(h('div', { class: 'cm-row' }, av, main));
+  if (!m.pend) kids.push(msgTools(m, can));
+  el.replaceChildren(...kids);
+}
+function ccClick(v, e) {
+  const t = e.target, sp0 = t.closest('.sp');
+  if (sp0) { sp0.classList.toggle('on'); return; }
+  const sp = spx(v.sid);
+  if (!sp) return;
+  const row = t.closest('.cm'), b = t.closest('[data-m]'), M = ccModel(v), m = row ? M.byId.get(row._key) : null;
+  if (b) { e.preventDefault(); if (m || b.dataset.m === 'jump') ccAct(v, sp, m, b, M); return; }
+  const touchy = isTouch() || v.ptype === 'touch' || v.ptype === 'pen';
+  if (!row || !m || m.pend || !touchy || t.closest('a,button,input,textarea,select,video,.pmedia')) return;
+  const now = Date.now();
+  if (v.tap && v.tap.id === m.id && now - v.tap.at < 350 && canPost() && S.me) {
+    v.tap = null; v.sel = null;
+    heartBurst(e.clientX, e.clientY);
+    const g = (M.rx.get(m.id) || []).find(x => x.e === '❤️');
+    if (!(g && g.us.includes(S.uid))) ccReact(v, sp, m, '❤️');
+    schedule();
+    return;
+  }
+  v.tap = { id: m.id, at: now };
+  v.sel = v.sel === m.id ? null : m.id; schedule();
+}
+function ccAct(v, sp, m, b, M) {
+  const a = b.dataset.m, ok = () => { if (canPost() && S.me) return true; needJoin(); return false; };
+  const focus = () => setTimeout(() => { if (v.cb) v.cb.ta.focus(); }, 0);
+  if (m && m.pend && a !== 'jump') return;
+  switch (a) {
+    case 'rx': if (ok()) { v.sel = null; ccReact(v, sp, m, b.dataset.e); } break;
+    case 'rxp': if (ok()) openEmoji(b, e => ccReact(v, sp, m, e)); break;
+    case 're': if (ok() && canTalk(sp.id)) { v.reply = m.id; v.sel = null; schedule(); focus(); } break;
+    case 'ed': if (m.uid === S.uid) { v.edit = m.id; v.sel = null; schedule(); } break;
+    case 'jump': v.jumpTo = b.dataset.id; schedule(); break;
+    case 'more': {
+      const mine = m.uid === S.uid, items = [];
+      if (canPost() && S.me && canTalk(sp.id)) items.push({ icon: 'reply', label: 'Reply', fn: () => { v.reply = m.id; schedule(); focus(); } });
+      if (mine) items.push({ icon: 'edit', label: 'Edit message', fn: () => { v.edit = m.id; schedule(); } });
+      if (m.p.t) items.push({ icon: 'copy', label: 'Copy text', fn: () => copyText(m.p.t) });
+      items.push({ icon: 'link', label: 'Copy link to message', fn: () => copyText(pageUrl() + '#fc-' + sp.id + '.' + v.ch + '~' + m.id) });
+      if (mine) items.push({ icon: 'trash', label: 'Delete message', danger: true, fn: () => ccDelete(v, sp, m) });
+      else if (spMod(sp.id) || (S.owner && sp.m.pub)) items.push({ icon: 'trash', label: 'Remove message', danger: true, fn: () => ccDelete(v, sp, m) });
+      v.sel = null;
+      openMenu(b, items);
+      break;
+    }
+  }
+}
+
+/* the message box: text, emoji, @mentions, and photos or a video like a post */
+function ccComposer(v) {
+  const ta = h('textarea', { id: 'cc-ta', rows: '1', maxlength: '4000', placeholder: 'Message', 'aria-label': 'Message' });
+  const send = h('button', { type: 'submit', class: 'send', 'aria-label': 'Send', title: 'Send', disabled: true }, icon('send'));
+  const emo = h('button', { type: 'button', class: 'cbtn', 'aria-label': 'Emoji', title: 'Emoji', 'data-emo': '1' }, icon('smile'));
+  const ctx = h('div', { class: 'cbctx', hidden: true }), note = h('p', { class: 'cbnote', hidden: true });
+  const mbox = h('div', { class: 'mbox up', hidden: true, role: 'listbox', 'aria-label': 'Suggestions' });
+  const cb = { ta, ctx, note, busy: false };
+  const pk = postMediaOK() ? mediaPicker(() => cb.sync()) : null;
+  if (pk) pk.btn.className = 'cbtn';
+  const form = h('form', { class: 'chatbar' }, pk ? pk.btn : null, ta, emo, send);
+  cb.form = form; cb.pk = pk;
+  cb.wrap = h('div', { class: 'cbin ccbin' }, mbox, ctx, note, pk ? [pk.note, pk.strip, pk.altRow] : null, form, pk ? pk.input : null);
+  const dk = () => ccKey(v.sid, v.ch);
+  cb.sync = () => { send.disabled = cb.busy || (!ta.value.trim() && !(pk && pk.files.length)); ta.style.height = 'auto'; ta.style.height = Math.min(ta.scrollHeight, 200) + 'px'; };
+  ta.value = S.drafts.get(dk()) || '';
+  ta.addEventListener('keydown', e => {
+    if (!mbox.hidden) return;
+    if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && !isTouch()) { e.preventDefault(); form.requestSubmit(); }
+    else if (e.key === 'ArrowUp' && !ta.value) { const m = ccModel(v).msgs.filter(x => x.uid === S.uid && !x.pend).pop(); if (m) { e.preventDefault(); v.edit = m.id; schedule(); } }
+    else if (e.key === 'Escape' && v.reply) { e.preventDefault(); v.reply = null; schedule(); }
+  });
+  ta.addEventListener('input', () => { cb.sync(); S.drafts.set(dk(), ta.value); ccTyping(v, !!ta.value.trim()); });
+  ta.addEventListener('blur', () => setTimeout(() => { if (D.activeElement !== ta) ccTyping(v, false); }, 1500));
+  ta.addEventListener('paste', e => { const fs = [...((e.clipboardData && e.clipboardData.files) || [])]; if (fs.length && pk) { e.preventDefault(); pk.add(fs); } });
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    const sp = spx(v.sid), t = ta.value.trim(), files = pk ? pk.files.slice() : [];
+    if (!sp || cb.busy || (!t && !files.length)) return;
+    const keep = v.reply, was = ta.value;
+    cb.busy = true;
+    if (pk && files.length) pk.lock(true);
+    ta.value = ''; S.drafts.delete(dk()); ccTyping(v, false); v.forceBottom = true; cb.sync();
+    const ok = await ccSend(v, sp, t, files, pk);
+    cb.busy = false;
+    if (pk) pk.lock(false);
+    if (ok) { v.reply = null; if (pk && files.length) pk.clear(); }
+    else { if (!ta.value) ta.value = was; v.reply = keep; }
+    cb.sync(); schedule();
+  });
+  emo.addEventListener('click', () => { if (S.emo) { closeEmoji(); return; } openEmoji(emo, x => insertAt(ta, x)); });
+  chatSuggest(ta, mbox, v, { pool: () => { const sp = spx(v.sid); return sp ? [...sp.mem].filter(u => u !== S.uid && who(u).handle).map(u => ({ uid: u, handle: who(u).handle })) : []; }, all: () => spMod(v.sid) });
+  setTimeout(cb.sync, 0);
+  return cb;
+}
+
+/* the community's channels and members beside the chat, on wide screens */
+function paintSPanel(v, c, sp, unread, here) {
+  const box = $('#cpanel');
+  if (!box) return;
+  if (W.innerWidth < 1100) { if (box._sig) { box._sig = ''; box.replaceChildren(); } return; }
+  const me = S.uid, rank = u => (u === sp.m.o ? 0 : isModOf(sp, u) ? 1 : 2);
+  const mem = [...sp.mem].sort((a, b) => rank(a) - rank(b) || who(a).name.localeCompare(who(b).name)).slice(0, 120);
+  const on = new Set(here);
+  const sig = [c.n, c.d, c.e, c.col, sp.m.pub, sp.m.chn.map(x => x.id + x.n).join(), v.ch, [...unread].join(), here.join(), mem.map(u => u + who(u).name + who(u).avatar + rank(u)).join()].join('|');
+  if (box._sig === sig) return;
+  box._sig = sig;
+  const row = u => h('a', { class: 'cp-m' + (on.size && !on.has(u) ? ' off' : ''), href: profHref(u) }, h('span', { class: 'hav' }, avatar(u, 's32'), on.has(u) ? h('i', { class: 'onl' }) : null),
+    h('span', { class: 'mn' }, h('b', { text: who(u).name + (u === me ? ' (you)' : '') }), h('span', { text: u === sp.m.o ? 'Owner' : isModOf(sp, u) ? 'Moderator' : '@' + who(u).handle })));
+  const tile = h('span', { class: 'ice', 'aria-hidden': 'true', text: c.e || '💬' });
+  tile.style.setProperty('--cc', c.col || 'var(--wine2)');
+  const kids = [h('div', { class: 'cp-card' }, tile, h('h2', { text: c.n }), c.d ? h('p', { text: c.d }) : null, h('a', { class: 'ghost sm', href: '#f-' + c.id, text: 'Open community' })),
+    h('section', { class: 'cp-sec' }, h('h3', { text: 'Channels' }), sp.m.chn.map(x => h('button', { type: 'button', class: 'cp-ch' + (x.id === v.ch ? ' on' : '') + (unread.has(x.id) ? ' un' : ''), 'aria-current': x.id === v.ch ? 'true' : null, onclick: () => ccSetCh(v, x.id) }, icon('hash'), h('span', { text: x.n }), unread.has(x.id) ? h('span', { class: 'udot', 'aria-label': 'Unread' }) : null)))];
+  const inRoom = mem.filter(u => on.has(u)), rest = mem.filter(u => !on.has(u));
+  if (inRoom.length) kids.push(h('section', { class: 'cp-sec' }, h('h3', { text: 'In the chat now, ' + inRoom.length }), inRoom.map(row)));
+  if (rest.length) kids.push(h('section', { class: 'cp-sec' }, h('h3', { text: inRoom.length ? 'Everyone else' : plural(sp.mem.size, 'member', 'members') }), rest.map(row)));
+  kids.push(h('p', { class: 'side-fine cp-fine' }, icon(sp.m.pub ? 'people' : 'lock'), h('span', { text: sp.m.pub ? 'Public community: anyone on Leto can read this chat.' : 'Private community: only its members can read this chat.' })));
+  box.replaceChildren(...kids);
+}
+
+const ccHead = (c, chan, sub) => h('header', { class: 'vh' }, h('div', { class: 'vh-row' },
+  h('button', { type: 'button', class: 'iconbtn', 'aria-label': 'Back', onclick: () => { if (S.hist.length > 1) W.history.back(); else W.location.hash = '#f-' + c.id; } }, icon('back')),
+  h('div', { class: 'vt' }, h('h1', { text: '#' + chan.n }), h('a', { class: 'sub cc-sub', href: '#f-' + c.id, text: sub }))));
+
+VIEWS.comchat = {
+  mount(v) {
+    v.sid = v.route.id; v.ch = null; v.win = new Map(); v.old = new Map(); v.pend = new Map(); v.rxd = new Map(); v.rxMine = null; v.mark = null;
+    v.head = h('div', { class: 'hold' }); v.chips = h('div', { class: 'hold' }); v.older = h('div'); v.intro = h('div'); v.note = h('div');
+    v.list = h('div', { class: 'msgs', role: 'log', 'aria-label': 'Messages' });
+    v.typing = h('div', { class: 'typing', 'aria-live': 'polite' });
+    v.jump = h('button', { type: 'button', class: 'jump', hidden: true, onclick: () => { v.newAway = 0; W.scrollTo({ top: D.documentElement.scrollHeight, behavior: 'smooth' }); } }, icon('down'), h('span', { text: 'Jump to present' }));
+    v.bar = h('div', { class: 'cbwrap' });
+    v.root = h('div', { class: 'chat list cchat' }, v.head, v.chips, v.older, v.intro, v.note, v.list, v.typing, v.jump, v.bar);
+    v.list.addEventListener('click', e => ccClick(v, e));
+    v.list.addEventListener('pointerdown', e => { v.ptype = e.pointerType; });
+    D.body.classList.add('in-chat');
+    v.onScroll = () => {
+      v.far = D.documentElement.scrollHeight - (W.innerHeight + W.scrollY);
+      if (v.far < 200) v.newAway = 0;
+      v.jump.hidden = v.far < 700 && !v.newAway;
+      v.jump.lastChild.textContent = v.newAway ? plural(v.newAway, 'new message', 'new messages') : 'Jump to present';
+      if (v.far < 200) schedule();
+    };
+    W.addEventListener('scroll', v.onScroll, { passive: true });
+    v.tick = setInterval(() => { if (v.croom) schedule(); }, 2500);
+    v.unmount = () => {
+      D.body.classList.remove('in-chat'); W.removeEventListener('scroll', v.onScroll); clearInterval(v.tick);
+      ccTyping(v, false);
+      if (v.croom) v.croom.leave().catch(() => {});
+      if (v.cb && v.ch) S.drafts.set(ccKey(v.sid, v.ch), v.cb.ta.value);
+      const p = $('#cpanel'); if (p) { p.replaceChildren(); p._sig = ''; }
+      closeEmoji();
+    };
+  },
+  update(v) {
+    const c = S.idx.coms.get(v.sid), sp = c && c.space ? spx(v.sid) : null, r = sp ? sp.role : '';
+    const clear = () => { for (const b of [v.list, v.bar, v.older, v.intro, v.chips, v.typing]) { b.replaceChildren(); b._k = ''; } v.cb = null; const p = $('#cpanel'); if (p && p._sig) { p.replaceChildren(); p._sig = ''; } };
+    if (!sp) {
+      const wait = !S.spaces || !S.ready.space || !S.sgReady.j;
+      setKey(v.head, 'x', () => vhead('Chat', true));
+      setKey(v.note, 'x' + wait, () => h('p', { class: 'state', text: wait ? 'Loading…' : 'This community doesn’t exist, or it’s private. Private communities only show up for people who’ve been invited.' }));
+      clear();
+      return;
+    }
+    if (!(sp.m.pub || r === 'owner' || r === 'mod' || r === 'member')) {
+      setKey(v.head, 'n' + c.n, () => vhead(c.n, true, 'Chat'));
+      setKey(v.note, 'n' + r + c.n, () => h('div', { class: 'state' }, h('p', { text: r === 'invited' ? 'Accept the invite to join the chat.' : r === 'banned' ? 'You were removed from this community.' : 'Only members can see this chat.' }), h('a', { class: 'primary', href: '#f-' + c.id, text: 'Open ' + c.n })));
+      clear();
+      return;
+    }
+    if (v.note.firstChild) { v.note.replaceChildren(); v.note._k = ''; }
+    const rt = S.route.name === 'comchat' && S.route.id === v.sid ? S.route : null;
+    if (rt && rt.ch && rt.ch !== v.routeCh) { v.routeCh = rt.ch; if (sp.m.chn.some(x => x.id === rt.ch)) ccSetCh(v, rt.ch, true); }
+    if (rt && rt.mid && rt.mid !== v.jumpSeen) { v.jumpSeen = rt.mid; v.jumpTo = rt.mid; }
+    if (!v.ch || !sp.m.chn.some(x => x.id === v.ch)) { const last = CCLAST.get(v.sid); ccSetCh(v, last && sp.m.chn.some(x => x.id === last) ? last : sp.m.chn[0].id, true); }
+    ccSubs(v, sp);
+    ccRoom(v, sp);
+    const chan = sp.m.chn.find(x => x.id === v.ch), M = ccModel(v), me = S.uid, pf = prefsNow();
+    if (v.mark == null && S.prefsReady) v.mark = pf.chr[ccKey(v.sid, v.ch)] || Date.now();
+    const unread = ccUnread(sp, v.ch), pr = ccPeers(v, sp), sub = c.n + (pr.here.length > 1 ? ', ' + pr.here.length + ' here now' : '');
+    setKey(v.head, [c.n, chan.n, sub].join('|'), () => ccHead(c, chan, sub));
+    const showChips = sp.m.chn.length > 1;
+    setKey(v.chips, showChips ? [sp.m.chn.map(x => x.id + x.n).join(), v.ch, [...unread].join()].join('|') : '', () => (showChips ? h('div', { class: 'chchips', role: 'group', 'aria-label': 'Channels' }, sp.m.chn.map(x => h('button', { type: 'button', class: 'chchip' + (unread.has(x.id) ? ' un' : ''), 'aria-pressed': x.id === v.ch ? 'true' : 'false', onclick: () => ccSetCh(v, x.id) }, icon('hash'), x.n))) : null));
+    paintSPanel(v, c, sp, unread, pr.here);
+    const more = !v.noOlder && v.full;
+    setKey(v.older, String(more) + !!v.busyOld, () => (more ? h('button', { type: 'button', class: 'more', disabled: !!v.busyOld, text: v.busyOld ? 'Loading…' : 'Load earlier messages', onclick: () => ccOlder(v) }) : null));
+    const atStart = !more && v.loaded;
+    setKey(v.intro, atStart ? [v.ch, chan.n, c.n].join('|') : '', () => (atStart ? h('div', { class: 'cintro' }, h('span', { class: 'hashbig' }, icon('hash')), h('h2', { text: 'Welcome to #' + chan.n }), h('p', { text: 'This is the start of #' + chan.n + ' in ' + c.n + '. ' + (sp.m.pub ? 'Anyone on Leto can read it.' : 'Only members can read it.') })) : null));
+    const items = [];
+    let prev = null, div = false;
+    for (const m of M.msgs) {
+      const dk = new Date(m.at).toDateString(), newDay = !prev || new Date(prev.at).toDateString() !== dk;
+      if (newDay) items.push({ key: 'd:' + dk, day: dayLabel(m.at) });
+      let brk = newDay;
+      if (!div && v.mark != null && m.uid !== me && !m.pend && m.at > v.mark) { items.push({ key: 'new', div: true }); div = true; brk = true; }
+      items.push({ key: m.id, m, first: brk || prev.uid !== m.uid || m.at - prev.at > 7 * MIN || !!m.p.re });
+      prev = m;
+    }
+    const mis = items.filter(x => x.m);
+    mis.forEach((x, i) => { x.last = i === mis.length - 1 || mis[i + 1].first; });
+    const near = (v.far == null ? 0 : v.far) < 200, lastKey = v.list.lastElementChild ? v.list.lastElementChild._key : null;
+    syncList(v.list, items, (el, it) => fillCMsg(el, it, v, M, sp), it => h('div', { class: it.day ? 'day' : it.div ? 'newdiv' : 'cm' }));
+    const grew = !!v.list.lastElementChild && v.list.lastElementChild._key !== lastKey;
+    if (v.jumpTo) {
+      const el = [...v.list.children].find(x => x._key === v.jumpTo);
+      if (el) { v.jumpTo = null; v.didScroll = true; requestAnimationFrame(() => { el.scrollIntoView({ block: 'center' }); el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); }); }
+      else if (v.loaded && !M.byId.has(v.jumpTo)) { if (more && !v.busyOld && (v.jumpTries || 0) < 5) { v.jumpTries = (v.jumpTries || 0) + 1; ccOlder(v); } else if (!more || (v.jumpTries || 0) >= 5) { v.jumpTo = null; toast('That message was deleted, or it’s too far back to find.'); } }
+    } else if (!v.didScroll && v.loaded) {
+      v.didScroll = true;
+      const dv = v.list.querySelector('.newdiv');
+      requestAnimationFrame(() => {
+        const bottom = D.documentElement.scrollHeight;
+        if (dv && dv.getBoundingClientRect().top + W.scrollY < bottom - W.innerHeight) W.scrollTo(0, Math.max(0, dv.getBoundingClientRect().top + W.scrollY - W.innerHeight * 0.3));
+        else W.scrollTo(0, bottom);
+        v.onScroll();
+      });
+    } else if (grew && !v.holdScroll) {
+      if (near || v.forceBottom) requestAnimationFrame(() => { W.scrollTo(0, D.documentElement.scrollHeight); v.onScroll(); });
+      else if (mis.length && mis[mis.length - 1].m.uid !== me) { v.newAway = (v.newAway || 0) + 1; v.onScroll(); }
+      v.forceBottom = false;
+    }
+    v.holdScroll = false;
+    setKey(v.typing, pr.ty.join(), () => (pr.ty.length ? h('span', { class: 'tyw' }, h('span', { class: 'dots', 'aria-hidden': 'true' }, h('i'), h('i'), h('i')), h('span', { text: pr.ty.length > 2 ? 'Several people are typing…' : pr.ty.map(u => who(u).name).join(' and ') + (pr.ty.length > 1 ? ' are typing…' : ' is typing…') })) : null));
+    if (canPost() && !!S.me && canTalk(v.sid)) {
+      if (!v.cb) { v.cb = ccComposer(v); v.bar.replaceChildren(v.cb.wrap); v.bar._k = 'cb'; }
+      v.cb.ta.placeholder = 'Message #' + chan.n;
+      const rm = v.reply ? M.byId.get(v.reply) : null;
+      if (!rm) v.reply = null;
+      v.cb.ctx.hidden = !v.reply;
+      setKey(v.cb.ctx, v.reply || '', () => (v.reply ? h('div', { class: 'row nowrap grow' }, icon('reply'), h('span', { class: 'grow' }, 'Replying to ', h('b', { text: who(rm.uid).name }), h('span', { class: 'cbsn', text: ccSnip(rm.p) })), h('button', { type: 'button', class: 'iconbtn', 'aria-label': 'Cancel reply', onclick: () => { v.reply = null; schedule(); } }, icon('close'))) : null));
+    } else {
+      if (v.cb) v.cb = null;
+      setKey(v.bar, 'no|' + r + canPost(), () => (canPost() ? h('p', { class: 'cbnote ccno', text: r === 'banned' ? 'You were removed from this community.' : 'Join ' + c.n + ' to chat.' }) : null));
+    }
+    if (M.msgs.length && v.loaded && D.visibilityState !== 'hidden' && (v.far == null || v.far < 300)) ccMarkRead(v, M);
+  }
+};
+
+/* pings: chat messages anywhere that mention you or reply to you */
+function watchMentions() {
+  if (!S.spaces || !S.spaces.mentions || S.mnWatching) return;
+  S.mnWatching = true;
+  try {
+    S.spaces.mentions(Date.now() - 30 * DAY).onSnapshot(s => {
+      const m = new Map();
+      for (const d of s.docs) if (d.exists && typeof d.path === 'string') m.set(d.path, d.data());
+      S.mnDocs = m; schedule();
+    }, () => {});
+  } catch (e) {}
+}
+function chatPings() {
+  const out = [];
+  if (!S.mnDocs) return out;
+  for (const [p, d] of S.mnDocs) {
+    const a = p.split('/'), x = a.length === 6 ? cleanCMsg(a[5], d) : null, sp = x && spx(a[1]);
+    if (!x || x.uid === S.uid || !sp || !x.p.mn.includes(S.uid)) continue;
+    out.push({ type: x.p.ru === S.uid ? 'creply' : 'cmention', at: x.at, who: x.uid, sid: a[1], ch: a[3], mid: x.id, cm: x });
+  }
+  return out;
+}
 const layoutOf = c => { const cl = prefsNow().cl; return cl === 'auto' ? (isDM(c) ? 'bubbles' : 'list') : cl; };
 function chOf(v, m) { const ch = m.p ? m.p.ch : 'g'; return v.chIds && v.chIds.has(ch) ? ch : 'g'; }
 function setChan(v, c, id, quiet) {
@@ -7525,7 +8097,7 @@ const CMDS = {
   me: s => (s.trim() ? '_' + s.trim() + '_' : '')
 };
 const CMDLIST = [['poll', 'Start a poll'], ['catchup', 'Catch me up with Leto AI'], ['shrug', 'Add ¯\\_(ツ)_/¯'], ['tableflip', 'Add (╯°□°)╯︵ ┻━┻'], ['unflip', 'Add ┬─┬ノ( º _ ºノ)'], ['lenny', 'Add ( ͡° ͜ʖ ͡°)'], ['me', 'Say it in italics']];
-function chatSuggest(ta, box, v) {
+function chatSuggest(ta, box, v, o) {
   let items = [], sel = 0, start = -1, mode = '';
   const close = () => { box.hidden = true; items = []; };
   const pick = i => {
@@ -7542,14 +8114,14 @@ function chatSuggest(ta, box, v) {
         : [x.uid ? avatar(x.uid, 's32') : h('span', { class: 'av s32 ev' }, icon('at')), h('span', { class: 'mn' }, h('b', { text: x.uid ? who(x.uid).name : 'Everyone in the chat' }), h('span', { text: '@' + x.handle }))])));
   };
   const update = () => {
-    const c = S.idx.chats.get(v.route.id), pos = ta.selectionStart, before = ta.value.slice(0, pos);
+    const c = o ? null : S.idx.chats.get(v.route.id), pos = ta.selectionStart, before = ta.value.slice(0, pos);
     let m;
-    if ((m = before.match(/^\/(\w{0,12})$/))) { mode = 'cmd'; const q = m[1].toLowerCase(); items = CMDLIST.filter(([k]) => k.startsWith(q) && (k !== 'catchup' || aiOK())).map(([k, d]) => ({ k, d })); }
-    else if (c && (m = before.match(/(?:^|[^A-Za-z0-9_])@([A-Za-z0-9_]{0,15})$/))) {
+    if (!o && (m = before.match(/^\/(\w{0,12})$/))) { mode = 'cmd'; const q = m[1].toLowerCase(); items = CMDLIST.filter(([k]) => k.startsWith(q) && (k !== 'catchup' || aiOK())).map(([k, d]) => ({ k, d })); }
+    else if ((o || c) && (m = before.match(/(?:^|[^A-Za-z0-9_])@([A-Za-z0-9_]{0,15})$/))) {
       mode = 'at'; start = pos - m[1].length - 1;
-      const q = m[1].toLowerCase(), pool = [...c.mem].filter(u => u !== S.uid && who(u).handle).map(u => ({ uid: u, handle: who(u).handle }));
-      if (aiOK()) pool.push({ uid: AI, handle: 'letoai' });
-      if (isAdm(c, S.uid) && !isDM(c)) pool.push({ uid: null, handle: 'everyone' });
+      const q = m[1].toLowerCase(), pool = o ? o.pool() : [...c.mem].filter(u => u !== S.uid && who(u).handle).map(u => ({ uid: u, handle: who(u).handle }));
+      if (!o && aiOK()) pool.push({ uid: AI, handle: 'letoai' });
+      if (o ? o.all() : isAdm(c, S.uid) && !isDM(c)) pool.push({ uid: null, handle: 'everyone' });
       items = pool.filter(x => x.handle.startsWith(q) || (q && x.uid && who(x.uid).name.toLowerCase().includes(q))).slice(0, 7);
     } else { close(); return; }
     sel = 0;
@@ -8133,7 +8705,7 @@ function render() {
 }
 function chrome() {
   const r = S.route.name;
-  const nav = r === 'profile' ? (V.route.handle === 'letoai' ? 'ai' : S.me && V.route.handle === S.me.handle ? 'me' : '') : r === 'chat' ? 'messages' : r === 'com' || r === 'thread' || r === 'team' || r === 'game' || r === 'join' ? 'forums' : r === 'film' ? 'reviews' : r === 'room' ? 'radio' : r;
+  const nav = r === 'profile' ? (V.route.handle === 'letoai' ? 'ai' : S.me && V.route.handle === S.me.handle ? 'me' : '') : r === 'chat' ? 'messages' : r === 'com' || r === 'thread' || r === 'team' || r === 'game' || r === 'join' || r === 'comchat' ? 'forums' : r === 'film' ? 'reviews' : r === 'room' ? 'radio' : r;
   for (const a of D.querySelectorAll('[data-r]')) { if (a.dataset.r === nav) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }
   const ev = S.me ? alerts() : [], seen = +(LS.get('odyssey.seen') || 0);
   const un = r !== 'notifications' && ev.length > 0 && ev[0].at > seen;
@@ -8171,7 +8743,7 @@ function side() {
 }
 function afterIndex() {
   if (S.db && S.uid) watchPrefs();
-  if (S.spaces && S.db && S.uid) { watchSpaces(); spRoles(); }
+  if (S.spaces && S.db && S.uid) { watchSpaces(); spRoles(); watchMentions(); }
   if (S.live && S.db && S.uid) { watchRadio(); watchTmdb(); }
   if (S.me && canPost() && S.keyState === 'idle' && S.peopleReady) ensureKeys();
   if (S.prefsReady) { S.roomOff = !prefsNow().act; if (S.me && !S.roomOff && !S.roomState) roomStart(); }
@@ -9153,6 +9725,7 @@ function parseRoute() {
   if ((m = s.match(/^f-([a-z0-9][a-z0-9-]{0,59})$/))) return { name: 'com', id: m[1] };
   if ((m = s.match(/^t-([a-z0-9]{6,40})$/))) return { name: 'thread', id: m[1] };
   if ((m = s.match(/^join-([a-z0-9]{8,24})-([A-Za-z0-9]{16,64})$/))) return { name: 'join', id: m[1], code: m[2] };
+  if ((m = s.match(/^fc-([a-z0-9]{8,24})(?:\.([a-z0-9-]{1,24}))?(?:~([a-z0-9]{6,40}))?$/))) return { name: 'comchat', id: m[1], ch: m[2] || '', mid: m[3] || '' };
   if ((m = s.match(/^(?:film|item)-([a-z0-9][a-z0-9-]{0,59})$/))) return { name: 'film', id: m[1] };
   return { name: 'home' };
 }
