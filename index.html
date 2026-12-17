@@ -1048,6 +1048,49 @@ body.tmdb-on .poster.img-on>:not(.pimg){visibility:hidden}
 .credits .ghost{margin-top:4px}
 .tmsteps{margin:0 0 6px;padding-left:20px;display:grid;gap:6px;font-size:15px}
 @media (prefers-reduced-motion:reduce){.poster .pimg{transition:none}}
+/* communities anyone can start */
+.cban-top p{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.cpriv{display:inline-flex;color:var(--mute)}.cpriv .i{width:15px;height:15px}
+.cinv{display:flex;align-items:center;gap:8px;margin:12px 0 0;font-size:15px}
+.cl-lock{display:inline-flex;color:var(--mute)}.cl-lock .i{width:14px;height:14px}
+.chbar{border-bottom:0;padding:10px 16px 2px}
+.chbar .comchip{min-height:34px;padding:0 12px;font-size:14px;gap:3px}
+.chh{color:var(--mute);font-weight:700}
+.comchip.on .chh{color:inherit}
+.tch{color:var(--mute)}
+.vis{display:grid;gap:8px;margin:4px 0 2px}
+.visopt{display:grid;grid-template-columns:20px minmax(0,1fr);gap:10px;align-items:start;padding:12px 14px;border:1px solid var(--line);border-radius:14px;cursor:pointer}
+.visopt:has(input:checked){border-color:var(--gold);background:color-mix(in srgb,var(--gold) 9%,transparent)}
+.visopt input{margin:3px 0 0;accent-color:var(--gold)}
+.visopt b{display:flex;align-items:center;gap:6px;font-size:15px}.visopt b .i{width:16px;height:16px}
+.visopt .mn span{font-size:14px}
+.chrow{grid-template-columns:16px minmax(0,1fr) 40px}
+.chrow .chh{text-align:center}
+.sprow{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:10px;align-items:center;min-height:58px;padding:8px 12px;border-bottom:1px solid var(--line)}
+.sprow:last-child{border-bottom:0}
+.sprow .mn{min-width:0}.sprow .mn b,.sprow .mn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.splink{margin-top:14px}
+.splink .inp{font-size:14px}
+.spmem-h{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-right:16px}
+.spmem .mrows{padding:0 16px}
+.spmem h3.lab{margin-top:18px}
+.spmem .mrows .mn{min-width:0}
+.spinv h2{padding-bottom:4px}
+.icards{padding:0 16px 6px}
+.icard{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.icard:last-child{border-bottom:0}
+.icard .mn a{color:inherit}
+.ice{display:grid;place-items:center;width:48px;height:48px;border-radius:14px;background:color-mix(in srgb,var(--cc) 30%,var(--bg));font-size:24px;line-height:1}
+.abrow{padding:6px 16px 10px}
+.jlead{margin:18px 16px 10px;color:var(--mute);font-size:15px}
+.jcard{margin:0 16px;border:1px solid var(--line);border-radius:22px;overflow:hidden;padding-bottom:18px}
+.jcard::before{margin:0 -16px}
+.nrow{margin-top:10px}
+.primary.sm{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:38px;padding:0 14px;font-size:14px;flex:none}
+.primary.sm .i{width:18px;height:18px}
+.ni.invite{color:var(--gold)}
+@media (max-width:520px){.icard{grid-template-columns:44px minmax(0,1fr)}.icard .row{grid-column:1/-1}.ice{width:44px;height:44px}}
+
 /* photos and videos in posts */
 .pmedia{display:grid;gap:2px;margin-top:10px;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--soft)}
 .pmedia.n2,.pmedia.n3,.pmedia.n4{grid-template-columns:1fr 1fr;aspect-ratio:16/9}
@@ -1694,11 +1737,17 @@ const rawQuery = (col, q, tries) => attempt(async () => {
   if (error) throw mapErr(error);
   return (data || []).map(r => [r.path, r.data]);
 }, tries || 4);
+/* one kind of document (members, invites...) across every community this person can see */
+const rawGroup = (kind, tries) => attempt(async () => {
+  const { data, error } = await sb.rpc('docs_group', { p_kind: kind });
+  if (error) throw mapErr(error);
+  return (data || []).map(r => [r.path, r.data]);
+}, tries || 4);
 
 /* snapshots look like the ones the app had before */
 const snapDoc = (path, data) => {
   const fz = data === undefined ? undefined : freeze(clone(data));
-  return { id: path.slice(path.lastIndexOf('/') + 1), exists: data !== undefined, data: () => fz, metadata: { fromCache: false, hasPendingWrites: false } };
+  return { id: path.slice(path.lastIndexOf('/') + 1), path, exists: data !== undefined, data: () => fz, metadata: { fromCache: false, hasPendingWrites: false } };
 };
 const snapQuery = rows => {
   const docs = rows.map(([p, d]) => snapDoc(p, d));
@@ -1730,7 +1779,7 @@ function emitCol(sub) { safe(sub.next, snapQuery(shape([...sub.rows.entries()], 
 const peopleRows = r => { for (const [p, d] of r) notePerson(p.split('/')[1], d); };
 function refetch(sub) {
   clearTimeout(sub.t);
-  sub.t = setTimeout(() => rawQuery(sub.col, sub.q).then(r => { if (!sub.on) return; sub.rows = new Map(r); if (sub.col === 'people') peopleRows(r); emitCol(sub); }, () => {}), 300);
+  sub.t = setTimeout(() => (sub.grp ? rawGroup(sub.kind) : rawQuery(sub.col, sub.q)).then(r => { if (!sub.on) return; sub.rows = new Map(r); if (sub.col === 'people') peopleRows(r); emitCol(sub); }, () => {}), 300);
 }
 function applyChange(path, data) {
   if (data !== undefined && /^people\/[^/]+$/.test(path)) notePerson(path.split('/')[1], data);
@@ -1738,7 +1787,7 @@ function applyChange(path, data) {
   if (ls && ls.size) deliverDoc(path, data, [...ls]);
   const col = parentOf(path);
   for (const sub of colL) {
-    if (sub.col !== col) continue;
+    if (sub.grp ? !sub.grp.test(path) : sub.col !== col) continue;
     if (data === undefined) { if (!sub.rows.delete(path)) continue; if (sub.q.lim) refetch(sub); }
     else sub.rows.set(path, data);
     emitCol(sub);
@@ -1957,14 +2006,60 @@ const liveApi = Object.freeze({
   }
 });
 
+/* communities anyone can start: the database decides who can see a private one, so these only fetch, check invite links and delete */
+const SID = /^[a-z0-9]{8,24}$/, CODE = /^[A-Za-z0-9]{16,64}$/;
+const rpcCall = async (name, args) => {
+  const { data, error } = await sb.rpc(name, args);
+  if (error) throw mapErr(error);
+  return data;
+};
+const spacesApi = Object.freeze({
+  group(kind) {
+    if (!['u', 'j', 'i', 'b'].includes(kind)) throw fail('invalid_argument', 'Bad group.');
+    return {
+      onSnapshot(next, err) {
+        const sub = { col: null, grp: new RegExp('^space/[a-z0-9]{8,24}/' + kind + '/[^/]+$'), kind, q: { wh: [], ob: null, lim: 0 }, rows: new Map(), next, on: true, t: 0 };
+        colL.add(sub);
+        rawGroup(kind, 7).then(r => {
+          if (!sub.on) return;
+          for (const [x, d] of r) if (!sub.rows.has(x)) sub.rows.set(x, d);
+          emitCol(sub);
+        }, e => { if (sub.on && err) safe(err, e); });
+        return () => { sub.on = false; clearTimeout(sub.t); colL.delete(sub); };
+      }
+    };
+  },
+  async peek(sid, code) {
+    if (!SID.test(sid || '') || (code && !CODE.test(code))) return null;
+    const d = await attempt(() => rpcCall('space_peek', { p_sid: sid, p_code: code || '' }), 3);
+    return d && typeof d === 'object' ? clone(d) : null;
+  },
+  async join(sid, code) {
+    if (!SID.test(sid || '') || !CODE.test(code || '')) return false;
+    const ok = (await rpcCall('space_join', { p_sid: sid, p_code: code })) === true;
+    if (ok) spacesApi.refresh();
+    return ok;
+  },
+  async drop(sid) {
+    if (!SID.test(sid || '')) throw fail('invalid_argument', 'Bad community.');
+    const gone = await rpcCall('space_drop', { p_sid: sid });
+    const list = Array.isArray(gone) ? gone.filter(x => typeof x === 'string') : [];
+    for (const p of list) applyChange(p, undefined);
+    return list.length;
+  },
+  /* after joining, leaving or being let in: fetch again, since what this person can see has changed */
+  refresh() { for (const sub of colL) if (sub.grp || sub.col === 'space') refetch(sub); }
+});
+
 W.letoHost = Object.freeze({
-  features: Object.freeze(['media', 'live']),
+  features: Object.freeze(['media', 'live', 'spaces']),
   use(name) {
     if (name === 'db') return ready.p.then(() => dbApi);
     if (name === 'user') return ready.p.then(() => userApi);
     if (name === 'room') return ready.p.then(() => makeRoom('lobby'));
     if (name === 'media') return ready.p.then(() => mediaApi);
     if (name === 'live') return ready.p.then(() => liveApi);
+    if (name === 'spaces') return ready.p.then(() => spacesApi);
     return Promise.resolve(null);
   }
 });
@@ -2250,6 +2345,9 @@ const ICONS = {
   copy: '<rect x="8.5" y="8.5" width="11" height="11" rx="2"/><path d="M15.5 8.5V6a1.5 1.5 0 0 0-1.5-1.5H6A1.5 1.5 0 0 0 4.5 6v8A1.5 1.5 0 0 0 6 15.5h2.5"/>',
   at: '<circle cx="12" cy="12" r="3.6"/><path d="M15.6 12v1.4a2.6 2.6 0 0 0 5.2 0V12a8.8 8.8 0 1 0-3.5 7"/>',
   user: '<circle cx="12" cy="8" r="4"/><path d="M4.5 21c1.2-4 4-6 7.5-6s6.3 2 7.5 6"/>',
+  invite: '<circle cx="10" cy="8" r="4"/><path d="M3 21c1.1-4 3.8-6 7-6 1.6 0 3 .5 4.2 1.4M19 14.5v6M16 17.5h6"/>',
+  link: '<path d="M10.5 13.5a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1.2 1.2"/><path d="M13.5 10.5a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1.2-1.2"/>',
+  people: '<circle cx="9" cy="8.5" r="3.5"/><path d="M2.5 20c1-3.6 3.5-5.5 6.5-5.5s5.5 1.9 6.5 5.5"/><path d="M15.5 5.3a3.5 3.5 0 0 1 0 6.4M17.6 14.9c1.9.7 3.2 2.4 3.9 5.1"/>',
   compass: '<circle cx="12" cy="12" r="9"/><path d="m15.6 8.4-2.2 5-5 2.2 2.2-5z"/>',
   sliders: '<path d="M4 7h9M18 7h2M4 17h3M12 17h8"/><circle cx="15.5" cy="7" r="2.2"/><circle cx="9.5" cy="17" r="2.2"/>',
   lock: '<rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/>',
@@ -2356,6 +2454,7 @@ const S = {
   people: new Map(), peopleReady: false, postsBy: new Map(), subs: new Map(), subErr: new Set(), polled: new Map(),
   local: new Map(), hidden: new Set(), me: null, meDirty: false, meWriting: false, created: false,
   reviews: new Map(), forum: new Map(), chatm: new Map(), films: new Map(), ready: {},
+  spaces: null, space: new Map(), sg: { j: new Map(), i: new Map(), b: new Map() }, sgU: new Map(), sgReady: {}, spWatching: false, spSig: null,
   prefs: null, prefsReady: false, prefsSub: null, prefsDirty: false, prefsWriting: false,
   names: {}, digest: null, digestLocal: null, dg: { busy: false, err: '' },
   pending: new Map(), aiFail: new Set(), aiOff: false, explains: new Map(), sums: new Map(),
@@ -2860,15 +2959,22 @@ function flairChip(f, comId) {
   return el;
 }
 const userFlair = (uid, comId) => { const f = comId && flairOf(uid, comId); return f ? flairChip(f, comId) : null; };
-const joinedCom = id => { const d = ownDoc('forum'); return !!((d && d.jn && d.jn[id]) || (S.prefs && S.prefs.joined.includes(id))); };
+const joinedCom = id => { if (spx(id)) return spIn(id); const d = ownDoc('forum'); return !!((d && d.jn && d.jn[id]) || (S.prefs && S.prefs.joined.includes(id))); };
 function toggleJoin(id) {
   if (!needJoin()) return;
+  if (spx(id)) { if (spIn(id)) spLeave(id); else spJoin(id); return; }
   const on = joinedCom(id);
   saveOwn('forum', d => { if (on) { delete d.jn[id]; delete d.fl[id]; } else d.jn[id] = Date.now(); });
   savePrefs(p => { const i = p.joined.indexOf(id); if (on) { if (i >= 0) p.joined.splice(i, 1); } else if (i < 0) p.joined.push(id); });
   toast(on ? 'You left ' + comName(id) + '.' : 'Joined ' + comName(id) + '.');
 }
 async function setFlair(comId, id) {
+  const sp = spx(comId);
+  if (sp) {
+    const ok = await saveSp(comId, d => { d.fl = id || ''; });
+    if (ok && id && sp.m.pub && !spIn(comId)) await spJoin(comId, true);
+    return ok;
+  }
   const ok = await saveOwn('forum', d => { if (id) { d.fl[comId] = id; if (!d.jn[comId]) d.jn[comId] = Date.now(); } else delete d.fl[comId]; });
   if (ok && id) await savePrefs(p => { if (!p.joined.includes(comId)) p.joined.push(comId); });
   return ok;
@@ -3105,6 +3211,7 @@ function buildIndex() {
   }
   const coms = new Map(COMS.map(c => [c.id, Object.assign({ builtin: true, at: 0 }, c)]));
   const threads = new Map(), votes = new Map(), ncom = new Map(), members = new Map(), fans = new Map(), F = docsOf('forum');
+  const sp = spaceIdx(F, coms, members);
   for (const [u, d] of F) {
     for (const id in d.coms) { const ex = coms.get(id), c = d.coms[id]; if (!ex || (!ex.builtin && c.at < ex.at)) coms.set(id, Object.assign({ id, by: u }, c)); }
     for (const id in d.jn) members.set(id, (members.get(id) || 0) + 1);
@@ -3118,7 +3225,7 @@ function buildIndex() {
   for (const [u, d] of R) for (const fid in d.f) push(byFilm, fid, Object.assign({ uid: u, fid }, d.f[fid]));
   const C = docsOf('chatm'), chats = new Map();
   for (const [u, d] of C) for (const id in d.own) if (!chats.has(id)) chats.set(id, Object.assign({ id, admin: u }, d.own[id]));
-  S.idx = { posts, replies, reposts, likes, followers, byHandle, coms, threads, votes, ncom, members, fans, F, R, byFilm, C, chats };
+  S.idx = { posts, replies, reposts, likes, followers, byHandle, coms, threads, votes, ncom, members, fans, F, R, byFilm, C, chats, sp };
   for (const c of chats.values()) c.mem = effMembers(c);
 }
 buildIndex();
@@ -4150,31 +4257,32 @@ function kindChips(cur, counts, onPick) {
 /* ---------- forums ---------- */
 const comName = id => { const c = S.idx.coms.get(id); return c ? c.n : id; };
 const tScore = t => 1 + (S.idx.votes.get(t.id) || 0);
-const myVote = k => { const d = ownDoc('forum'); return (d && d.vt[k]) || 0; };
+const myVote = k => { const d = S.idx.F.get(S.uid); return (d && d.vt[k]) || 0; };
 const hot = t => { const s = tScore(t); return Math.sign(s) * Math.log10(Math.max(Math.abs(s), 1)) + t.at / 45000000; };
 function sortThreads(list, how) {
   if (how === 'new') return list.sort((a, b) => b.at - a.at);
   if (how === 'top') return list.sort((a, b) => tScore(b) - tScore(a) || b.at - a.at);
   return list.sort((a, b) => hot(b) - hot(a));
 }
-function vote(key, dir) { saveOwn('forum', d => { if (d.vt[key] === dir) delete d.vt[key]; else d.vt[key] = dir; const ks = Object.keys(d.vt); if (ks.length > 5000) for (const k of ks.slice(0, ks.length - 5000)) delete d.vt[k]; }); }
-function voteBox(key, base, horiz) {
+function vote(key, dir, sid) { if (sid && !canTalk(sid)) { toast(spRole(sid) === 'banned' ? 'You were removed from ' + comName(sid) + '.' : 'Join ' + comName(sid) + ' to vote.'); return; } saveF(sid || null, d => { if (d.vt[key] === dir) delete d.vt[key]; else d.vt[key] = dir; const ks = Object.keys(d.vt); if (ks.length > 5000) for (const k of ks.slice(0, ks.length - 5000)) delete d.vt[k]; }); }
+function voteBox(key, base, horiz, sid) {
   const mv = myVote(key), score = base + (S.idx.votes.get(key) || 0);
-  const up = h('button', { type: 'button', class: 'up' + (mv === 1 ? ' on' : ''), 'aria-label': 'Upvote', 'aria-pressed': mv === 1 ? 'true' : 'false', onclick: e => { e.stopPropagation(); vote(key, 1); } }, icon('up'));
-  const dn = h('button', { type: 'button', class: 'dn' + (mv === -1 ? ' on' : ''), 'aria-label': 'Downvote', 'aria-pressed': mv === -1 ? 'true' : 'false', onclick: e => { e.stopPropagation(); vote(key, -1); } }, icon('down'));
+  const up = h('button', { type: 'button', class: 'up' + (mv === 1 ? ' on' : ''), 'aria-label': 'Upvote', 'aria-pressed': mv === 1 ? 'true' : 'false', onclick: e => { e.stopPropagation(); vote(key, 1, sid); } }, icon('up'));
+  const dn = h('button', { type: 'button', class: 'dn' + (mv === -1 ? ' on' : ''), 'aria-label': 'Downvote', 'aria-pressed': mv === -1 ? 'true' : 'false', onclick: e => { e.stopPropagation(); vote(key, -1, sid); } }, icon('down'));
   return h('div', { class: 'vote' + (horiz ? ' h' : '') }, up, h('span', { text: String(score), 'aria-label': plural(score, 'point', 'points') }), dn);
 }
 function threadRow(el, it) {
   const t = it.t, n = S.idx.ncom.get(t.id) || 0, f = t.f && S.films.get(t.f), c = S.idx.coms.get(t.c), tm = teamTagOf(t), af = flairOf(t.uid, t.c);
-  const sig = [t.ti, t.s, t.sp, tScore(t), myVote(t.id), n, who(t.uid).name, ago(t.at), comName(t.c), it.why || '', f ? f.t : '', S.revealed.has('t:' + t.id), tm ? tm.id : '', af ? af.id : '', c ? c.e : ''].join('|');
+  const chn = t.space ? thCh(t) : null;
+  const sig = [t.ti, t.s, t.sp, tScore(t), myVote(t.id), n, who(t.uid).name, ago(t.at), comName(t.c), it.why || '', f ? f.t : '', S.revealed.has('t:' + t.id), tm ? tm.id : '', af ? af.id : '', c ? c.e : '', chn ? chn.n : ''].join('|');
   if (el._sig === sig) return;
   el._sig = sig;
   el._go = '#t-' + t.id;
-  el.replaceChildren(voteBox(t.id, 1), h('div', null,
+  el.replaceChildren(voteBox(t.id, 1, false, t.space || null), h('div', null,
     it.why ? h('div', { class: 'why' }, icon('compass'), h('span', { text: it.why })) : null,
     tm ? h('div', { class: 'ttag' }, flairChip(tm, t.c)) : null,
     h('a', { class: 'tti', href: '#t-' + t.id, text: t.ti }),
-    h('div', { class: 'tmeta' }, h('a', { href: '#f-' + t.c }, c && c.e ? h('span', { 'aria-hidden': 'true', text: c.e + ' ' }) : null, comName(t.c)), h('a', { href: profHref(t.uid), text: '@' + (who(t.uid).handle || 'someone') }), af ? flairChip(af, t.c) : null, h('span', { text: ago(t.at) }), h('span', { text: plural(n, 'comment', 'comments') }), t.sp ? h('span', { class: 'tsp', text: 'Spoilers' }) : null, f ? h('a', { href: filmHref(t.f), text: filmName(f) }) : null),
+    h('div', { class: 'tmeta' }, h('a', { href: '#f-' + t.c }, c && c.e ? h('span', { 'aria-hidden': 'true', text: c.e + ' ' }) : null, comName(t.c)), chn ? h('span', { class: 'tch', text: '#' + chn.n }) : null, h('a', { href: profHref(t.uid), text: '@' + (who(t.uid).handle || 'someone') }), af ? flairChip(af, t.c) : null, h('span', { text: ago(t.at) }), h('span', { text: plural(n, 'comment', 'comments') }), t.sp ? h('span', { class: 'tsp', text: 'Spoilers' }) : null, f ? h('a', { href: filmHref(t.f), text: filmName(f) }) : null),
     t.s && !t.sp ? h('div', { class: 'tsn', text: t.s }) : null));
 }
 const threadList = (box, items) => syncList(box, items, threadRow, () => h('div', { class: 'th' }));
@@ -4200,17 +4308,17 @@ function watchComments(v, tk) {
   for (const u of users) {
     const key = 'k:' + u;
     if (v.subs.has(key)) continue;
-    const ref = S.db.doc('forum/' + u + '/k/' + tk);
+    const ref = S.db.doc(fdoc(spOf(tk), u) + '/k/' + tk);
     if (v.subs.size >= VSUB) { v.subs.set(key, () => {}); ref.get().then(s => setComments(tk, u, s), () => {}); continue; }
     liveSub(v, key, () => ref.onSnapshot(s => setComments(tk, u, s), () => {}));
   }
 }
 async function mineReady(tk) {
   if (S.cmLoaded.has(tk)) return true;
-  const d = ownDoc('forum');
-  if (!S.ready.forum) return false;
+  const sid = spOf(tk), d = sid ? spOwn(sid) : ownDoc('forum');
+  if (!(sid ? S.sgReady.u : S.ready.forum)) return false;
   if (!d || !d.cm[tk]) { S.cmLoaded.add(tk); return true; }
-  try { const s = await S.db.doc('forum/' + S.uid + '/k/' + tk).get(); if (s.metadata.fromCache) return false; setComments(tk, S.uid, s); return true; } catch (e) { return false; }
+  try { const s = await S.db.doc(fdoc(sid, S.uid) + '/k/' + tk).get(); if (s.metadata.fromCache) return false; setComments(tk, S.uid, s); return true; } catch (e) { return false; }
 }
 async function writeMine(tk, items) {
   let w = CMW.get(tk);
@@ -4219,21 +4327,24 @@ async function writeMine(tk, items) {
   if (w.writing) return true;
   w.writing = true;
   let ok = true;
-  try { while (w.dirty) { w.dirty = false; await put(S.db.doc('forum/' + S.uid + '/k/' + tk), { items: clone(w.local), v: 1 }); } }
-  catch (e) { ok = false; w.dirty = false; writeFailed(e); }
+  try { while (w.dirty) { w.dirty = false; await put(S.db.doc(fdoc(spOf(tk), S.uid) + '/k/' + tk), { items: clone(w.local), v: 1 }); } }
+  catch (e) { ok = false; w.dirty = false; (spOf(tk) ? spFail : writeFailed)(e); }
   w.writing = false; w.local = null; schedule();
   return ok;
 }
 async function addComment(tk, parent, text, sp) {
   if (!needJoin()) return false;
+  const sid = spOf(tk);
+  if (sid && !canTalk(sid)) { toast(spRole(sid) === 'banned' ? 'You were removed from ' + comName(sid) + '.' : 'Join ' + comName(sid) + ' to comment.'); return false; }
   if (!(await mineReady(tk))) { toast('Still loading. Try again in a moment.'); return false; }
   const id = newId(), items = Object.assign(clone(myItems(tk)), { [id]: { p: parent || null, t: text, at: Date.now(), sp: !!sp } });
   if (!(await writeMine(tk, items))) return false;
-  await saveOwn('forum', d => { d.cm[tk] = { n: Object.values(items).filter(x => !x.del).length, at: Date.now() }; });
+  await saveF(sid, d => { d.cm[tk] = { n: Object.values(items).filter(x => !x.del).length, at: Date.now() }; });
   return true;
 }
 async function removeComment(tk, c) {
-  if (!(await ask({ title: 'Delete comment?', body: c.uid === S.uid ? 'This can’t be undone.' : 'You’re removing someone else’s comment as an admin.', ok: 'Delete', danger: true }))) return;
+  const sid = spOf(tk), asMod = !!sid && c.uid !== S.uid && spMod(sid);
+  if (!(await ask({ title: 'Delete comment?', body: c.uid === S.uid ? 'This can’t be undone.' : asMod ? 'You’re removing someone else’s comment as a moderator of ' + comName(sid) + '.' : 'You’re removing someone else’s comment as an admin.', ok: 'Delete', danger: true }))) return;
   const kids = commentsOf(tk).some(x => x.p === c.id && !x.del);
   if (c.uid === S.uid) {
     if (!(await mineReady(tk))) return;
@@ -4241,11 +4352,11 @@ async function removeComment(tk, c) {
     if (kids) items[c.id] = { p: c.p, t: '', at: c.at, sp: false, del: true }; else delete items[c.id];
     if (!(await writeMine(tk, items))) return;
     const n = Object.values(items).filter(x => !x.del).length;
-    await saveOwn('forum', d => { if (n || Object.keys(items).length) d.cm[tk] = { n, at: (d.cm[tk] || {}).at || Date.now() }; else delete d.cm[tk]; });
-  } else if (S.owner) {
+    await saveF(sid, d => { if (n || Object.keys(items).length) d.cm[tk] = { n, at: (d.cm[tk] || {}).at || Date.now() }; else delete d.cm[tk]; });
+  } else if (S.owner || asMod) {
     const m = S.comments.get(tk), items = clone((m && m.get(c.uid)) || {});
     items[c.id] = { p: c.p, t: '', at: c.at, sp: false, del: true };
-    try { await put(S.db.doc('forum/' + c.uid + '/k/' + tk), { items, v: 1 }); } catch (e) { writeFailed(e); }
+    try { await put(S.db.doc(fdoc(sid, c.uid) + '/k/' + tk), { items, v: 1 }); } catch (e) { (sid ? spFail : writeFailed)(e); }
   }
 }
 function replyDialog(tk, c) {
@@ -4275,7 +4386,8 @@ function commentBox(tk, placeholder) {
 function treeInto(box, tk, sort, comId) {
   const all = commentsOf(tk), byId = new Map(all.map(c => [c.id, c])), kids = new Map();
   for (const c of all) push(kids, c.p && byId.has(c.p) ? c.p : '', c);
-  const sig = sort + '|' + all.map(c => [c.id, c.t.length, c.del, c.sp, S.revealed.has('c:' + c.id), (S.idx.votes.get(c.id) || 0), myVote(c.id), who(c.uid).name, ago(c.at), comId ? (flairOf(c.uid, comId) || {}).id || '' : ''].join(',')).join(';') + canPost() + S.owner;
+  const sid = spOf(tk), talk = canPost() && canTalk(sid), mod = S.owner || spMod(sid);
+  const sig = sort + '|' + all.map(c => [c.id, c.t.length, c.del, c.sp, S.revealed.has('c:' + c.id), (S.idx.votes.get(c.id) || 0), myVote(c.id), who(c.uid).name, ago(c.at), comId ? (flairOf(c.uid, comId) || {}).id || '' : ''].join(',')).join(';') + talk + mod;
   if (box._sig === sig) return;
   box._sig = sig;
   const order = list => list.sort(sort === 'new' ? (a, b) => b.at - a.at : (a, b) => ((S.idx.votes.get(b.id) || 0) - (S.idx.votes.get(a.id) || 0)) || a.at - b.at);
@@ -4285,9 +4397,9 @@ function treeInto(box, tk, sort, comId) {
     if (c.del) el.append(h('div', { class: 'cmb cdel', text: 'This comment was deleted.' }));
     else {
       el.append(spoiler('c:' + c.id, c.t, c.sp, 'cmb'));
-      el.append(h('div', { class: 'cma' }, voteBox(c.id, 1, true),
-        h('button', { type: 'button', class: 'cact', text: 'Reply', onclick: () => replyDialog(tk, c) }),
-        canPost() && (c.uid === S.uid || S.owner) ? h('button', { type: 'button', class: 'cact', text: c.uid === S.uid ? 'Delete' : 'Remove', onclick: () => removeComment(tk, c) }) : null));
+      el.append(h('div', { class: 'cma' }, voteBox(c.id, 1, true, sid),
+        talk ? h('button', { type: 'button', class: 'cact', text: 'Reply', onclick: () => replyDialog(tk, c) }) : null,
+        canPost() && (c.uid === S.uid || mod) ? h('button', { type: 'button', class: 'cact', text: c.uid === S.uid ? 'Delete' : 'Remove', onclick: () => removeComment(tk, c) }) : null));
     }
     if (ch.length) { const k = h('div', { class: depth < 6 ? 'kids' : '' }); for (const x of ch) k.append(node(x, depth + 1)); el.append(k); }
     return el;
@@ -4297,8 +4409,17 @@ function treeInto(box, tk, sort, comId) {
 }
 function threadForm(o) {
   if (!needJoin()) return;
-  const coms = [...S.idx.coms.values()].sort((a, b) => a.n.localeCompare(b.n));
-  const sel = h('select', { id: 'nt-c', class: 'inp' }, coms.map(c => h('option', { value: c.id, text: (c.e ? c.e + ' ' : '') + c.n, selected: c.id === (o.c || 'general') })));
+  const coms = [...S.idx.coms.values()].filter(c => listable(c) && canTalk(c.id)).sort((a, b) => a.n.localeCompare(b.n));
+  const sel = h('select', { id: 'nt-c', class: 'inp' }, coms.map(c => h('option', { value: c.id, text: (c.e ? c.e + ' ' : '') + c.n + (c.space && !c.pub ? ' (private)' : ''), selected: c.id === (o.c && coms.some(x => x.id === o.c) ? o.c : 'general') })));
+  const chLab = h('label', { class: 'lab', for: 'nt-ch', text: 'Channel' }), chSel = h('select', { id: 'nt-ch', class: 'inp' });
+  const paintCh = () => {
+    const sp = spx(sel.value), list = sp ? sp.m.chn : [];
+    chSel.replaceChildren(...list.map(x => h('option', { value: x.id, text: '#' + x.n })));
+    chSel.value = sel.value === o.c && o.ch && list.some(x => x.id === o.ch) ? o.ch : list.length ? list[0].id : '';
+    chLab.hidden = chSel.hidden = !list.length;
+  };
+  sel.addEventListener('change', paintCh);
+  paintCh();
   const tmLab = h('label', { class: 'lab', for: 'nt-tm' }), tmSel = h('select', { id: 'nt-tm', class: 'inp' });
   const paintTm = () => {
     const c = S.idx.coms.get(sel.value), defs = flairDefs(c), lg = c && lgOfCom(c.id);
@@ -4320,33 +4441,366 @@ function threadForm(o) {
     const t = ti.value.trim();
     if (!t) { err.textContent = 'Give your thread a title.'; ti.focus(); return; }
     btn.disabled = true;
-    const id = await createThread({ c: sel.value, ti: t, b: bd.value.trim(), sp: sp.checked, f: o.f || null, tm: tmSel.hidden ? '' : tmSel.value });
+    const id = await createThread({ c: sel.value, ti: t, b: bd.value.trim(), sp: sp.checked, f: o.f || null, tm: tmSel.hidden ? '' : tmSel.value, ch: chSel.hidden ? '' : chSel.value });
     if (id) { closeDlg(); W.location.hash = '#t-' + id; } else btn.disabled = false;
-  } }, h('label', { class: 'lab', for: 'nt-c', text: 'Community' }), sel, tmLab, tmSel, h('label', { class: 'lab', for: 'nt-t', text: 'Title' }), ti, err, h('label', { class: 'lab', for: 'nt-b', text: 'Post' }), bd,
+  } }, h('label', { class: 'lab', for: 'nt-c', text: 'Community' }), sel, chLab, chSel, tmLab, tmSel, h('label', { class: 'lab', for: 'nt-t', text: 'Title' }), ti, err, h('label', { class: 'lab', for: 'nt-b', text: 'Post' }), bd,
     h('label', { class: 'chk', for: 'nt-sp' }, sp, 'Contains spoilers'), btn);
   openDlg(h('div', { class: 'dlg-pad' }, dlgHead(f ? 'New thread about ' + f.t : 'New thread'), form));
   setTimeout(() => ti.focus(), 40);
 }
 async function createThread(t) {
-  const id = newId();
-  if (t.b) { try { await put(S.db.doc('forum/' + S.uid + '/t/' + id), { b: t.b, v: 1 }); } catch (e) { writeFailed(e); return null; } S.bodies.set(id, t.b); }
-  const ok = await saveOwn('forum', d => { d.th[id] = { c: t.c, ti: t.ti, s: t.b.replace(/\s+/g, ' ').slice(0, 240), at: Date.now(), f: t.f, sp: t.sp, nb: !!t.b, tm: t.tm || '' }; });
+  const id = newId(), sid = (S.idx.coms.get(t.c) || {}).space ? t.c : null;
+  if (sid && !canTalk(sid)) { toast('You can’t post in ' + comName(sid) + '.'); return null; }
+  if (t.b) { try { await put(S.db.doc(fdoc(sid, S.uid) + '/t/' + id), { b: t.b, v: 1 }); } catch (e) { (sid ? spFail : writeFailed)(e); return null; } S.bodies.set(id, t.b); }
+  const row = { c: t.c, ti: t.ti, s: t.b.replace(/\s+/g, ' ').slice(0, 240), at: Date.now(), f: t.f, sp: t.sp, nb: !!t.b, tm: t.tm || '' };
+  if (sid) row.ch = t.ch || '';
+  const ok = await saveF(sid, d => { d.th[id] = row; });
   return ok ? id : null;
 }
 async function removeThread(t) {
-  if (!(await ask({ title: 'Delete thread?', body: t.uid === S.uid ? 'The thread and its title go for good. This can’t be undone.' : 'You’re removing someone else’s thread as an admin.', ok: 'Delete', danger: true }))) return;
+  const sid = t.space || null, asMod = !!sid && t.uid !== S.uid && spMod(sid);
+  if (!(await ask({ title: 'Delete thread?', body: t.uid === S.uid ? 'The thread and its title go for good. This can’t be undone.' : asMod ? 'You’re removing someone else’s thread as a moderator of ' + comName(sid) + '.' : 'You’re removing someone else’s thread as an admin.', ok: 'Delete', danger: true }))) return;
   S.hidden.add(t.id); schedule();
   if (t.uid === S.uid) {
-    await saveOwn('forum', d => { delete d.th[t.id]; });
-    try { await S.db.doc('forum/' + S.uid + '/t/' + t.id).delete(); } catch (e) {}
+    await saveF(sid, d => { delete d.th[t.id]; });
+    try { await S.db.doc(fdoc(sid, S.uid) + '/t/' + t.id).delete(); } catch (e) {}
+  } else if (sid && (asMod || S.owner)) {
+    const d = S.sgU.get(fdoc(sid, t.uid));
+    if (d) { const n = spOut(d); delete n.th[t.id]; try { await put(S.db.doc(fdoc(sid, t.uid)), Object.assign({ v: 1 }, n)); } catch (e) { spFail(e); } }
+    try { await S.db.doc(fdoc(sid, t.uid) + '/t/' + t.id).delete(); } catch (e) {}
   } else if (S.owner) {
     const d = S.forum.get(t.uid);
     if (d) { const n = clone(d); delete n.th[t.id]; try { await put(S.db.doc('forum/' + t.uid), Object.assign({ v: 1 }, n)); } catch (e) { writeFailed(e); } }
   }
   W.location.hash = '#f-' + t.c;
 }
+/* ---------- communities anyone can start: public, or private with invites ----------
+   Only on Leto's website, where the database keeps private ones private. One lives at space/<id>. Everyone's threads, votes,
+   comment counts and flair in it sit at space/<id>/u/<person>, shaped like the forum documents, so threads and comments work the
+   same way everywhere. space/<id>/j/<person> says someone is in. i/<person> is an invite from the owner or a moderator, and
+   i/_link holds the invite link's code. b/<person> is someone who was removed. The database checks all of it: a private community
+   can only be read by its members, and someone only becomes a member once they've been invited and accepted. */
+const SCH_RE = /^[a-z0-9-]{1,24}$/, UID_S = /^[A-Za-z0-9_-]{6,64}$/, CODE_RE = /^[A-Za-z0-9]{16,64}$/;
+const SOWN = new Map();
+let spRT = 0;
+function cleanSpace(m) {
+  if (!isObj(m) || typeof m.o !== 'string' || !UID_S.test(m.o) || !str(m.n, 40)) return null;
+  const c = cleanCom(m), chn = [], seen = new Set(), md = {};
+  if (Array.isArray(m.chn)) for (const x of m.chn.slice(0, 20)) {
+    if (!isObj(x) || typeof x.id !== 'string' || !SCH_RE.test(x.id) || seen.has(x.id) || !str(x.n, 24)) continue;
+    seen.add(x.id); chn.push({ id: x.id, n: str(x.n, 24) });
+  }
+  if (!chn.length) chn.push({ id: 'general', n: 'general' });
+  if (isObj(m.md)) for (const u of Object.keys(m.md).slice(0, 40)) if (UID_S.test(u) && u !== m.o) md[u] = num(m.md[u]) || 1;
+  return Object.assign(c, { o: m.o, pub: m.pub === true, chn, md });
+}
+function cleanSpaceU(sid, d) {
+  const o = isObj(d) ? d : {}, out = { th: {}, cm: {}, vt: {}, fl: '' };
+  if (isObj(o.th)) for (const id of Object.keys(o.th).slice(0, 2000)) {
+    const t = o.th[id];
+    if (ID_RE.test(id) && isObj(t) && str(t.ti, 160)) out.th[id] = { c: sid, space: sid, ch: typeof t.ch === 'string' && SCH_RE.test(t.ch) ? t.ch : '', ti: str(t.ti, 160), s: str(t.s, 280), at: num(t.at), f: null, sp: t.sp === true, nb: t.nb === true, tm: typeof t.tm === 'string' && FL_RE.test(t.tm) ? t.tm : '' };
+  }
+  if (isObj(o.cm)) for (const k of Object.keys(o.cm).slice(0, 4000)) { const c = o.cm[k]; if (ID_RE.test(k) && isObj(c)) out.cm[k] = { n: Math.max(0, Math.min(10000, Math.floor(num(c.n)))), at: num(c.at) }; }
+  if (isObj(o.vt)) for (const k of Object.keys(o.vt).slice(0, 6000)) if (ID_RE.test(k) && (o.vt[k] === 1 || o.vt[k] === -1)) out.vt[k] = o.vt[k];
+  if (typeof o.fl === 'string' && FL_RE.test(o.fl)) out.fl = o.fl;
+  return out;
+}
+/* what gets saved: the community and thread ids are already in the path */
+function spOut(d) {
+  const th = {};
+  for (const id in d.th) { const t = d.th[id]; th[id] = { ch: t.ch || '', ti: t.ti, s: t.s || '', at: t.at, sp: !!t.sp, nb: !!t.nb, tm: t.tm || '' }; }
+  return { th, cm: clone(d.cm || {}), vt: clone(d.vt || {}), fl: d.fl || '' };
+}
+const spMetaOut = m => ({ o: m.o, n: m.n, d: m.d || '', e: m.e || '', col: m.col || '', fl: clone(m.fl || []), rules: (m.rules || []).slice(), pub: !!m.pub, chn: clone(m.chn), md: Object.assign({}, m.md), at: m.at || Date.now(), v: 1 });
+const spRand = (n, abc) => { const a = new Uint8Array(n); crypto.getRandomValues(a); return Array.from(a, b => abc[b % abc.length]).join(''); };
+const spaceId = () => spRand(12, 'abcdefghijklmnopqrstuvwxyz0123456789');
+const linkCode = () => spRand(24, 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789');
+const pageUrl = () => W.location.href.split('#')[0];
+const joinUrl = (sid, code) => pageUrl() + '#join-' + sid + '-' + code;
+
+/* who's in each community, and where you stand, worked out the same way the database does; members' threads are folded
+   into the forum documents (copies, never the originals) so the rest of the app sees them like any other thread */
+function spaceIdx(F, coms, members) {
+  const SPX = new Map();
+  if (!S.spaces) return SPX;
+  const me = S.uid, cut = p => { const a = p.split('/'); return a.length === 4 && UID_S.test(a[3]) || (a.length === 4 && a[3] === '_link') ? a : null; };
+  for (const [sid, m] of S.space) SPX.set(sid, { id: sid, m, mem: new Set([m.o]), inv: new Map(), ban: new Map(), link: '', role: '' });
+  for (const p of S.sg.j.keys()) { const a = cut(p), sp = a && SPX.get(a[1]); if (sp && a[3] !== '_link') sp.mem.add(a[3]); }
+  for (const [p, d] of S.sg.i) {
+    const a = cut(p), sp = a && SPX.get(a[1]);
+    if (!sp) continue;
+    if (a[3] === '_link') { if (isObj(d) && typeof d.c === 'string' && CODE_RE.test(d.c)) sp.link = d.c; }
+    else sp.inv.set(a[3], { by: isObj(d) && typeof d.by === 'string' ? d.by : '', at: isObj(d) ? num(d.at) : 0 });
+  }
+  for (const [p, d] of S.sg.b) { const a = cut(p), sp = a && SPX.get(a[1]); if (sp && a[3] !== '_link' && a[3] !== sp.m.o) sp.ban.set(a[3], isObj(d) ? num(d.at) : 0); }
+  for (const sp of SPX.values()) {
+    const m = sp.m;
+    for (const u of sp.ban.keys()) sp.mem.delete(u);
+    if (me) sp.role = m.o === me ? 'owner' : sp.ban.has(me) ? 'banned' : S.sg.j.has('space/' + sp.id + '/j/' + me) && (m.pub || sp.inv.has(me)) ? (m.md[me] ? 'mod' : 'member') : sp.inv.has(me) ? 'invited' : '';
+    if (me && !['owner', 'mod', 'member'].includes(sp.role)) sp.mem.delete(me);
+    if (!coms.has(sp.id)) coms.set(sp.id, Object.assign({ id: sp.id, by: m.o, space: true }, m));
+    members.set(sp.id, sp.mem.size);
+  }
+  const open = sp => sp.m.pub || ['owner', 'mod', 'member'].includes(sp.role);
+  const fold = (u, sid, d) => {
+    let x = F.get(u);
+    if (!x || !x._sp) { const b = x || EMPTY.forum(); x = { coms: b.coms, th: Object.assign({}, b.th), cm: Object.assign({}, b.cm), vt: Object.assign({}, b.vt), jn: b.jn, fl: Object.assign({}, b.fl), _sp: true }; F.set(u, x); }
+    Object.assign(x.th, d.th); Object.assign(x.cm, d.cm); Object.assign(x.vt, d.vt);
+    if (d.fl) x.fl[sid] = d.fl;
+  };
+  for (const [p, d] of S.sgU) {
+    const a = p.split('/'), sp = SPX.get(a[1]);
+    if (!sp || !open(sp)) continue;
+    if (a[3] === me) { const o = SOWN.get(a[1]); if (o && o.local) continue; }
+    fold(a[3], a[1], d);
+  }
+  if (me) for (const [sid, o] of SOWN) { const sp = SPX.get(sid); if (o.local && sp && open(sp)) fold(me, sid, o.local); }
+  return SPX;
+}
+const spx = id => (id && S.idx.sp && S.idx.sp.get(id)) || null;
+const spRole = id => { const sp = spx(id); return sp ? sp.role : ''; };
+const spIn = id => ['owner', 'mod', 'member'].includes(spRole(id));
+const spMod = id => ['owner', 'mod'].includes(spRole(id));
+const isModOf = (sp, u) => u === sp.m.o || (!!sp.m.md[u] && sp.mem.has(u));
+const listable = c => !c.space || c.pub || spIn(c.id);
+/* can you post, comment and vote here? Anyone not removed can in a public community; only members in a private one */
+const canTalk = id => { const c = id && S.idx.coms.get(id); if (!c || !c.space) return true; const sp = spx(id); return !!sp && (spIn(id) || (sp.m.pub && sp.role !== 'banned')); };
+const spOf = tk => { const t = S.idx.threads.get(tk); return (t && t.space) || null; };
+const fdoc = (sid, u) => (sid ? 'space/' + sid + '/u/' + u : 'forum/' + u);
+const thChId = t => { const sp = spx(t.c); if (!sp) return t.ch || ''; return t.ch && sp.m.chn.some(x => x.id === t.ch) ? t.ch : sp.m.chn[0].id; };
+const thCh = t => { const sp = spx(t.c); return sp ? sp.m.chn.find(x => x.id === thChId(t)) || null : null; };
+
+function watchSpaces() {
+  if (!S.spaces || S.spWatching) return;
+  S.spWatching = true;
+  watchCol('space', cleanSpace);
+  for (const k of ['u', 'j', 'i', 'b']) {
+    try {
+      S.spaces.group(k).onSnapshot(snap => {
+        const m = new Map();
+        for (const d of snap.docs) if (d.exists && typeof d.path === 'string') m.set(d.path, d.data());
+        if (k === 'u') {
+          const c = new Map();
+          for (const [p, raw] of m) {
+            const a = p.split('/');
+            c.set(p, cleanSpaceU(a[1], raw));
+            if (a[3] === S.uid) { const o = SOWN.get(a[1]); if (o && o.lastW && ((raw && raw.wv === o.lastW) || Date.now() - o.lastAt > 8000)) { o.lastW = null; if (!o.dirty && !o.writing) o.local = null; } }
+          }
+          S.sgU = c;
+        } else S.sg[k] = m;
+        if (!snap.metadata.fromCache) S.sgReady[k] = true;
+        /* a new invite for a community you couldn't see yet: fetch it, so its name shows */
+        if (k === 'i' && S.uid) for (const p of m.keys()) { const a = p.split('/'); if (a[3] === S.uid && !S.space.has(a[1])) { spRefresh(); break; } }
+        schedule();
+      }, () => { S.sgReady[k] = true; schedule(); });
+    } catch (e) { S.sgReady[k] = true; }
+  }
+}
+function spRefresh() { clearTimeout(spRT); spRT = setTimeout(() => { try { if (S.spaces) S.spaces.refresh(); } catch (e) {} }, 200); }
+/* when your place somewhere changes (invited, let in, removed), what you can see changes too, so fetch again */
+function spRoles() {
+  if (!S.idx.sp || !S.ready.space || !S.sgReady.j || !S.sgReady.i || !S.sgReady.b) return;
+  const sig = [...S.idx.sp.values()].map(sp => sp.id + ':' + sp.role).join(',');
+  if (S.spSig != null && S.spSig !== sig) spRefresh();
+  S.spSig = sig;
+}
+
+/* your own part of a community: saved like the forum document, with a copy kept while it's on its way */
+function spOwn(sid) { const o = SOWN.get(sid); return (o && o.local) || S.sgU.get('space/' + sid + '/u/' + S.uid) || null; }
+async function saveSp(sid, fn) {
+  if (!needJoin()) return false;
+  if (!S.sgReady.u) { toast('Still loading. Try again in a moment.'); return false; }
+  if (!canTalk(sid)) { toast(spRole(sid) === 'banned' ? 'You were removed from ' + comName(sid) + '.' : 'Join ' + comName(sid) + ' first.'); return false; }
+  let o = SOWN.get(sid);
+  if (!o) { o = {}; SOWN.set(sid, o); }
+  const next = clone(spOwn(sid) || { th: {}, cm: {}, vt: {}, fl: '' });
+  fn(next);
+  o.local = cleanSpaceU(sid, spOut(next)); o.dirty = true; schedule();
+  if (o.writing) return true;
+  o.writing = true;
+  let ok = true;
+  try { while (o.dirty) { o.dirty = false; o.lastW = newId(); o.lastAt = Date.now(); await put(S.db.doc('space/' + sid + '/u/' + S.uid), Object.assign({ v: 1 }, spOut(o.local), { wv: o.lastW })); } }
+  catch (e) { ok = false; o.dirty = false; o.lastW = null; o.local = null; spFail(e); }
+  o.writing = false;
+  /* the adapter hands every saved document straight back, so once it's saved the copy isn't needed */
+  if (ok && !o.dirty) o.local = null;
+  schedule();
+  return ok;
+}
+const saveF = (sid, fn) => (sid ? saveSp(sid, fn) : saveOwn('forum', fn));
+function spFail(e) {
+  if (e && e.code === 'permission_denied') { toast('Leto didn’t allow that. Your place in this community may have changed.'); spRefresh(); }
+  else writeFailed(e);
+}
+async function spPut(path, body) { try { await put(S.db.doc(path), body); return true; } catch (e) { spFail(e); return false; } }
+async function spDel(path) { try { await S.db.doc(path).delete(); return true; } catch (e) { spFail(e); return false; } }
+
+/* joining, invites and leaving */
+async function spJoin(id, quiet) {
+  const sp = spx(id);
+  if (!sp || !needJoin()) return false;
+  const was = sp.role;
+  if (!(await spPut('space/' + id + '/j/' + S.uid, { at: Date.now(), v: 1 }))) return false;
+  spRefresh();
+  if (!quiet) toast(was === 'invited' ? 'You’re in. Welcome to ' + sp.m.n + '.' : 'Joined ' + sp.m.n + '.');
+  return true;
+}
+async function spDecline(id) {
+  const sp = spx(id);
+  if (!sp || !needJoin()) return;
+  if (await spDel('space/' + id + '/i/' + S.uid)) { toast('Invite declined.'); spRefresh(); }
+}
+async function spLeave(id) {
+  const sp = spx(id);
+  if (!sp || !needJoin() || sp.role === 'owner') return;
+  if (!(await ask({ title: 'Leave ' + sp.m.n + '?', body: sp.m.pub ? 'You can join again any time.' : 'It’s private, so you’ll need a new invite to get back in.', ok: 'Leave', danger: !sp.m.pub }))) return;
+  if (!(await spDel('space/' + id + '/j/' + S.uid))) return;
+  if (sp.inv.has(S.uid)) await spDel('space/' + id + '/i/' + S.uid);
+  spRefresh();
+  toast('You left ' + sp.m.n + '.');
+  if (!sp.m.pub && V && V.route.name !== 'forums') W.location.hash = '#forums';
+}
+async function spInviteUser(id, u) {
+  const sp = spx(id);
+  if (!sp || !spMod(id)) return false;
+  if (sp.ban.has(u) && !(await spDel('space/' + id + '/b/' + u))) return false;
+  return spPut('space/' + id + '/i/' + u, { by: S.uid, at: Date.now(), v: 1 });
+}
+async function spSetMod(id, u, on, quiet) {
+  const sp = spx(id);
+  if (!sp || sp.role !== 'owner') return false;
+  const body = spMetaOut(sp.m);
+  if (on) body.md[u] = Date.now(); else delete body.md[u];
+  const ok = await spPut('space/' + id, body);
+  if (ok && !quiet) toast(on ? who(u).name + ' is a moderator now.' : who(u).name + ' isn’t a moderator any more.');
+  return ok;
+}
+async function spRemove(id, u) {
+  const sp = spx(id);
+  if (!sp || !spMod(id) || u === sp.m.o || u === S.uid) return;
+  if (!(await ask({ title: 'Remove ' + who(u).name + '?', body: 'They’ll be taken out of ' + sp.m.n + (sp.m.pub ? ' and won’t be able to post or join again.' : ' and won’t be able to see it.') + ' What they’ve posted stays until you remove it. You can let them back in from Members.', ok: 'Remove', danger: true }))) return;
+  if (!(await spPut('space/' + id + '/b/' + u, { by: S.uid, at: Date.now(), v: 1 }))) return;
+  await spDel('space/' + id + '/j/' + u);
+  if (sp.inv.has(u)) await spDel('space/' + id + '/i/' + u);
+  if (sp.m.md[u] && sp.role === 'owner') await spSetMod(id, u, false, true);
+  toast(who(u).name + ' was removed.');
+}
+async function spUnban(id, u) {
+  const sp = spx(id);
+  if (sp && (await spDel('space/' + id + '/b/' + u))) toast(who(u).name + (sp.m.pub ? ' can join again.' : ' can be invited again.'));
+}
+async function spDrop(c) {
+  const own = c.by === S.uid;
+  if (!(await ask({ title: (own ? 'Delete ' : 'Remove ') + c.n + '?', body: own ? 'Its threads, comments and members all go for good. This can’t be undone.' : 'You’re removing someone else’s community as an admin. Its threads and comments go for good.', ok: own ? 'Delete' : 'Remove', danger: true }))) return;
+  try { await S.spaces.drop(c.id); } catch (e) { writeFailed(e); return; }
+  spRefresh();
+  toast((own ? 'Deleted ' : 'Removed ') + c.n + '.');
+  W.location.hash = '#forums';
+}
+/* saving the community itself. Going private keeps everyone who's already in: each gets an invite first */
+async function saveSpaceMeta(c, body) {
+  if (!c) {
+    const id = spaceId();
+    return (await spPut('space/' + id, Object.assign({ o: S.uid, md: {}, at: Date.now(), v: 1 }, body))) ? id : null;
+  }
+  const sp = spx(c.id);
+  if (!sp || sp.role !== 'owner') return null;
+  if (sp.m.pub && !body.pub) for (const u of sp.mem) if (u !== sp.m.o && !sp.inv.has(u) && !(await spPut('space/' + c.id + '/i/' + u, { by: S.uid, at: Date.now(), kept: true, v: 1 }))) return null;
+  return (await spPut('space/' + c.id, Object.assign(spMetaOut(sp.m), body))) ? c.id : null;
+}
+
+/* inviting: people on Leto by name, or (for private communities) a link to share anywhere */
+function spInviteDlg(id) {
+  const sp = spx(id);
+  if (!sp || !spMod(id) || !needJoin()) return;
+  const sent = new Set(), f = (S.me && S.me.following) || {};
+  let code = sp.link;
+  const q = h('input', { type: 'search', id: 'si-q', class: 'inp', placeholder: 'Search people', 'aria-label': 'Search people', autocomplete: 'off' });
+  const list = h('div', { class: 'pick', role: 'list', 'aria-label': 'People' });
+  const ppl = [...S.idx.byHandle.values()].filter(u => u !== S.uid && u !== sp.m.o)
+    .sort((a, b) => (mutual(b) - mutual(a)) || ((f[b] ? 1 : 0) - (f[a] ? 1 : 0)) || who(a).name.localeCompare(who(b).name));
+  const paint = () => {
+    const cur = spx(id) || sp, s = q.value.trim().toLowerCase();
+    const rows = ppl.filter(u => !s || who(u).name.toLowerCase().includes(s) || who(u).handle.includes(s)).slice(0, 80).map(u => {
+      const st = cur.mem.has(u) ? 'Member' : cur.inv.has(u) || sent.has(u) ? 'Invited' : '';
+      return h('div', { class: 'sprow', role: 'listitem' }, avatar(u, 's40'), h('span', { class: 'mn' }, h('b', { text: who(u).name }), h('span', { text: '@' + who(u).handle })),
+        st ? h('span', { class: 'mute', text: st }) : h('button', { type: 'button', class: 'primary sm', text: 'Invite', 'aria-label': 'Invite ' + who(u).name, onclick: async e => {
+          e.currentTarget.disabled = true;
+          if (await spInviteUser(id, u)) { sent.add(u); toast('Invited ' + who(u).name + '.'); }
+          paint();
+        } }));
+    });
+    list.replaceChildren(...(rows.length ? rows : [h('p', { class: 'state', text: s ? 'No one on Leto matches that.' : 'No one else is on Leto yet.' })]));
+  };
+  q.addEventListener('input', paint);
+  const linkBox = h('div', { class: 'splink' });
+  const paintLink = () => {
+    if (sp.m.pub) {
+      linkBox.replaceChildren(h('span', { class: 'lab', text: 'Share it' }), h('p', { class: 'fine', text: 'It’s public, so anyone with the link can open it and join.' }),
+        h('div', { class: 'row' }, h('button', { type: 'button', class: 'ghost sm', onclick: () => copyText(pageUrl() + '#f-' + id) }, icon('link'), 'Copy link')));
+      return;
+    }
+    const url = code ? joinUrl(id, code) : '';
+    const make = async again => { const c = linkCode(); if (await spPut('space/' + id + '/i/_link', { c, by: S.uid, at: Date.now(), v: 1 })) { code = c; paintLink(); toast(again ? 'New link made. The old one doesn’t work any more.' : 'Invite link made.'); } };
+    linkBox.replaceChildren(...[h('label', { class: 'lab', for: 'si-l', text: 'Invite link' }),
+      url ? h('input', { id: 'si-l', class: 'inp', readonly: true, value: url, onfocus: e => e.target.select() }) : null,
+      h('p', { class: 'fine', text: url ? 'Anyone signed in to Leto who has this link can see the name and join after accepting. Make a new link and the old one stops working.' : 'Make a link to share anywhere. Whoever opens it sees the name and can accept the invite.' }),
+      h('div', { class: 'row' }, url ? [
+        h('button', { type: 'button', class: 'primary sm', onclick: () => copyText(url) }, icon('copy'), 'Copy link'),
+        h('button', { type: 'button', class: 'ghost sm', onclick: () => make(true) }, 'New link'),
+        h('button', { type: 'button', class: 'ghost sm', onclick: async () => { if (await spDel('space/' + id + '/i/_link')) { code = ''; paintLink(); toast('Invite link turned off. Everyone who joined with it stays in.'); } } }, 'Turn off')
+      ] : h('button', { type: 'button', class: 'ghost sm', onclick: () => make(false) }, icon('link'), 'Make an invite link'))].filter(Boolean));
+  };
+  openDlg(h('div', { class: 'dlg-pad' }, dlgHead('Invite to ' + sp.m.n),
+    h('p', { class: 'lead', text: sp.m.pub ? 'They’ll get a notification inviting them to join.' : 'They’ll get an invite to accept. Until they do, they can see its name and description, nothing else.' }),
+    q, list, linkBox));
+  paint(); paintLink();
+  setTimeout(() => q.focus(), 40);
+}
+
+/* the Members tab */
+function spMembersView(box, c, sp) {
+  const me = S.uid, mod = spMod(c.id), own = sp.role === 'owner';
+  const rank = u => (u === sp.m.o ? 0 : isModOf(sp, u) ? 1 : 2);
+  const mem = [...sp.mem].sort((a, b) => rank(a) - rank(b) || who(a).name.localeCompare(who(b).name));
+  const pend = mod ? [...sp.inv.keys()].filter(u => !sp.mem.has(u) && !sp.ban.has(u)) : [];
+  const gone = mod ? [...sp.ban.keys()] : [];
+  const label = u => (u === sp.m.o ? 'Owner' : isModOf(sp, u) ? 'Moderator' : '@' + who(u).handle);
+  const sig = ['m', mem.join(), pend.join(), gone.join(), sp.role, sp.m.pub, Object.keys(sp.m.md).join(), mem.concat(pend, gone).map(u => who(u).name + who(u).avatar).join()].join('|');
+  const row = (u, sub, end) => h('div', null, h('a', { class: 'hav', href: profHref(u), tabindex: '-1', 'aria-hidden': 'true' }, avatar(u, 's40')),
+    h('a', { class: 'mn', href: profHref(u) }, h('b', { text: who(u).name + (u === me ? ' (you)' : '') }), h('span', { text: sub })), end || h('span'));
+  setKey(box, sig, () => h('div', { class: 'sec spmem' },
+    h('div', { class: 'spmem-h' }, h('h2', { text: plural(mem.length, 'member', 'members') }), mod ? h('button', { type: 'button', class: 'primary sm', 'data-a': 'spinvite' }, icon('invite'), 'Invite people') : null),
+    h('div', { class: 'mrows' }, mem.map(u => row(u, label(u),
+      mod && u !== me && u !== sp.m.o && (own || !isModOf(sp, u)) ? h('button', { type: 'button', class: 'iconbtn', 'aria-label': 'Options for ' + who(u).name, onclick: e => spMemberMenu(e.currentTarget, c.id, u) }, icon('dots')) : null))),
+    pend.length ? [h('h3', { class: 'lab', text: 'Invited' }), h('div', { class: 'mrows' }, pend.map(u => row(u, 'Hasn’t accepted yet', h('button', { type: 'button', class: 'ghost sm', onclick: async () => { if (await spDel('space/' + c.id + '/i/' + u)) toast('Invite cancelled.'); } }, 'Cancel'))))] : null,
+    gone.length ? [h('h3', { class: 'lab', text: 'Removed' }), h('div', { class: 'mrows' }, gone.map(u => row(u, 'Can’t ' + (sp.m.pub ? 'post or join' : 'see this community'), h('button', { type: 'button', class: 'ghost sm', onclick: () => spUnban(c.id, u) }, 'Let back in'))))] : null,
+    !mod ? h('p', { class: 'fine pad', text: sp.m.pub ? 'Anyone on Leto can join. The owner and moderators can remove people.' : 'Only the owner and moderators can invite people.' }) : null));
+}
+function spMemberMenu(btn, id, u) {
+  const sp = spx(id);
+  if (!sp) return;
+  const items = [];
+  if (sp.role === 'owner') items.push(isModOf(sp, u) ? { icon: 'shield', label: 'Remove as moderator', fn: () => spSetMod(id, u, false) } : { icon: 'shield', label: 'Make moderator', fn: () => spSetMod(id, u, true) });
+  items.push({ icon: 'close', label: 'Remove from ' + sp.m.n, danger: true, fn: () => spRemove(id, u) });
+  openMenu(btn, items);
+}
+function chanBar(v, sp) {
+  const pick = id => { v.ch = id; v.chn._k = ''; v.foot._k = ''; schedule(); };
+  return h('div', { class: 'comrow chbar', role: 'group', 'aria-label': 'Channels' },
+    h('button', { type: 'button', class: 'comchip' + (!v.ch ? ' on' : ''), 'aria-pressed': !v.ch ? 'true' : 'false', onclick: () => pick('') }, 'All'),
+    sp.m.chn.map(x => h('button', { type: 'button', class: 'comchip' + (v.ch === x.id ? ' on' : ''), 'aria-pressed': v.ch === x.id ? 'true' : 'false', onclick: () => pick(x.id) }, h('b', { class: 'chh', 'aria-hidden': 'true', text: '#' }), x.n)));
+}
+function inviteCard(sp) {
+  const by = (sp.inv.get(S.uid) || {}).by;
+  const el = h('div', { class: 'icard' }, h('span', { class: 'ice', 'aria-hidden': 'true', text: sp.m.e || '💬' }),
+    h('div', { class: 'mn' }, h('a', { href: '#f-' + sp.id }, h('b', { text: sp.m.n })), h('span', { text: [sp.m.pub ? 'Public' : 'Private', by && UID_S.test(by) ? 'invited by ' + who(by).name : ''].filter(Boolean).join(', ') })),
+    h('div', { class: 'row' }, h('button', { type: 'button', class: 'primary sm', onclick: () => spJoin(sp.id) }, 'Accept'), h('button', { type: 'button', class: 'ghost sm', onclick: () => spDecline(sp.id) }, 'Decline')));
+  el.style.setProperty('--cc', sp.m.col || 'var(--wine2)');
+  return el;
+}
 const SWATCH = [['#1d5bff', 'Blue'], ['#0f766e', 'Teal'], ['#a16207', 'Sand'], ['#c2410c', 'Orange'], ['#15803d', 'Green'], ['#7c3aed', 'Purple'], ['#be185d', 'Pink'], ['#475569', 'Slate']];
-function joinedList() { const d = ownDoc('forum'), s = new Set((S.prefs && S.prefs.joined) || []); if (d && d.jn) for (const k in d.jn) s.add(k); return [...s]; }
+function joinedList() { const d = ownDoc('forum'), s = new Set((S.prefs && S.prefs.joined) || []); if (d && d.jn) for (const k in d.jn) s.add(k); if (S.idx.sp) for (const sp of S.idx.sp.values()) if (['owner', 'mod', 'member'].includes(sp.role)) s.add(sp.id); return [...s]; }
 function sortComs(list, joined, rg) {
   const lead = REGIONS[rg].lg.map(l => LEAGUES[l].com).filter(Boolean);
   const rank = c => (joined.includes(c.id) ? 0 : lead.includes(c.id) ? 1 : 2);
@@ -4356,15 +4810,25 @@ const teamTagOf = t => (t.tm && flairDefs(S.idx.coms.get(t.c)).find(x => x.id ==
 function comBanner(c, o) {
   const k = KORDER.find(x => KINDS[x].com === c.id && c.id !== 'general');
   const who2 = o.lg ? ['fan repping a team', 'fans repping a team'] : ['person with a flair', 'people with a flair'];
+  const sp = o.sp, r = sp ? sp.role : '', inside = !sp || sp.m.pub || r === 'owner' || r === 'mod' || r === 'member', talk = canPost() && canTalk(c.id);
+  const by = r === 'invited' ? (sp.inv.get(S.uid) || {}).by || '' : '';
+  const facts = [sp ? (sp.m.pub ? 'Public' : 'Private') : '', inside ? plural(o.mem, 'member', 'members') : '', inside && o.defs.length && o.fansN ? plural(o.fansN, who2[0], who2[1]) : ''].filter(Boolean).join(', ');
+  const joinBtn = !canPost() ? null : !sp ? h('button', { type: 'button', class: o.j ? 'ghost on' : 'primary', 'data-a': 'joincom', 'aria-pressed': o.j ? 'true' : 'false', text: o.j ? 'Joined' : 'Join' })
+    : r === 'invited' ? [h('button', { type: 'button', class: 'primary', 'data-a': 'spaccept', text: 'Accept invite' }), h('button', { type: 'button', class: 'ghost', 'data-a': 'spdecline', text: 'Decline' })]
+    : r === 'member' || r === 'mod' ? h('button', { type: 'button', class: 'ghost on', 'data-a': 'joincom', 'aria-pressed': 'true', text: 'Joined' })
+    : r === '' && sp.m.pub ? h('button', { type: 'button', class: 'primary', 'data-a': 'joincom', 'aria-pressed': 'false', text: 'Join' }) : null;
   const b = h('div', { class: 'cban' },
     h('div', { class: 'cban-top' }, h('span', { class: 'cban-e', 'aria-hidden': 'true', text: c.e || '💬' }),
-      h('div', { class: 'mn' }, h('h2', { text: c.n }), h('p', { text: [plural(o.mem, 'member', 'members'), o.defs.length && o.fansN ? plural(o.fansN, who2[0], who2[1]) : ''].filter(Boolean).join(', ') }))),
+      h('div', { class: 'mn' }, h('h2', { text: c.n }), h('p', null, sp ? h('span', { class: 'cpriv' }, icon(sp.m.pub ? 'people' : 'lock')) : null, facts))),
     c.d ? h('p', { class: 'cban-d', text: c.d }) : null,
+    by && UID_S.test(by) ? h('p', { class: 'cinv' }, avatar(by, 's24'), h('span', { text: who(by).name + ' invited you. Accept to see the threads and join in.' })) : null,
+    r === 'banned' ? h('p', { class: 'cinv', text: 'You were removed from this community.' }) : null,
     h('div', { class: 'row' },
-      canPost() ? h('button', { type: 'button', class: o.j ? 'ghost on' : 'primary', 'data-a': 'joincom', 'aria-pressed': o.j ? 'true' : 'false', text: o.j ? 'Joined' : 'Join' }) : null,
-      canPost() && o.defs.length ? (o.mine ? h('button', { type: 'button', class: 'ghost flb', 'data-a': 'pickflair', 'aria-label': 'Your flair is ' + o.mine.n + '. Change it' }, flairChip(o.mine), h('span', { class: 'mute', text: 'Change' }))
+      joinBtn,
+      sp && spMod(c.id) ? h('button', { type: 'button', class: 'ghost', 'data-a': 'spinvite' }, icon('invite'), 'Invite') : null,
+      talk && o.defs.length ? (o.mine ? h('button', { type: 'button', class: 'ghost flb', 'data-a': 'pickflair', 'aria-label': 'Your flair is ' + o.mine.n + '. Change it' }, flairChip(o.mine), h('span', { class: 'mute', text: 'Change' }))
         : h('button', { type: 'button', class: 'ghost', 'data-a': 'pickflair' }, o.lg ? 'Rep your team' : 'Pick a flair')) : null,
-      canPost() ? h('button', { type: 'button', class: 'ghost', 'data-a': 'newthread' }, icon('plus'), 'New thread') : null,
+      talk ? h('button', { type: 'button', class: 'ghost', 'data-a': 'newthread' }, icon('plus'), 'New thread') : null,
       k ? h('a', { class: 'ghost', href: '#reviews-' + k }, icon(KINDS[k].ic), 'Browse ' + KINDS[k].pl.toLowerCase()) : null));
   b.style.setProperty('--cc', c.col || 'var(--wine2)');
   return b;
@@ -4376,7 +4840,7 @@ function flairRow(uid) {
 }
 function comForm(c) {
   if (!needJoin()) return;
-  const edit = !!c;
+  const edit = !!c, spc = !!S.spaces && (!c || !!c.space);
   const nm = h('input', { id: 'nc-n', class: 'inp', maxlength: '30', placeholder: 'Name, like Board games', autocomplete: 'off' });
   const de = h('textarea', { id: 'nc-d', class: 'inp', rows: '3', maxlength: '200', placeholder: 'What’s it for?' });
   const em = h('input', { id: 'nc-e', class: 'inp emo-in', maxlength: '16', placeholder: 'Emoji', autocomplete: 'off', 'aria-describedby': 'nc-e-h' });
@@ -4399,6 +4863,19 @@ function comForm(c) {
     if (focus) { const rows = flBox.querySelectorAll('.flrow'); if (rows.length) rows[rows.length - 1].children[1].focus(); }
   };
   paintFl();
+  let pub = !(edit && spc && !c.pub);
+  const vis = spc ? h('div', { class: 'vis', role: 'radiogroup', 'aria-label': 'Who can see it' }, [[true, 'people', 'Public', 'Anyone on Leto can see it and join.'], [false, 'lock', 'Private', 'Only members can see it. People join with an invite they accept.']].map(([v, ic, t, d]) =>
+    h('label', { class: 'visopt' }, h('input', { type: 'radio', name: 'nc-pub', value: v ? 'public' : 'private', checked: pub === v, onchange: () => { pub = v; } }), h('span', { class: 'mn' }, h('b', null, icon(ic), t), h('span', { text: d }))))) : null;
+  const chs = spc ? (edit ? clone(c.chn) : [{ id: 'general', n: 'general' }]) : [];
+  const chBox = h('div', { class: 'fled' });
+  const paintCh = focus => {
+    chBox.replaceChildren(...[...chs.map((x, i) => h('div', { class: 'flrow chrow' }, h('span', { class: 'chh', 'aria-hidden': 'true', text: '#' }),
+      h('input', { class: 'inp', maxlength: '24', placeholder: 'channel-name', 'aria-label': 'Channel ' + (i + 1) + ' name', autocomplete: 'off', value: x.n, oninput: ev => { x.n = ev.target.value; } }),
+      chs.length > 1 ? h('button', { type: 'button', class: 'iconbtn', 'aria-label': 'Remove channel ' + (i + 1), onclick: () => { chs.splice(i, 1); paintCh(); } }, icon('close')) : h('span'))),
+    chs.length < 20 ? h('button', { type: 'button', class: 'ghost sm', onclick: () => { chs.push({ id: '', n: '' }); paintCh(true); } }, icon('plus'), 'Add a channel') : null].filter(Boolean));
+    if (focus) { const ins = chBox.querySelectorAll('.chrow input'); if (ins.length) ins[ins.length - 1].focus(); }
+  };
+  if (spc) paintCh();
   const err = h('p', { class: 'err', role: 'alert' });
   const btn = h('button', { type: 'submit', class: 'primary big', text: edit ? 'Save community' : 'Create community' });
   const fail = (msg, el) => { err.textContent = msg; if (el) el.focus(); };
@@ -4421,6 +4898,26 @@ function comForm(c) {
     }
     const rules = ru.value.split('\n').map(r => r.trim().slice(0, 200)).filter(Boolean).slice(0, 10);
     const body = { n, d: de.value.trim(), e: ic ? cleanEmoji(ic) : '', col, fl: out, rules };
+    if (spc) {
+      const chn = [], cids = new Set(), names = new Set();
+      for (const x of chs) {
+        const cn = slugify(x.n || '').slice(0, 24).replace(/-+$/, '');
+        if (!cn) continue;
+        if (names.has(cn)) return fail('There are two channels called #' + cn + '. Rename or remove one.');
+        names.add(cn);
+        let cid = x.id && SCH_RE.test(x.id) ? x.id : cn;
+        while (cids.has(cid)) cid = (cn.slice(0, 20) + '-' + Math.random().toString(36).slice(2, 4)).replace(/^-+/, '');
+        cids.add(cid); chn.push({ id: cid, n: cn });
+      }
+      if (!chn.length) return fail('Give it at least one channel, like #general.');
+      Object.assign(body, { pub, chn });
+      btn.disabled = true;
+      const id = await saveSpaceMeta(edit ? c : null, body);
+      if (!id) { btn.disabled = false; return; }
+      closeDlg();
+      if (edit) toast('Saved ' + n + '.'); else W.location.hash = '#f-' + id;
+      return;
+    }
     btn.disabled = true;
     if (edit) {
       if (!(await saveOwn('forum', d => { if (d.coms[c.id]) Object.assign(d.coms[c.id], body); }))) { btn.disabled = false; return; }
@@ -4435,6 +4932,8 @@ function comForm(c) {
   } }, h('label', { class: 'lab', for: 'nc-n', text: 'Name' }), nm, err, h('label', { class: 'lab', for: 'nc-d', text: 'Description' }), de,
     h('div', { class: 'pair' }, h('div', { class: 'fld' }, h('label', { class: 'lab', for: 'nc-e', text: 'Icon' }), em, h('p', { class: 'fine', id: 'nc-e-h', text: 'One emoji.' })),
       h('div', { class: 'fld' }, h('span', { class: 'lab', id: 'nc-c-l', text: 'Colour' }), sw)),
+    spc ? [h('span', { class: 'lab', text: 'Who can see it' }), vis, edit && c.pub ? h('p', { class: 'fine', text: 'Making it private keeps everyone who’s already joined.' }) : null] : null,
+    spc ? [h('span', { class: 'lab', text: 'Channels' }), h('p', { class: 'fine', text: 'Every thread goes in a channel, like #general or #spoilers.' }), chBox] : null,
     h('span', { class: 'lab', text: 'Flairs' }), h('p', { class: 'fine', text: 'Optional. Members pick one to show next to their name here, like team flairs on Reddit.' }), flBox,
     h('label', { class: 'lab', for: 'nc-r', text: 'Rules' }), ru, h('p', { class: 'fine', id: 'nc-r-h', text: 'Optional. One per line, up to 10.' }),
     btn)));
@@ -5584,6 +6083,7 @@ function alerts() {
     if (t.uid !== S.uid) continue;
     for (const [u, d] of S.idx.F) if (u !== S.uid && d.cm[t.id] && d.cm[t.id].n) out.push({ type: 'comment', at: d.cm[t.id].at, who: u, t });
   }
+  if (S.idx.sp) for (const sp of S.idx.sp.values()) if (sp.role === 'invited') { const x = sp.inv.get(S.uid); if (x) out.push({ type: 'invite', at: x.at || 1, who: UID_S.test(x.by) ? x.by : sp.m.o, sid: sp.id }); }
   return out.sort((a, b) => b.at - a.at).slice(0, 100);
 }
 
@@ -5719,14 +6219,22 @@ function followBtn(uid) {
   b._u = uid;
   return b;
 }
-const NT = { reply: ['reply', 'replied to your post'], quote: ['quote', 'quoted your post'], mention: ['at', 'mentioned you'], like: ['like', 'liked your post'], repost: ['repost', 'reposted your post'], follow: ['user', 'followed you'], comment: ['reply', 'commented on your thread'] };
+const NT = { invite: ['invite', 'invited you to join'], reply: ['reply', 'replied to your post'], quote: ['quote', 'quoted your post'], mention: ['at', 'mentioned you'], like: ['like', 'liked your post'], repost: ['repost', 'reposted your post'], follow: ['user', 'followed you'], comment: ['reply', 'commented on your thread'] };
 function fillNote(el, x) {
   const w = who(x.who), fresh = x.at > ((V && V.seen) || 0);
-  const sig = [w.name, w.avatar, x.p ? x.p.text + mediaLabel(x.p) : x.t ? x.t.ti : '', ago(x.at), fresh].join('|');
+  const sp = x.sid ? spx(x.sid) : null;
+  const sig = [w.name, w.avatar, x.p ? x.p.text + mediaLabel(x.p) : x.t ? x.t.ti : '', ago(x.at), fresh, sp ? sp.m.n + sp.m.e + sp.role : ''].join('|');
   if (el._sig === sig) return;
   el._sig = sig;
   el.className = 'nt' + (fresh ? ' new' : '');
-  el._go = x.type === 'follow' ? profHref(x.who) : x.t ? '#t-' + x.t.id : x.p ? '#post-' + x.p.id : '#home';
+  el._go = x.type === 'follow' ? profHref(x.who) : x.sid ? '#f-' + x.sid : x.t ? '#t-' + x.t.id : x.p ? '#post-' + x.p.id : '#home';
+  if (sp) {
+    el.replaceChildren(h('div', { class: 'ni invite' }, icon('invite')), h('div', null,
+      h('div', { class: 'who' }, h('a', { class: 'ava', href: profHref(x.who), tabindex: '-1', 'aria-hidden': 'true' }, avatar(x.who, 's32')), h('span', null, h('b', { text: w.name }), ' ' + NT.invite[1] + ' ', h('b', { text: (sp.m.e ? sp.m.e + ' ' : '') + sp.m.n })), h('time', { text: ago(x.at) })),
+      h('div', { class: 'snip', text: (sp.m.pub ? 'A public community.' : 'A private community.') + (sp.m.d ? ' ' + sp.m.d : '') }),
+      sp.role === 'invited' ? h('div', { class: 'row nrow' }, h('button', { type: 'button', class: 'primary sm', text: 'Accept', onclick: () => spJoin(sp.id) }), h('button', { type: 'button', class: 'ghost sm', text: 'Decline', onclick: () => spDecline(sp.id) })) : null));
+    return;
+  }
   el.replaceChildren(h('div', { class: 'ni ' + NT[x.type][0] }, icon(NT[x.type][0])), h('div', null,
     h('div', { class: 'who' }, h('a', { class: 'ava', href: profHref(x.who), tabindex: '-1', 'aria-hidden': 'true' }, avatar(x.who, 's32')), h('span', null, h('b', { text: w.name }), ' ' + NT[x.type][1]), h('time', { text: ago(x.at) })),
     x.t ? h('div', { class: 'snip', text: x.t.ti }) : x.p && x.type !== 'follow' ? h('div', { class: 'snip', text: x.p.text || mediaLabel(x.p) || (x.p.film && S.films.get(x.p.film) ? filmName(S.films.get(x.p.film)) : '') }) : null));
@@ -6365,7 +6873,7 @@ const VIEWS = {
     },
     update(v) {
       const ev = alerts();
-      syncList(v.list, ev.map(x => Object.assign({ key: x.type + (x.p ? x.p.id : x.t ? x.t.id : '') + '|' + x.who + '|' + x.at }, x)), fillNote, () => h('div', { class: 'nt', tabindex: '0' }));
+      syncList(v.list, ev.map(x => Object.assign({ key: x.type + (x.p ? x.p.id : x.t ? x.t.id : x.sid || '') + '|' + x.who + '|' + x.at }, x)), fillNote, () => h('div', { class: 'nt', tabindex: '0' }));
       const msg = !S.me ? (canPost() ? 'Join Leto to get notifications.' : 'Notifications show up here once you can post.') : 'Nothing yet. Replies, mentions, likes, reposts, comments and new followers show up here.';
       setKey(v.foot, ev.length ? '' : msg, () => (ev.length ? null : h('p', { class: 'state', text: msg })));
       if (ev.length) LS.set('odyssey.seen', String(Math.max(Date.now(), ev[0].at)));
@@ -6449,19 +6957,21 @@ const VIEWS = {
   forums: {
     mount(v) {
       v.sort = 'hot'; v.scope = null;
-      v.coms = h('div'); v.list = h('div'); v.foot = h('div');
-      v.root = h('div', null, vhead('Communities', false, 'Threads, teams and game threads', h('button', { type: 'button', class: 'primary', 'data-a': 'newthread' }, 'New thread')), v.coms, sortRow(v, [['hot', 'Hot'], ['new', 'New'], ['top', 'Top']]), v.list, v.foot);
+      v.inv = h('div'); v.coms = h('div'); v.list = h('div'); v.foot = h('div');
+      v.root = h('div', null, vhead('Communities', false, 'Threads, teams and game threads', h('button', { type: 'button', class: 'primary', 'data-a': 'newthread' }, 'New thread')), v.inv, v.coms, sortRow(v, [['hot', 'Hot'], ['new', 'New'], ['top', 'Top']]), v.list, v.foot);
     },
     update(v) {
       const joined = joinedList();
       if (v.scope === null && S.prefsReady) v.scope = joined.length ? 'joined' : 'all';
       const scope = v.scope || 'all', rg = regionNow();
-      const coms = sortComs([...S.idx.coms.values()], joined, rg);
-      setKey(v.coms, coms.map(c => c.id + c.e + joined.includes(c.id)).join() + scope + rg, () => h('div', { class: 'comrow' },
+      const coms = sortComs([...S.idx.coms.values()].filter(listable), joined, rg);
+      const invs = S.idx.sp ? [...S.idx.sp.values()].filter(sp => sp.role === 'invited') : [];
+      setKey(v.inv, invs.map(sp => [sp.id, sp.m.n, sp.m.e, sp.m.col, sp.m.pub, (sp.inv.get(S.uid) || {}).by, who((sp.inv.get(S.uid) || {}).by || '').name].join(':')).join(), () => (invs.length ? h('section', { class: 'sec spinv' }, h('h2', { text: invs.length === 1 ? 'You’re invited' : 'Invites' }), h('div', { class: 'icards' }, invs.map(inviteCard))) : null));
+      setKey(v.coms, coms.map(c => c.id + c.e + joined.includes(c.id) + (c.space && !c.pub ? 'p' : '')).join() + scope + rg, () => h('div', { class: 'comrow' },
+        h('button', { type: 'button', class: 'comchip', 'data-a': 'newcom' }, icon('plus'), 'New community'),
         joined.length ? h('button', { type: 'button', class: 'comchip' + (scope === 'joined' ? ' on' : ''), onclick: () => { v.scope = 'joined'; v.coms._k = ''; schedule(); } }, 'Your communities') : null,
         h('button', { type: 'button', class: 'comchip' + (scope === 'all' ? ' on' : ''), onclick: () => { v.scope = 'all'; v.coms._k = ''; schedule(); } }, 'Everything'),
-        coms.map(c => h('a', { class: 'comchip', href: '#f-' + c.id }, c.e ? h('span', { class: 'ce', text: c.e }) : null, c.n)),
-        h('button', { type: 'button', class: 'comchip', 'data-a': 'newcom' }, icon('plus'), 'New community')));
+        coms.map(c => h('a', { class: 'comchip', href: '#f-' + c.id }, c.e ? h('span', { class: 'ce', text: c.e }) : null, c.n, c.space && !c.pub ? h('span', { class: 'cl-lock', role: 'img', 'aria-label': 'private' }, icon('lock')) : null))));
       const list = sortThreads([...S.idx.threads.values()].filter(t => scope === 'all' || joined.includes(t.c)), v.sort);
       threadList(v.list, list.slice(0, 100).map(t => ({ key: t.id, t })));
       setKey(v.foot, list.length ? '' : 'e' + scope, () => (list.length ? null : h('div', { class: 'state' }, h('p', { text: scope === 'joined' ? 'No threads in your communities yet.' : 'No threads yet. Start the first discussion.' }), h('button', { type: 'button', class: 'primary', 'data-a': 'newthread', text: 'New thread' }))));
@@ -6469,29 +6979,44 @@ const VIEWS = {
   },
   com: {
     mount(v) {
-      v.tab = 'threads'; v.sort = 'hot';
-      v.head = h('div', { class: 'hold' }); v.ban = h('div'); v.tabs = h('div'); v.sortEl = sortRow(v, [['hot', 'Hot'], ['new', 'New'], ['top', 'Top']]); v.list = h('div'); v.body = h('div'); v.foot = h('div');
-      v.root = h('div', null, v.head, v.ban, v.tabs, v.sortEl, v.list, v.body, v.foot);
+      v.tab = 'threads'; v.sort = 'hot'; v.ch = '';
+      v.head = h('div', { class: 'hold' }); v.ban = h('div'); v.tabs = h('div'); v.chn = h('div'); v.sortEl = sortRow(v, [['hot', 'Hot'], ['new', 'New'], ['top', 'Top']]); v.list = h('div'); v.body = h('div'); v.foot = h('div');
+      v.root = h('div', null, v.head, v.ban, v.tabs, v.chn, v.sortEl, v.list, v.body, v.foot);
     },
     update(v) {
-      const c = S.idx.coms.get(v.route.id);
-      const list = c ? sortThreads([...S.idx.threads.values()].filter(t => t.c === c.id), v.sort) : [];
+      const c = S.idx.coms.get(v.route.id), sp = c && c.space ? spx(c.id) : null, r = sp ? sp.role : '';
+      const inside = !sp || sp.m.pub || r === 'owner' || r === 'mod' || r === 'member';
+      if (sp && v.ch && !sp.m.chn.some(x => x.id === v.ch)) v.ch = '';
+      if (v.wasIn === false && inside && c) v.tab = 'threads';
+      if (c) v.wasIn = inside;
+      const all = c && inside ? [...S.idx.threads.values()].filter(t => t.c === c.id) : [];
+      const list = sortThreads(sp && v.ch ? all.filter(t => thChId(t) === v.ch) : all, v.sort);
       const mem = c ? S.idx.members.get(c.id) || 0 : 0;
-      setKey(v.head, c ? c.n + list.length + mem : 'x', () => vhead(c ? c.n : 'Community', true, c ? plural(mem, 'member', 'members') + ', ' + plural(list.length, 'thread', 'threads') : ''));
-      if (!c) { setKey(v.ban, 'x' + S.ready.forum, () => h('p', { class: 'state', text: S.ready.forum ? 'This community doesn’t exist.' : 'Loading…' })); for (const b of [v.list, v.body, v.tabs, v.foot]) b.replaceChildren(); v.sortEl.hidden = true; return; }
+      setKey(v.head, c ? [c.n, all.length, mem, sp ? sp.m.pub : '', inside].join('|') : 'x', () => vhead(c ? c.n : 'Community', true, c ? [sp ? (sp.m.pub ? 'Public' : 'Private') : '', inside ? plural(mem, 'member', 'members') : '', inside ? plural(all.length, 'thread', 'threads') : ''].filter(Boolean).join(', ') : ''));
+      if (!c) {
+        const wait = !S.ready.forum || (!!S.spaces && !S.ready.space);
+        setKey(v.ban, 'x' + wait + !!S.spaces, () => h('p', { class: 'state', text: wait ? 'Loading…' : S.spaces ? 'This community doesn’t exist, or it’s private. Private communities only show up for people who’ve been invited.' : 'This community doesn’t exist.' }));
+        for (const b of [v.list, v.body, v.tabs, v.chn, v.foot]) { b.replaceChildren(); b._k = ''; }
+        v.sortEl.hidden = true;
+        return;
+      }
       const lg = lgOfCom(c.id), defs = flairDefs(c), mine = flairOf(S.uid, c.id), j = joinedCom(c.id);
       let fansN = 0;
       for (const f of defs) fansN += S.idx.fans.get(c.id + '|' + f.id) || 0;
-      setKey(v.ban, [c.n, c.d, c.e, c.col, j, mine ? mine.id : '', mem, fansN, canPost(), defs.length].join('|'), () => comBanner(c, { lg, defs, mine, j, mem, fansN }));
-      const tabs = [['threads', 'Threads'], defs.length ? ['teams', lg ? 'Teams' : 'Flairs'] : null, lg && SPORT_FEED ? ['scores', LEAGUES[lg].race ? 'Races' : 'Scores'] : null, ['about', 'About']].filter(Boolean);
-      if (!tabs.some(t => t[0] === v.tab)) v.tab = 'threads';
-      setKey(v.tabs, v.tab + tabs.length, () => h('div', { class: 'tabs', role: 'tablist' }, tabs.map(([k, l]) => h('button', { type: 'button', role: 'tab', 'aria-selected': v.tab === k ? 'true' : 'false', 'data-t': k, onclick: () => { v.tab = k; v.tabs._k = ''; v.body._k = ''; schedule(); } }, l))));
+      const by = r === 'invited' ? (sp.inv.get(S.uid) || {}).by || '' : '';
+      setKey(v.ban, [c.n, c.d, c.e, c.col, j, mine ? mine.id : '', mem, fansN, canPost(), defs.length, r, sp ? sp.m.pub : '', by, by ? who(by).name + who(by).avatar : ''].join('|'), () => comBanner(c, { lg, defs, mine, j, mem, fansN, sp }));
+      const tabs = (inside ? [['threads', 'Threads'], defs.length ? ['teams', lg ? 'Teams' : 'Flairs'] : null, lg && SPORT_FEED ? ['scores', LEAGUES[lg].race ? 'Races' : 'Scores'] : null, sp ? ['members', 'Members'] : null] : []).concat([['about', 'About']]).filter(Boolean);
+      if (!tabs.some(t => t[0] === v.tab)) v.tab = tabs[0][0];
+      setKey(v.tabs, v.tab + tabs.map(t => t[0]).join(), () => h('div', { class: 'tabs', role: 'tablist' }, tabs.map(([k, l]) => h('button', { type: 'button', role: 'tab', 'aria-selected': v.tab === k ? 'true' : 'false', 'data-t': k, onclick: () => { v.tab = k; v.tabs._k = ''; v.body._k = ''; v.chn._k = ''; schedule(); } }, l))));
       const th = v.tab === 'threads';
       v.sortEl.hidden = !th; v.list.hidden = !th;
+      setKey(v.chn, th && sp ? 'ch|' + v.ch + '|' + sp.m.chn.map(x => x.id + ':' + x.n).join() : 'none', () => (th && sp ? chanBar(v, sp) : null));
       if (th) {
         threadList(v.list, list.slice(0, 150).map(t => ({ key: t.id, t })));
         if (v.body.firstChild) { v.body.replaceChildren(); v.body._k = ''; }
-        setKey(v.foot, list.length ? '' : 'e', () => (list.length ? null : h('p', { class: 'state', text: 'No threads here yet. Start one.' })));
+        const lone = !!sp && !sp.m.pub && mem <= 1 && spMod(c.id), chn = sp && v.ch ? sp.m.chn.find(x => x.id === v.ch) : null;
+        setKey(v.foot, list.length ? '' : 'e' + lone + (chn ? chn.n : ''), () => (list.length ? null : lone && !all.length ? h('div', { class: 'state' }, h('p', { text: 'It’s just you in here so far. Invite people and they’ll get an invite to accept.' }), h('button', { type: 'button', class: 'primary', 'data-a': 'spinvite', text: 'Invite people' }))
+          : h('p', { class: 'state', text: chn ? 'Nothing in #' + chn.n + ' yet. Start a thread.' : 'No threads here yet. Start one.' })));
         return;
       }
       if (v.foot.firstChild) { v.foot.replaceChildren(); v.foot._k = ''; }
@@ -6503,13 +7028,18 @@ const VIEWS = {
         })));
         return;
       }
+      if (v.tab === 'members') { spMembersView(v.body, c, sp); return; }
       const own = c.by === S.uid && !c.builtin;
-      setKey(v.body, ['ab', c.d, (c.rules || []).join('\n'), c.by || '', own, c.at].join('|'), () => h('div', { class: 'sec' },
+      setKey(v.body, ['ab', c.d, (c.rules || []).join('\n'), c.by || '', own, c.at, sp ? sp.m.pub + r : '', S.owner, c.by ? who(c.by).name : ''].join('|'), () => h('div', { class: 'sec' },
         h('h2', { text: 'About' }), h('p', { text: c.d || 'No description yet.' }),
-        c.rules && c.rules.length ? h('div', null, h('h3', { class: 'lab', text: 'Rules' }), h('ol', { class: 'rules' }, c.rules.map(r => h('li', { text: r })))) : null,
+        c.rules && c.rules.length ? h('div', null, h('h3', { class: 'lab', text: 'Rules' }), h('ol', { class: 'rules' }, c.rules.map(x => h('li', { text: x })))) : null,
         h('p', { class: 'fine', text: c.builtin ? 'One of Leto’s own communities.' : 'Started by ' + (c.by === S.uid ? 'you' : who(c.by).name) + (c.at ? ', ' + new Date(c.at).toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' }) : '') + '.' }),
-        h('p', { class: 'fine', text: 'Joining a community and your flair are public, like on Reddit or Twitter Communities.' }),
-        own ? h('button', { type: 'button', class: 'ghost', 'data-a': 'comset' }, icon('gear'), 'Edit community') : null));
+        h('p', { class: 'fine', text: !sp ? 'Joining a community and your flair are public, like on Reddit or Twitter Communities.' : sp.m.pub ? 'Public: anyone on Leto can read it and join. Who’s joined, and their flairs, are public too.' : 'Private: only members can see it, its threads and who’s in it. People get in by accepting an invite from the owner or a moderator, or with the invite link.' }),
+        own && !sp ? h('button', { type: 'button', class: 'ghost', 'data-a': 'comset' }, icon('gear'), 'Edit community') : null,
+        sp && (own || (S.owner && sp.m.pub) || r === 'mod' || r === 'member') ? h('div', { class: 'row abrow' },
+          own ? h('button', { type: 'button', class: 'ghost', 'data-a': 'comset' }, icon('gear'), 'Edit community') : null,
+          own || (S.owner && sp.m.pub) ? h('button', { type: 'button', class: 'ghost', onclick: () => spDrop(c) }, icon('trash'), own ? 'Delete community' : 'Remove community') : null,
+          r === 'mod' || r === 'member' ? h('button', { type: 'button', class: 'ghost', 'data-a': 'joincom' }, 'Leave') : null) : null));
     }
   },
   team: {
@@ -6575,15 +7105,17 @@ const VIEWS = {
       const t = S.idx.threads.get(v.route.id);
       if (!t) {
         setKey(v.head, 'x', () => vhead('Thread', true));
-        setKey(v.card, 'x' + S.ready.forum, () => h('p', { class: 'state', text: S.ready.forum ? 'This thread was deleted.' : 'Loading…' }));
+        const rdy = S.ready.forum && (!S.spaces || !!S.sgReady.u);
+        setKey(v.card, 'x' + rdy, () => h('p', { class: 'state', text: !rdy ? 'Loading…' : S.spaces ? 'This thread was deleted, or it’s in a private community you’re not in.' : 'This thread was deleted.' }));
         v.box.replaceChildren(); v.tree.replaceChildren();
         return;
       }
-      if (t.nb) liveSub(v, 'b', () => S.db.doc('forum/' + t.uid + '/t/' + t.id).onSnapshot(s => { S.bodies.set(t.id, s.exists && isObj(s.data()) && typeof s.data().b === 'string' ? s.data().b.slice(0, 5000) : ''); schedule(); }, () => {}));
+      if (t.nb) liveSub(v, 'b', () => S.db.doc(fdoc(t.space, t.uid) + '/t/' + t.id).onSnapshot(s => { S.bodies.set(t.id, s.exists && isObj(s.data()) && typeof s.data().b === 'string' ? s.data().b.slice(0, 5000) : ''); schedule(); }, () => {}));
       watchComments(v, t.id);
       const body = S.bodies.get(t.id), n = S.idx.ncom.get(t.id) || 0, f = t.f && S.films.get(t.f);
-      setKey(v.head, comName(t.c), () => vhead(comName(t.c), true, 'Thread'));
-      setKey(v.card, [t.ti, body, tScore(t), myVote(t.id), n, who(t.uid).name, ago(t.at), S.revealed.has('t:' + t.id), canPost(), f ? f.t : '', (flairOf(t.uid, t.c) || {}).id || '', t.tm].join('|'), () => h('div', { class: 'tpage' }, voteBox(t.id, 1), h('div', null,
+      const chn = t.space ? thCh(t) : null, mod = S.owner || spMod(t.space), talk = canPost() && canTalk(t.c);
+      setKey(v.head, comName(t.c) + (chn ? chn.n : ''), () => vhead(comName(t.c), true, chn ? '#' + chn.n : 'Thread'));
+      setKey(v.card, [t.ti, body, tScore(t), myVote(t.id), n, who(t.uid).name, ago(t.at), S.revealed.has('t:' + t.id), canPost(), f ? f.t : '', (flairOf(t.uid, t.c) || {}).id || '', t.tm, mod].join('|'), () => h('div', { class: 'tpage' }, voteBox(t.id, 1, false, t.space || null), h('div', null,
         h('div', { class: 'tmeta' }, h('a', { href: '#f-' + t.c, text: comName(t.c) }), h('a', { href: profHref(t.uid), text: who(t.uid).name }), userFlair(t.uid, t.c), h('span', { text: ago(t.at), title: fullTime(t.at) }), t.sp ? h('span', { class: 'tsp', text: 'Spoilers' }) : null),
         h('h2', { text: t.ti }),
         teamTagOf(t) ? h('div', { class: 'ttag' }, flairChip(teamTagOf(t), t.c)) : null,
@@ -6591,10 +7123,48 @@ const VIEWS = {
         t.nb ? (body == null ? h('p', { class: 'think', text: 'Loading…' }) : spoiler('t:' + t.id, body, t.sp, 'tbody')) : null,
         h('div', { class: 'tbar' }, h('span', { class: 'rlab', text: plural(n, 'comment', 'comments') }), h('span', { class: 'grow' }),
           n >= 3 ? h('button', { type: 'button', class: 'ghost ai sm ai-only', 'data-a': 'sumthread' }, icon('spark'), 'Sum it up') : null,
-          canPost() && (t.uid === S.uid || S.owner) ? h('button', { type: 'button', class: 'ghost sm', 'data-a': 'delthread' }, icon('trash'), t.uid === S.uid ? 'Delete' : 'Remove') : null))));
+          canPost() && (t.uid === S.uid || mod) ? h('button', { type: 'button', class: 'ghost sm', 'data-a': 'delthread' }, icon('trash'), t.uid === S.uid ? 'Delete' : 'Remove') : null))));
       sumPanel(v.sum, 't:' + t.id);
-      if (canPost() && S.me) { if (!v.cb) { v.cb = commentBox(t.id, 'Add a comment'); v.box.replaceChildren(v.cb); } } else if (v.cb) { v.cb = null; v.box.replaceChildren(); }
+      if (talk && S.me) { if (!v.cb) { v.cb = commentBox(t.id, 'Add a comment'); v.box.replaceChildren(v.cb); } } else if (v.cb) { v.cb = null; v.box.replaceChildren(); }
       treeInto(v.tree, t.id, v.sort, t.c);
+    }
+  },
+  join: {
+    mount(v) { v.st = 'wait'; v.p = null; v.busy = false; v.head = h('div', { class: 'hold' }); v.box = h('div'); v.root = h('div', null, v.head, v.box); },
+    update(v) {
+      const id = v.route.id, code = v.route.code, sp = spx(id);
+      setKey(v.head, 'h', () => vhead('Invite', true));
+      if (!S.spaces) { setKey(v.box, 'off' + S.conn, () => h('p', { class: 'state', text: S.conn === 'wait' ? 'Loading…' : 'Invite links work on Leto’s website.' })); return; }
+      if (sp && ['owner', 'mod', 'member'].includes(sp.role)) {
+        setKey(v.box, 'in', () => h('div', { class: 'state' }, h('p', { text: 'You’re already in ' + sp.m.n + '.' }), h('a', { class: 'primary', href: '#f-' + id, text: 'Open ' + sp.m.n })));
+        return;
+      }
+      if (v.st === 'wait') { v.st = 'busy'; S.spaces.peek(id, code).then(p => { v.p = p; v.st = p ? 'ok' : 'bad'; schedule(); }, () => { v.st = 'err'; schedule(); }); }
+      const p = v.p;
+      setKey(v.box, [v.st, v.busy, p ? [p.n, p.d, p.e, p.col, p.m, p.r, p.pub, who(p.o).name].join('|') : ''].join('|'), () => {
+        if (v.st === 'busy') return h('p', { class: 'state', text: 'Checking the invite…' });
+        if (v.st === 'err') return h('div', { class: 'state' }, h('p', { text: 'Couldn’t check the invite. Check your connection and try again.' }), h('button', { type: 'button', class: 'primary', text: 'Try again', onclick: () => { v.st = 'wait'; v.box._k = ''; schedule(); } }));
+        if (v.st === 'bad') return h('div', { class: 'state' }, h('p', { text: 'This invite link doesn’t work any more. Ask whoever sent it for a new one.' }), h('a', { class: 'ghost', href: '#forums', text: 'Go to Communities' }));
+        const banned = p.r === 'banned';
+        const accept = async () => {
+          if (!needJoin()) return;
+          v.busy = true; schedule();
+          let ok = false;
+          try { ok = await S.spaces.join(id, code); } catch (e) {}
+          v.busy = false;
+          if (ok) { toast('You’re in. Welcome to ' + str(p.n, 40) + '.'); W.location.hash = '#f-' + id; }
+          else { v.st = 'bad'; schedule(); }
+        };
+        const card = h('div', { class: 'cban jcard' },
+          h('div', { class: 'cban-top' }, h('span', { class: 'cban-e', 'aria-hidden': 'true', text: cleanEmoji(p.e) || '💬' }),
+            h('div', { class: 'mn' }, h('h2', { text: str(p.n, 40) || 'A community' }), h('p', null, h('span', { class: 'cpriv' }, icon(p.pub ? 'people' : 'lock')), [p.pub ? 'Public' : 'Private', plural(Math.max(1, num(p.m)), 'member', 'members')].join(', ')))),
+          str(p.d, 200) ? h('p', { class: 'cban-d', text: str(p.d, 200) }) : null,
+          typeof p.o === 'string' && UID_S.test(p.o) ? h('p', { class: 'fine', text: 'Started by ' + who(p.o).name + '.' }) : null,
+          banned ? h('p', { class: 'cinv', text: 'You were removed from this community, so this link won’t let you back in.' }) : null,
+          h('div', { class: 'row' }, banned ? null : h('button', { type: 'button', class: 'primary', disabled: v.busy, text: v.busy ? 'Joining…' : 'Accept invite', onclick: accept }), h('a', { class: 'ghost', href: '#forums', text: 'Not now' })));
+        card.style.setProperty('--cc', HEX.test(p.col) ? p.col : 'var(--wine2)');
+        return h('div', null, h('p', { class: 'jlead', text: 'You’ve been invited to join' }), card);
+      });
     }
   },
   reviews: {
@@ -7563,7 +8133,7 @@ function render() {
 }
 function chrome() {
   const r = S.route.name;
-  const nav = r === 'profile' ? (V.route.handle === 'letoai' ? 'ai' : S.me && V.route.handle === S.me.handle ? 'me' : '') : r === 'chat' ? 'messages' : r === 'com' || r === 'thread' || r === 'team' || r === 'game' ? 'forums' : r === 'film' ? 'reviews' : r === 'room' ? 'radio' : r;
+  const nav = r === 'profile' ? (V.route.handle === 'letoai' ? 'ai' : S.me && V.route.handle === S.me.handle ? 'me' : '') : r === 'chat' ? 'messages' : r === 'com' || r === 'thread' || r === 'team' || r === 'game' || r === 'join' ? 'forums' : r === 'film' ? 'reviews' : r === 'room' ? 'radio' : r;
   for (const a of D.querySelectorAll('[data-r]')) { if (a.dataset.r === nav) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }
   const ev = S.me ? alerts() : [], seen = +(LS.get('odyssey.seen') || 0);
   const un = r !== 'notifications' && ev.length > 0 && ev[0].at > seen;
@@ -7601,6 +8171,7 @@ function side() {
 }
 function afterIndex() {
   if (S.db && S.uid) watchPrefs();
+  if (S.spaces && S.db && S.uid) { watchSpaces(); spRoles(); }
   if (S.live && S.db && S.uid) { watchRadio(); watchTmdb(); }
   if (S.me && canPost() && S.keyState === 'idle' && S.peopleReady) ensureKeys();
   if (S.prefsReady) { S.roomOff = !prefsNow().act; if (S.me && !S.roomOff && !S.roomState) roomStart(); }
@@ -8581,6 +9152,7 @@ function parseRoute() {
   if ((m = s.match(/^game-([a-z0-9][a-z0-9-]{0,59})$/))) return { name: 'game', id: m[1] };
   if ((m = s.match(/^f-([a-z0-9][a-z0-9-]{0,59})$/))) return { name: 'com', id: m[1] };
   if ((m = s.match(/^t-([a-z0-9]{6,40})$/))) return { name: 'thread', id: m[1] };
+  if ((m = s.match(/^join-([a-z0-9]{8,24})-([A-Za-z0-9]{16,64})$/))) return { name: 'join', id: m[1], code: m[2] };
   if ((m = s.match(/^(?:film|item)-([a-z0-9][a-z0-9-]{0,59})$/))) return { name: 'film', id: m[1] };
   return { name: 'home' };
 }
@@ -8613,7 +9185,10 @@ function act(btn) {
     case 'interests': openInterests(); break;
     case 'again': if (btn._pid) aiReply(btn._pid); break;
     case 'chip': if (S.homeC) { S.homeC.set(btn._text); S.homeC.ta.focus(); const n = S.homeC.ta.value.length; S.homeC.ta.setSelectionRange(n, n); } break;
-    case 'newthread': threadForm({ c: V && (V.route.name === 'com' || V.route.name === 'team') ? V.route.id : null, tm: V && V.route.name === 'team' ? V.route.team : '' }); break;
+    case 'newthread': threadForm({ c: V && (V.route.name === 'com' || V.route.name === 'team') ? V.route.id : null, tm: V && V.route.name === 'team' ? V.route.team : '', ch: V && V.route.name === 'com' ? V.ch || '' : '' }); break;
+    case 'spaccept': if (V && V.route.id) spJoin(V.route.id); break;
+    case 'spdecline': if (V && V.route.id) spDecline(V.route.id); break;
+    case 'spinvite': if (V && V.route.id) spInviteDlg(V.route.id); break;
     case 'filmthread': if (V) threadForm({ c: KINDS[kindOf(V.route.id)].com, f: V.route.id }); break;
     case 'newcom': comForm(null); break;
     case 'joincom': if (V) toggleJoin(V.route.id); break;
@@ -8677,7 +9252,7 @@ $('#railPost').addEventListener('click', () => compose({}));
 $('#fab').addEventListener('click', () => {
   const r = S.route.name;
   if (r === 'game') compose({ game: S.route.id });
-  else if (r === 'forums' || r === 'com' || r === 'thread' || r === 'team') threadForm({ c: r === 'com' || r === 'team' ? S.route.id : null, tm: r === 'team' ? S.route.team : '' });
+  else if (r === 'forums' || r === 'com' || r === 'thread' || r === 'team') threadForm({ c: r === 'com' || r === 'team' ? S.route.id : r === 'thread' && S.idx.threads.get(S.route.id) ? S.idx.threads.get(S.route.id).c : null, tm: r === 'team' ? S.route.team : '', ch: r === 'com' && V ? V.ch || '' : r === 'thread' && S.idx.threads.get(S.route.id) ? S.idx.threads.get(S.route.id).ch || '' : '' });
   else if (r === 'reviews' || r === 'film') addFilm('', r === 'film' ? kindOf(S.route.id) : V && V.kind && V.kind !== 'all' ? V.kind : 'film');
   else if (r === 'messages') newChat();
   else compose({});
@@ -8708,6 +9283,7 @@ function start(hot) {
   }, () => { S.conn = 'none'; schedule(); });
   try { if (W.letoHost.features && [].concat(W.letoHost.features).includes('media')) W.letoHost.use('media').then(md => { S.media = md || null; schedule(); }, () => {}); } catch (e) {}
   try { if (W.letoHost.features && [].concat(W.letoHost.features).includes('live')) W.letoHost.use('live').then(l => { S.live = l || null; schedule(); }, () => {}); } catch (e) {}
+  try { if (W.letoHost.features && [].concat(W.letoHost.features).includes('spaces')) W.letoHost.use('spaces').then(x => { S.spaces = x || null; schedule(); }, () => {}); } catch (e) {}
   W.letoHost.use('sample').then(s => { S.sample = s; schedule(); Promise.resolve().then(() => s.limits()).then(l => { S.ws = !!(l && l.webSearch); schedule(); }, () => { S.ws = false; }); }, () => {});
 }
 const hotApi = W.letoHost && W.letoHost.hot;
