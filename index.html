@@ -55,6 +55,9 @@ a{color:inherit;text-decoration:none}img{max-width:100%}
 .nav a[data-r=ai]{display:none}
 @media (max-width:760px){#ody-auth{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr}.oa-side{min-height:0;padding:18px 20px 26px;gap:64px}.oa-brand{font-size:26px}.oa-brand .mark{width:42px;height:42px}.oa-ring{width:190px;left:auto;right:-18px;top:-8px;transform:none}.oa-side p{font-size:26px;max-width:12ch}.oa-card{justify-content:flex-start;padding:28px 20px 44px;max-width:none}.oa-card h1{font-size:30px}}
 @media (max-width:699px){.oa-acct{width:36px;height:36px;font-size:15px}}
+.oa-safe{display:flex;gap:8px;flex-wrap:wrap}
+.oa-ok{margin-top:8px;font-size:15px;line-height:1.4}
+.oa-ok a{color:var(--sea);text-decoration:underline}
 </style>
 </head>
 <body>
@@ -97,6 +100,7 @@ a{color:inherit;text-decoration:none}img{max-width:100%}
 <a href="#notifications" data-r="notifications"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 10a6 6 0 0 1 12 0c0 5.5 2.2 7 2.2 7H3.8S6 15.5 6 10z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></svg><span>Notifications</span><i class="dot dn" hidden></i></a>
 <a href="#messages" data-r="messages"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5h12v8.5H9.5L6 17v-3H4z"/><path d="M16 9.5h4v8.5h-2v3l-3.5-3H10V14"/></svg><span>Messages</span><i class="dot dm" hidden></i></a>
 <a href="#forums" data-r="forums"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9.2 12 4l9 5.2z"/><path d="M5.5 9.5v8.5M10 9.5v8.5M14 9.5v8.5M18.5 9.5v8.5M3.5 20.5h17"/></svg><span>Communities</span></a>
+<a href="#remix" data-r="remix"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="13.5" height="13.5" rx="2.6"/><path d="M7.5 7V5.6a2.1 2.1 0 0 1 2.1-2.1h8.8a2.1 2.1 0 0 1 2.1 2.1v8.8a2.1 2.1 0 0 1-2.1 2.1h-1.9"/><path d="m3.4 17.6 3.9-3.9 3 3 1.7-1.7 4.3 4.3"/><circle cx="12.3" cy="11.3" r="1.3"/></svg><span>Remix</span><i class="dot dx" hidden></i></a>
 <a href="#reviews" data-r="reviews"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l2.6 5.5 6 .8-4.4 4.1 1.1 5.9L12 16.6l-5.3 2.9 1.1-5.9L3.4 9.5l6-.8z"/></svg><span>Reviews</span></a>
 <a href="#radio" data-r="radio"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="2"/><path d="M8.5 8.5a5 5 0 0 0 0 7M15.5 8.5a5 5 0 0 1 0 7M5.6 5.6a9 9 0 0 0 0 12.8M18.4 5.6a9 9 0 0 1 0 12.8"/></svg><span>Radio</span><i class="dot dr" hidden></i></a>
 <a href="#at-letoai" data-r="ai"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12.6" r="8"/><path d="M12 8.6c.3 2 1.4 3.1 3.4 3.4-2 .3-3.1 1.4-3.4 3.4-.3-2-1.4-3.1-3.4-3.4 2-.3 3.1-1.4 3.4-3.4z"/><circle cx="19.4" cy="4.8" r="1.2"/></svg><span>Leto AI</span></a>
@@ -800,6 +804,7 @@ a.gpt:hover b{text-decoration:underline}
 <section class="box" id="invite" hidden><h2>Invite people</h2><p>Send people this site’s link. They can create an account and join in straight away.</p></section>
 <section class="box" id="wtf" hidden><h2>Who to follow</h2><div id="wtfList"></div></section>
 <div id="cpanel" aria-label="About this chat"></div>
+<p class="side-fine"><a class="side-rules" href="#rules">Leto’s rules</a></p>
 <p class="side-fine">Chats are end-to-end encrypted, photos and videos included, and your chat key is locked with your password before it’s stored.</p>
 </div>
 </aside>
@@ -1121,9 +1126,9 @@ a.cc-sub:hover{color:var(--ink);text-decoration:underline}
 .qm img{display:block;width:100%;height:100%;object-fit:cover}
 .qm .i{position:absolute;left:6px;bottom:6px;width:20px;height:20px;color:#fff;filter:drop-shadow(0 1px 2px rgb(0 0 0/.6))}
 .ptxt.mlab{color:var(--mute)}
-.cmb{width:40px;height:40px;padding:0;border-radius:50%;display:grid;place-items:center;color:var(--brand);border-color:transparent}
-.cmb:disabled{opacity:.4}
-.cbar .cmb{margin:0 0 0 -6px}
+.mbtn{width:40px;height:40px;padding:0;border-radius:50%;display:grid;place-items:center;color:var(--brand);border-color:transparent}
+.mbtn:disabled{opacity:.4}
+.cbar .mbtn{margin:0 0 0 -6px}
 .cmedia{display:flex;gap:8px;margin:10px 0 2px;overflow-x:auto;padding-bottom:2px}
 .cmi{position:relative;flex:none;width:104px;height:104px;border-radius:12px;overflow:hidden;background:var(--soft)}
 .cmi img,.cmi video{display:block;width:100%;height:100%;object-fit:cover}
@@ -1140,10 +1145,111 @@ a.cc-sub:hover{color:var(--ink);text-decoration:underline}
 .lb-next{right:12px}
 .lb-cap{position:fixed;left:16px;right:16px;bottom:18px;margin:0 auto;max-width:640px;color:#e8ecf5;font-size:14px;line-height:1.4;text-align:center}
 .lb-cap[hidden]{display:none}
+/* Remix: picture challenges */
+.dot.dx{background:var(--gold)}
+.rxchip{display:flex;align-items:center;gap:10px;margin-top:10px;padding:8px 8px 8px 12px;border:1px solid color-mix(in srgb,var(--gold) 55%,var(--line));border-radius:14px;color:var(--ink)}
+.rxchip:hover{background:color-mix(in srgb,var(--gold) 9%,transparent)}
+.rxchip>.i{width:22px;height:22px;color:var(--gold);flex:none}
+.rxk{flex:1;display:flex;flex-direction:column;line-height:1.3;min-width:0}
+.rxk b{font-size:15px}.rxk span{color:var(--mute);font-size:13px}
+.rxgo{flex:none;padding:8px 14px;border-radius:999px;background:var(--btn);color:var(--btn-ink);font-weight:700;font-size:14px}
+.rxof .i{width:15px;height:15px;vertical-align:-2px;margin-right:4px;color:var(--gold)}
+.rxfri{display:flex;gap:14px;align-items:flex-start;margin:14px 16px 2px;padding:16px 18px;border-radius:20px;background:color-mix(in srgb,var(--gold) 13%,var(--bg));border:1px solid color-mix(in srgb,var(--gold) 50%,transparent)}
+.rxfri-i{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--gold);color:#13203f}
+.rxfri-i .i{width:24px;height:24px}
+.rxfri h2{font:700 22px/1.15 var(--serif);margin:2px 0 0}
+.rxfri p{margin:6px 0 0;color:var(--mute)}
+.rxfri .rxfri-n{color:var(--ink);font-weight:600;font-size:14px}
+.rxgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:16px 12px;padding:14px 16px 22px}
+.rxc{display:flex;flex-direction:column;gap:8px;min-width:0;color:var(--ink)}
+.rxc-im{position:relative;display:block;aspect-ratio:1;border-radius:16px;overflow:hidden;background:var(--soft)}
+.rxc-im img{display:block;width:100%;height:100%;object-fit:cover}
+.rxc.done .rxc-im img{filter:saturate(.55)}
+.rxc-n{position:absolute;left:8px;top:8px;display:inline-flex;align-items:center;gap:4px;padding:4px 9px 4px 7px;border-radius:999px;background:var(--gold);color:#13203f;font-weight:700;font-size:13px;line-height:1}
+.rxc-n .i{width:15px;height:15px}
+.rxc-b{display:flex;flex-direction:column;gap:2px;padding:0 2px;min-width:0}
+.rxc-t{font-weight:600;font-size:15px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.rxc-m{color:var(--mute);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rxc:hover .rxc-t{text-decoration:underline}
+@media (prefers-reduced-motion:no-preference){.rxc-im img{transition:transform .25s ease}.rxc:hover .rxc-im img{transform:scale(1.03)}}
+.rxdone{border-top:1px solid var(--line)}
+.rxlab{font:700 20px/1.2 var(--serif);margin:0;padding:18px 16px 2px}
+.rxbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 16px 14px;border-bottom:1px solid var(--line)}
+.rxbar p{margin:0;color:var(--mute);font-size:14px;flex:1 1 220px}
+.rxbar .primary,.rxempty .primary,.state .primary{display:inline-flex;align-items:center;gap:6px}
+.rxbar .primary .i,.state .primary .i{width:18px;height:18px}
+.rxgrid.tiles{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px 12px}
+.rxt{margin:0;display:flex;flex-direction:column;gap:6px;min-width:0}
+.rxt-im{position:relative;display:block;aspect-ratio:1;border-radius:14px;overflow:hidden;background:var(--soft)}
+.rxt-im img{display:block;width:100%;height:100%;object-fit:cover}
+.rxt.win .rxt-im{outline:3px solid var(--gold);outline-offset:2px}
+.rxt-win{position:absolute;left:8px;top:8px;display:inline-flex;align-items:center;gap:4px;padding:4px 9px 4px 7px;border-radius:999px;background:var(--gold);color:#13203f;font-weight:700;font-size:13px;line-height:1}
+.rxt-win .i{width:15px;height:15px}
+.rxt figcaption{display:flex;align-items:center;justify-content:space-between;gap:4px;min-width:0}
+.rxt-who{display:flex;align-items:center;gap:6px;min-width:0;font-size:14px;font-weight:600}
+.rxt-who span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rxt-like{display:inline-flex;align-items:center;gap:4px;min-height:36px;padding:0 8px;border:0;border-radius:999px;background:none;color:var(--mute);font-weight:600;font-size:14px;flex:none}
+.rxt-like:hover{background:color-mix(in srgb,var(--pom) 12%,transparent);color:var(--pom)}
+.rxt-like.on{color:var(--pom)}.rxt-like.on .i{fill:currentColor}
+.rxt-like .i{width:18px;height:18px}
+.rxsrc{display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;align-items:start;margin:6px 0 4px}
+.rxsrc img{width:96px;height:96px;border-radius:12px;object-fit:cover;background:var(--soft)}
+.rxsrc p{margin:4px 0 0}
+.rxsrc .ghost{margin-top:10px}
+.rxdrop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:100%;min-height:150px;margin-top:6px;padding:16px;border:2px dashed var(--line);border-radius:16px;background:none;color:var(--ink);text-align:center}
+.rxdrop:hover{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 7%,transparent)}
+.rxdrop .i{width:30px;height:30px;color:var(--gold)}
+.rxdrop b{font-size:16px}.rxdrop span{color:var(--mute);font-size:14px}
+.rxdlg .cmi{width:180px;height:180px}
+.ni.remix,.ni.trophy{color:var(--gold)}
+/* reporting, suspensions and the rules */
+.ni.flag{color:var(--pom)}
+.rpopts{display:grid;gap:6px;margin:4px 0 2px}
+.rpopt{display:flex;gap:12px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:14px;cursor:pointer}
+.rpopt:hover{background:var(--soft)}
+.rpopt:has(input:checked){border-color:var(--brand);background:var(--sea-soft)}
+.rpopt input{margin:3px 0 0;width:18px;height:18px;accent-color:var(--brand);flex:none}
+.rpopt b{display:block;font-size:15px}.rpopt small{display:block;color:var(--mute);font-size:13px;line-height:1.4}
+.rphelp{margin:8px 0 0;padding:4px 14px;border-radius:14px;background:color-mix(in srgb,var(--warn) 13%,var(--bg));font-size:14px;line-height:1.45}
+.rphelp p{margin:8px 0}
+.rphelp a{color:var(--sea);text-decoration:underline}
+.rrep{margin:2px 0 0 -10px}
+.rpcard{padding:14px 16px;border-bottom:1px solid var(--line)}
+.rpcard.ill{box-shadow:inset 4px 0 0 var(--pom)}
+.rpcard.focus{background:var(--sea-soft)}
+.rp-h{display:flex;align-items:center;gap:8px;justify-content:space-between}
+.rp-k{display:inline-flex;align-items:center;gap:8px;min-width:0}
+.rp-k>.i{width:18px;height:18px;color:var(--pom);flex:none}
+.rpcard.closed .rp-k>.i{color:var(--mute)}
+.rp-h time{color:var(--mute);font-size:14px;flex:none}
+.rp-m{margin:4px 0 0;color:var(--mute);font-size:14px}
+.rp-m b{color:var(--ink)}
+.rp-snap{margin:10px 0 0;padding:10px 12px;border-left:3px solid var(--line);background:var(--soft);border-radius:0 12px 12px 0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px}
+.rp-md{display:flex;gap:6px;margin-top:8px;white-space:normal}
+.rp-md img{width:72px;height:72px;object-fit:cover;border-radius:10px;background:var(--bg)}
+.rp-note{margin:8px 0 0;font-size:14px;overflow-wrap:anywhere}
+.rp-live{margin:8px 0 0;font-size:14px;color:var(--mute)}
+.rp-live.up{color:var(--warn);font-weight:600}
+.rp-st{margin:8px 0 0;font-size:14px;font-weight:600;color:var(--mute)}
+.rp-st.open{color:var(--warn)}
+.rp-act{margin-top:10px}
+.ghost.danger .i{color:inherit}
+.rpfoot{margin:16px 0 24px}
+.susbar{display:flex;flex-direction:column;gap:4px}
+.susbar .row{margin-top:8px}
+.side-rules{color:var(--mute);text-decoration:underline}
+.rules-pg{padding:8px 16px 48px;max-width:66ch;line-height:1.55}
+.rules-pg h2{font:700 20px/1.25 var(--serif);margin:26px 0 6px}
+.rules-pg p{margin:8px 0}
+.rules-pg ul{margin:8px 0;padding-left:22px}
+.rules-pg li{margin:5px 0}
+.rules-pg a{color:var(--sea);text-decoration:underline}
+.rules-pg .upd{color:var(--mute);font-size:14px;margin-top:4px}
 </style>
 <nav id="tabs" aria-label="Main">
 <a href="#home" data-r="home" aria-label="Home"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 10.5 12 3.8l8.5 6.7V20a1 1 0 0 1-1 1h-5v-6.5h-5V21h-5a1 1 0 0 1-1-1z"/></svg></a>
 <a href="#forums" data-r="forums" aria-label="Communities"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9.2 12 4l9 5.2z"/><path d="M5.5 9.5v8.5M10 9.5v8.5M14 9.5v8.5M18.5 9.5v8.5M3.5 20.5h17"/></svg></a>
+<a href="#remix" data-r="remix" aria-label="Remix"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="13.5" height="13.5" rx="2.6"/><path d="M7.5 7V5.6a2.1 2.1 0 0 1 2.1-2.1h8.8a2.1 2.1 0 0 1 2.1 2.1v8.8a2.1 2.1 0 0 1-2.1 2.1h-1.9"/><path d="m3.4 17.6 3.9-3.9 3 3 1.7-1.7 4.3 4.3"/><circle cx="12.3" cy="11.3" r="1.3"/></svg><i class="dot dx" hidden></i></a>
 <a href="#reviews" data-r="reviews" aria-label="Reviews"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l2.6 5.5 6 .8-4.4 4.1 1.1 5.9L12 16.6l-5.3 2.9 1.1-5.9L3.4 9.5l6-.8z"/></svg></a>
 <a href="#radio" data-r="radio" aria-label="Radio"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="2"/><path d="M8.5 8.5a5 5 0 0 0 0 7M15.5 8.5a5 5 0 0 1 0 7M5.6 5.6a9 9 0 0 0 0 12.8M18.4 5.6a9 9 0 0 1 0 12.8"/></svg><i class="dot dr" hidden></i></a>
 <a href="#messages" data-r="messages" aria-label="Messages"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5h12v8.5H9.5L6 17v-3H4z"/><path d="M16 9.5h4v8.5h-2v3l-3.5-3H10V14"/></svg><i class="dot dm" hidden></i></a>
@@ -2087,8 +2193,24 @@ const spacesApi = Object.freeze({
   refresh() { for (const sub of colL) if (sub.grp || sub.col === 'space') refetch(sub); }
 });
 
+/* keeping Leto safe: your own standing, and the admins' tools (the database checks who's an admin) */
+const PATH_OK = /^[A-Za-z0-9_.~:@+\-\/]{3,400}$/;
+const modApi = Object.freeze({
+  async me() { const d = await attempt(() => rpcCall('leto_me', {}), 3); return d && typeof d === 'object' ? clone(d) : { admin: false, suspended: false }; },
+  async peek(path) { if (!PATH_OK.test(path || '')) return null; const d = await rpcCall('admin_peek', { p_path: path }); return d && typeof d === 'object' ? clone(d) : null; },
+  async fix(path, item) {
+    if (!PATH_OK.test(path || '')) throw fail('invalid_argument', 'Bad path.');
+    const ok = (await rpcCall('admin_fix', { p_path: path, p_item: item || null })) === true;
+    if (ok && !item) applyChange(path, undefined);
+    else if (ok) rawGet(path).then(d => applyChange(path, d === null ? undefined : d), () => {});
+    return ok;
+  },
+  async suspend(who, on, why) { return (await rpcCall('admin_suspend', { p_uid: who, p_on: !!on, p_why: why || null })) === true; },
+  async suspended() { const d = await rpcCall('admin_suspended', {}); return Array.isArray(d) ? d.map(r => ({ uid: String(r.uid), at: +r.at || 0, why: r.why || '' })) : []; }
+});
+
 W.letoHost = Object.freeze({
-  features: Object.freeze(['media', 'live', 'spaces']),
+  features: Object.freeze(['media', 'live', 'spaces', 'mod']),
   use(name) {
     if (name === 'db') return ready.p.then(() => dbApi);
     if (name === 'user') return ready.p.then(() => userApi);
@@ -2096,6 +2218,7 @@ W.letoHost = Object.freeze({
     if (name === 'media') return ready.p.then(() => mediaApi);
     if (name === 'live') return ready.p.then(() => liveApi);
     if (name === 'spaces') return ready.p.then(() => spacesApi);
+    if (name === 'mod') return ready.p.then(() => modApi);
     return Promise.resolve(null);
   }
 });
@@ -2163,15 +2286,18 @@ function screen(kind, extra) {
       session = data.session;
       await unlockWith(pw);
     }, el('div', { class: 'oa-links' }, el('button', { type: 'button', class: 'linkbtn', text: 'Forgot your password?', onclick: go('forgot') }),
-      el('p', null, 'New to Leto? ', el('button', { type: 'button', class: 'linkbtn', text: 'Create an account', onclick: go('up') }))));
+      el('p', null, 'New to Leto? ', el('button', { type: 'button', class: 'linkbtn', text: 'Create an account', onclick: go('up') })),
+      el('p', null, el('a', { class: 'linkbtn', href: 'rules.html', target: '_blank', rel: 'noopener', text: 'Leto’s rules' }))));
     return;
   }
   if (kind === 'up') {
-    form('Create your account', 'Your name shows on everything you post.', [field('oa-n', 'Name', 'text', 'name', { maxlength: '50' }), field('oa-e', 'Email', 'email', 'email'), field('oa-p', 'Password', 'password', 'new-password', { minlength: '8', 'aria-describedby': 'oa-ph' }), el('p', { class: 'fine', id: 'oa-ph', text: 'At least 8 characters. It also locks your encrypted chats, so keep it somewhere safe.' })], 'Create account', async (f, err) => {
+    form('Create your account', 'Your name shows on everything you post.', [field('oa-n', 'Name', 'text', 'name', { maxlength: '50' }), field('oa-e', 'Email', 'email', 'email'), field('oa-p', 'Password', 'password', 'new-password', { minlength: '8', 'aria-describedby': 'oa-ph' }), el('p', { class: 'fine', id: 'oa-ph', text: 'At least 8 characters. It also locks your encrypted chats, so keep it somewhere safe.' }),
+      el('label', { class: 'chk top oa-ok', for: 'oa-ok' }, el('input', { type: 'checkbox', id: 'oa-ok', required: true }), el('span', null, 'I’m 13 or older, and I agree to ', el('a', { href: 'rules.html', target: '_blank', rel: 'noopener', text: 'Leto’s rules' })))], 'Create account', async (f, err) => {
       const n = cleanName(val(f, 'oa-n')), em = val(f, 'oa-e').trim(), pw = val(f, 'oa-p');
       if (!n) { err.textContent = 'Add your name.'; return; }
       if (!/^\S+@\S+\.\S+$/.test(em)) { err.textContent = 'Enter a valid email address.'; return; }
       if (pw.length < 8) { err.textContent = 'Pick a password of at least 8 characters.'; return; }
+      if (!f.querySelector('#oa-ok').checked) { err.textContent = 'Tick the box to confirm you’re 13 or older and agree to Leto’s rules.'; return; }
       const { data, error } = await sb.auth.signUp({ email: em, password: pw, options: { data: { name: n }, emailRedirectTo: siteUrl() } });
       if (error) throw error;
       if (!data.session) { screen('check', em); return; }
@@ -2275,7 +2401,7 @@ function openAccount() {
   const opt = (v, label) => el('label', { class: 'oa-th' }, el('input', { type: 'radio', name: 'oa-theme', value: v, checked: cur === v, onchange: () => setTheme(v) }), el('span', { text: label }));
   dlg.append(el('div', { class: 'dlg-pad' },
     el('div', { class: 'dh' }, el('button', { type: 'button', class: 'iconbtn', 'aria-label': 'Close', onclick: close, text: '×' }), el('h2', { id: 'oa-dt', text: 'Account' })),
-    el('p', { class: 'lead', text: 'Signed in as ' + email + (isAdmin ? '. You’re an admin, so you can remove other people’s posts and comments.' : '.') }),
+    el('p', { class: 'lead', text: 'Signed in as ' + email + (isAdmin ? '. You’re an admin, so you can remove other people’s posts and comments, review reports and suspend accounts.' : '.') }),
     el('form', { class: 'joinf', onsubmit: async e => {
       e.preventDefault();
       const n = cleanName(nm.value);
@@ -2290,6 +2416,8 @@ function openAccount() {
     el('hr'),
     el('div', { class: 'oa-thw' }, el('p', { class: 'lab', id: 'oa-thl', text: 'Appearance' }),
       el('div', { class: 'oa-ths', role: 'radiogroup', 'aria-labelledby': 'oa-thl' }, opt('system', 'Automatic'), opt('light', 'Light'), opt('dark', 'Dark'))),
+    el('hr'),
+    el('div', { class: 'oa-safe' }, el('a', { class: 'ghost', href: '#reports', text: isAdmin ? 'Reports' : 'Your reports', onclick: close }), el('a', { class: 'ghost', href: '#rules', text: 'Leto’s rules', onclick: close })),
     el('hr'),
     el('button', { type: 'button', class: 'ghost', text: 'Sign out', onclick: signOut })));
   dlg.addEventListener('close', () => dlg.remove());
@@ -2490,7 +2618,8 @@ const S = {
   people: new Map(), peopleReady: false, postsBy: new Map(), subs: new Map(), subErr: new Set(), polled: new Map(),
   local: new Map(), hidden: new Set(), me: null, meDirty: false, meWriting: false, created: false,
   reviews: new Map(), forum: new Map(), chatm: new Map(), films: new Map(), ready: {},
-  spaces: null, space: new Map(), sg: { j: new Map(), i: new Map(), b: new Map() }, sgU: new Map(), sgReady: {}, spWatching: false, spSig: null,
+  spaces: null, space: new Map(), sg: { j: new Map(), i: new Map(), b: new Map() }, sgU: new Map(), sgReady: {},
+  mod: null, modMe: null, modOn: false, reports: new Map(), repReady: false, sus: new Map(), susReady: false, rpeek: new Map(), repFocus: null, spWatching: false, spSig: null,
   prefs: null, prefsReady: false, prefsSub: null, prefsDirty: false, prefsWriting: false,
   names: {}, digest: null, digestLocal: null, dg: { busy: false, err: '' },
   pending: new Map(), aiFail: new Set(), aiOff: false, explains: new Map(), sums: new Map(),
@@ -2625,6 +2754,9 @@ function cleanPost(uid, id, d) {
   p.md = ai ? [] : cleanPostMedia(d.md, uid);
   if (p.repost) { p.text = ''; p.reply = null; p.quote = null; p.ai = false; p.film = null; p.game = null; p.gx = null; p.md = []; }
   else if (!p.text.trim() && !p.film && !p.md.length) return null;
+  const pic = p.md.length > 0 && MEDIA_T[p.md[0].t] === 'i';
+  p.rx = d.rx === true && pic && !p.reply && !p.quote && !p.ai;
+  p.rmx = d.rmx === true && pic && !!p.quote && !p.ai;
   return p;
 }
 function cleanDigest(d) {
@@ -2760,7 +2892,7 @@ const nReposts = id => (S.idx.reposts.get(id) || []).length;
 const nLikes = id => { const s = S.idx.likes.get(id); return s ? s.size : 0; };
 const liked = id => !!(S.me && S.me.likes[id]);
 const myRepostOf = id => (S.idx.reposts.get(id) || []).find(r => r.repost === id && r.uid === S.uid);
-const canPost = () => !!(S.db && S.uid && !S.readOnly && S.canWrite !== false);
+const canPost = () => !!(S.db && S.uid && !S.readOnly && S.canWrite !== false && !(S.modMe && S.modMe.suspended));
 const aiOK = () => !!S.sample && !S.aiOff;
 const canDelete = p => canPost() && (p.uid === S.uid || S.owner);
 const follows = (a, b) => { const p = prof(a); return !!(p && p.following[b]); };
@@ -3361,6 +3493,8 @@ async function publish(f) {
   const body = { text: f.text || '', at: Date.now(), reply: f.reply || null, quote: f.quote || null, repost: f.repost || null, ai: !!f.ai };
   if (f.film) { body.film = f.film; if (f.rate) body.rate = f.rate; }
   if (f.md && f.md.length) body.md = f.md;
+  if (f.rx) body.rx = true;
+  if (f.rmx) body.rmx = true;
   if (f.game) { body.game = f.game; const g = findGame(f.game); if (g) body.gx = { h: g.h, a: g.a, hi: g.hi, ai: g.ai, hs: g.hs, as: g.as, st: g.st, clk: g.clk, t: g.t, ti: g.ti, res: g.res }; }
   const p = cleanPost(S.uid, id, body);
   S.local.set(id, p); schedule();
@@ -3413,7 +3547,7 @@ async function savePrefs(fn) {
   S.prefsWriting = false; schedule();
 }
 function needJoin() {
-  if (!canPost()) { toast(S.uid ? 'Posting is off for you on Leto. Ask the owner if you’d like to join in.' : 'Sign in to post on Leto.'); return false; }
+  if (!canPost()) { toast(isSuspended() ? 'Your account is suspended, so you can’t post right now.' : S.uid ? 'Posting is off for you on Leto. Ask the owner if you’d like to join in.' : 'Sign in to post on Leto.'); return false; }
   if (!S.me) { openJoin(); return false; }
   return true;
 }
@@ -4279,6 +4413,7 @@ function reviewCard(r, showFilm) {
   ];
   if (showFilm && f) kids.unshift(h('a', { class: 'nm', href: filmHref(r.fid), text: filmName(f) }));
   if (r.t) kids.push(spoiler('r:' + r.uid + ':' + r.fid, r.t, r.sp, 'rtx'));
+  if (r.t && r.uid !== S.uid && canReport()) kids.push(h('div', { class: 'rrep' }, h('button', { type: 'button', class: 'cact', text: 'Report', onclick: () => reportReview(r) })));
   return h('div', { class: 'rev' }, h('a', { class: 'ava', href: profHref(r.uid), tabindex: '-1', 'aria-hidden': 'true' }, avatar(r.uid, 's40')), h('div', null, ...kids));
 }
 function spoiler(key, text, sp, cls) {
@@ -4423,7 +4558,7 @@ function treeInto(box, tk, sort, comId) {
   const all = commentsOf(tk), byId = new Map(all.map(c => [c.id, c])), kids = new Map();
   for (const c of all) push(kids, c.p && byId.has(c.p) ? c.p : '', c);
   const sid = spOf(tk), talk = canPost() && canTalk(sid), mod = S.owner || spMod(sid);
-  const sig = sort + '|' + all.map(c => [c.id, c.t.length, c.del, c.sp, S.revealed.has('c:' + c.id), (S.idx.votes.get(c.id) || 0), myVote(c.id), who(c.uid).name, ago(c.at), comId ? (flairOf(c.uid, comId) || {}).id || '' : ''].join(',')).join(';') + talk + mod;
+  const sig = sort + '|' + all.map(c => [c.id, c.t.length, c.del, c.sp, S.revealed.has('c:' + c.id), (S.idx.votes.get(c.id) || 0), myVote(c.id), who(c.uid).name, ago(c.at), comId ? (flairOf(c.uid, comId) || {}).id || '' : ''].join(',')).join(';') + talk + mod + canReport();
   if (box._sig === sig) return;
   box._sig = sig;
   const order = list => list.sort(sort === 'new' ? (a, b) => b.at - a.at : (a, b) => ((S.idx.votes.get(b.id) || 0) - (S.idx.votes.get(a.id) || 0)) || a.at - b.at);
@@ -4435,7 +4570,8 @@ function treeInto(box, tk, sort, comId) {
       el.append(spoiler('c:' + c.id, c.t, c.sp, 'cmb'));
       el.append(h('div', { class: 'cma' }, voteBox(c.id, 1, true, sid),
         talk ? h('button', { type: 'button', class: 'cact', text: 'Reply', onclick: () => replyDialog(tk, c) }) : null,
-        canPost() && (c.uid === S.uid || mod) ? h('button', { type: 'button', class: 'cact', text: c.uid === S.uid ? 'Delete' : 'Remove', onclick: () => removeComment(tk, c) }) : null));
+        canPost() && (c.uid === S.uid || mod) ? h('button', { type: 'button', class: 'cact', text: c.uid === S.uid ? 'Delete' : 'Remove', onclick: () => removeComment(tk, c) }) : null,
+        canReport() && c.uid !== S.uid ? h('button', { type: 'button', class: 'cact', text: 'Report', onclick: () => reportComment(tk, c) }) : null));
     }
     if (ch.length) { const k = h('div', { class: depth < 6 ? 'kids' : '' }); for (const x of ch) k.append(node(x, depth + 1)); el.append(k); }
     return el;
@@ -6108,7 +6244,7 @@ function alerts() {
     if (a === S.uid) continue;
     if (p.reply && mine.has(p.reply)) out.push({ type: 'reply', at: p.at, who: a, p });
     else if (p.repost && mine.has(p.repost)) out.push({ type: 'repost', at: p.at, who: a, p: S.idx.posts.get(p.repost) });
-    else if (p.quote && mine.has(p.quote)) out.push({ type: 'quote', at: p.at, who: a, p });
+    else if (p.quote && mine.has(p.quote)) out.push(p.rmx ? { type: 'remix', at: p.at, who: a, p, rx: p.quote } : { type: 'quote', at: p.at, who: a, p });
     else if (re && !p.ai && re.test(p.text)) out.push({ type: 'mention', at: p.at, who: a, p });
   }
   for (const [uid, pr] of S.people) {
@@ -6122,6 +6258,20 @@ function alerts() {
   }
   if (S.idx.sp) for (const sp of S.idx.sp.values()) if (sp.role === 'invited') { const x = sp.inv.get(S.uid); if (x) out.push({ type: 'invite', at: x.at || 1, who: UID_S.test(x.by) ? x.by : sp.m.o, sid: sp.id }); }
   if (S.spaces) for (const x of chatPings()) out.push(x);
+  for (const c of S.idx.posts.values()) {
+    if (!c.rx || rxOpen(c)) continue;
+    const w = rxWinner(c);
+    if (!w) continue;
+    if (w.uid === S.uid && c.uid !== S.uid) out.push({ type: 'rwin', at: rxEnd(c), who: c.uid, p: w, rx: c.id });
+    else if (c.uid === S.uid && w.uid !== S.uid) out.push({ type: 'rend', at: rxEnd(c), who: w.uid, p: c, rx: c.id });
+  }
+  if (S.mod) {
+    let n = 0;
+    for (const r of S.reports.values()) {
+      if (r.by === S.uid && r.st !== 'open' && r.rat) out.push({ type: 'rdone', at: r.rat, who: S.uid, rep: r, mid: 'r' + r.id });
+      else if (isAdmin() && r.st === 'open' && r.by !== S.uid && n++ < 20) out.push({ type: 'ropen', at: r.at, who: r.by, rep: r, mid: 'r' + r.id });
+    }
+  }
   return out.sort((a, b) => b.at - a.at).slice(0, 100);
 }
 
@@ -6153,7 +6303,8 @@ function fillPost(el, it) {
   const k = { lc: nLikes(p.id), rc: nReplies(p.id), sc: nReposts(p.id), on: liked(p.id), rp: !!myRepostOf(p.id) };
   const q = p.quote ? S.idx.posts.get(p.quote) : null, parent = p.reply ? S.idx.posts.get(p.reply) : null, f = p.film ? S.films.get(p.film) : null;
   const sig = [p.id, p.text, (p.md || []).map(m => m.p).join(), k.lc, k.rc, k.sc, k.on, k.rp, w.name, w.avatar, w.handle, it.by ? who(it.by).name : '', it.mode, it.link, it.why || '', ago(p.at), S.pending.has(p.id), canDelete(p),
-    q ? q.text + who(authorOf(q)).name + (q.md || []).length : p.quote ? 'gone' : '', parent ? who(authorOf(parent)).handle : '', S.idx.byHandle.size, f ? f.t + f.c1 : '', p.game ? (g => (g ? [g.hs, g.as, g.st, g.clk, g.res, freshLive(g)].join() : '-'))(findGame(p.game)) : ''].join('\u0001');
+    q ? q.text + who(authorOf(q)).name + (q.md || []).length : p.quote ? 'gone' : '', parent ? who(authorOf(parent)).handle : '', S.idx.byHandle.size, f ? f.t + f.c1 : '', p.game ? (g => (g ? [g.hs, g.as, g.st, g.clk, g.res, freshLive(g)].join() : '-'))(findGame(p.game)) : '',
+    p.rx ? remixesOf(p.id).length + '|' + rxOpen(p) + '|' + canPost() : '', p.rmx && q ? q.uid + who(q.uid).handle : '', !!it.rxpage].join('\u0001');
   if (el._sig !== sig) {
     el._sig = sig;
     el.className = 'post ' + (it.mode || 'feed') + (it.link ? ' linked' : '') + (p.ai ? ' is-ai' : '');
@@ -6177,8 +6328,10 @@ function postParts(it, k, q, parent) {
     const ph = parent ? who(authorOf(parent)).handle : '';
     body.append(h('div', { class: 'rto' }, 'Replying to ', ph ? h('a', { href: '#post-' + p.reply, text: '@' + ph }) : 'a deleted post'));
   }
+  if (p.rmx) body.append(rxOf(q));
   if (p.text || !(p.md && p.md.length)) body.append(h('div', { class: 'ptxt' }, rich(p.text)));
   if (p.md && p.md.length) body.append(postMedia(p));
+  if (p.rx && !it.rxpage) body.append(rxChip(p));
   if (p.film) body.append(filmCard(p.film, p.rate));
   if (p.game) body.append(gameCard(p.game, p.gx));
   if (p.quote) body.append(quoteCard(q));
@@ -6259,6 +6412,7 @@ function followBtn(uid) {
 }
 const NT = { invite: ['invite', 'invited you to join'], cmention: ['at', 'mentioned you in'], creply: ['reply', 'replied to you in'], reply: ['reply', 'replied to your post'], quote: ['quote', 'quoted your post'], mention: ['at', 'mentioned you'], like: ['like', 'liked your post'], repost: ['repost', 'reposted your post'], follow: ['user', 'followed you'], comment: ['reply', 'commented on your thread'] };
 function fillNote(el, x) {
+  if (x.rep) { repNote(el, x); return; }
   const w = who(x.who), fresh = x.at > ((V && V.seen) || 0);
   const sp = x.sid ? spx(x.sid) : null;
   const chn = x.cm && sp ? sp.m.chn.find(y => y.id === x.ch) : null;
@@ -6266,7 +6420,7 @@ function fillNote(el, x) {
   if (el._sig === sig) return;
   el._sig = sig;
   el.className = 'nt' + (fresh ? ' new' : '');
-  el._go = x.type === 'follow' ? profHref(x.who) : x.cm ? '#fc-' + x.sid + '.' + x.ch + '~' + x.mid : x.sid ? '#f-' + x.sid : x.t ? '#t-' + x.t.id : x.p ? '#post-' + x.p.id : '#home';
+  el._go = x.rx ? '#remix-' + x.rx : x.type === 'follow' ? profHref(x.who) : x.cm ? '#fc-' + x.sid + '.' + x.ch + '~' + x.mid : x.sid ? '#f-' + x.sid : x.t ? '#t-' + x.t.id : x.p ? '#post-' + x.p.id : '#home';
   if (x.cm) {
     el.replaceChildren(h('div', { class: 'ni ' + NT[x.type][0] }, icon(NT[x.type][0])), h('div', null,
       h('div', { class: 'who' }, h('a', { class: 'ava', href: profHref(x.who), tabindex: '-1', 'aria-hidden': 'true' }, avatar(x.who, 's32')), h('span', null, h('b', { text: w.name }), ' ' + NT[x.type][1] + ' ', h('b', { text: '#' + (chn ? chn.n : x.ch) }), sp ? ' in ' + sp.m.n : ''), h('time', { text: ago(x.at) })),
@@ -6278,6 +6432,12 @@ function fillNote(el, x) {
       h('div', { class: 'who' }, h('a', { class: 'ava', href: profHref(x.who), tabindex: '-1', 'aria-hidden': 'true' }, avatar(x.who, 's32')), h('span', null, h('b', { text: w.name }), ' ' + NT.invite[1] + ' ', h('b', { text: (sp.m.e ? sp.m.e + ' ' : '') + sp.m.n })), h('time', { text: ago(x.at) })),
       h('div', { class: 'snip', text: (sp.m.pub ? 'A public community.' : 'A private community.') + (sp.m.d ? ' ' + sp.m.d : '') }),
       sp.role === 'invited' ? h('div', { class: 'row nrow' }, h('button', { type: 'button', class: 'primary sm', text: 'Accept', onclick: () => spJoin(sp.id) }), h('button', { type: 'button', class: 'ghost sm', text: 'Decline', onclick: () => spDecline(sp.id) })) : null));
+    return;
+  }
+  if (x.type === 'rwin') {
+    el.replaceChildren(h('div', { class: 'ni trophy' }, icon('trophy')), h('div', null,
+      h('div', { class: 'who' }, h('a', { class: 'ava', href: profHref(x.who), tabindex: '-1', 'aria-hidden': 'true' }, avatar(x.who, 's32')), h('span', null, 'Your remix won ', h('b', { text: w.name }), '’s challenge'), h('time', { text: ago(x.at) })),
+      x.p.text ? h('div', { class: 'snip', text: x.p.text }) : null));
     return;
   }
   el.replaceChildren(h('div', { class: 'ni ' + NT[x.type][0] }, icon(NT[x.type][0])), h('div', null,
@@ -6329,7 +6489,7 @@ function mentions(ta, box) {
 function mediaPicker(onChange) {
   const pk = { files: [], altAt: -1 };
   const input = h('input', { type: 'file', accept: 'image/*,video/*', multiple: true, hidden: true, tabindex: '-1', 'aria-hidden': 'true' });
-  const btn = h('button', { type: 'button', class: 'ghost cmb', 'aria-label': 'Add photos or a video', title: 'Add photos or a video' }, icon('image'));
+  const btn = h('button', { type: 'button', class: 'ghost mbtn', 'aria-label': 'Add photos or a video', title: 'Add photos or a video' }, icon('image'));
   const strip = h('div', { class: 'cmedia', hidden: true }), altRow = h('div', { class: 'altrow', hidden: true });
   const note = h('p', { class: 'cmnote', role: 'status', 'aria-live': 'polite', hidden: true });
   pk.say = (m, bad) => { note.textContent = m || ''; note.hidden = !m; note.classList.toggle('bad', !!bad); };
@@ -6765,6 +6925,7 @@ function topFor(mode) {
     case 'join':
       return h('section', { class: 'welcome' }, art(), h('div', { class: 'wl' }, h('h2', { text: 'Welcome to Leto' }), h('p', { text: 'Post what’s on your mind, talk it through in forums, rate what you watch, play, read and listen to, and chat in private groups. Pick a handle to start.' }), joinForm('jh')));
     case 'read':
+      if (isSuspended()) return susBar();
       return h('p', { class: 'note-bar', text: S.uid ? 'You’re reading Leto. Posting is off for you; ask the owner if you’d like to join in.' : 'You’re reading Leto. Sign in to join in.' });
     case 'none':
       return h('p', { class: 'note-bar', text: 'Leto can’t reach its posts. Check that you’re signed in, then reload.' });
@@ -6872,7 +7033,7 @@ const VIEWS = {
       const w = who(uid), isAI = uid === AI, pr = isAI ? null : prof(uid);
       const mine = [...S.idx.posts.values()].filter(p => (isAI ? p.ai : p.uid === uid && !p.ai));
       const n = mine.filter(p => !p.repost && !p.reply).length;
-      setKey(v.head, w.name + '|' + n + '|' + isAI, () => vhead(w.name, true, isAI ? 'AI replies' : plural(n, 'post', 'posts')));
+      setKey(v.head, w.name + '|' + n + '|' + isAI + '|' + canReport(), () => vhead(w.name, true, isAI ? 'AI replies' : plural(n, 'post', 'posts'), profMenu(uid)));
       const fl = isAI ? 0 : Object.keys(pr.following).length, fr = isAI ? 0 : (S.idx.followers.get(uid) || new Set()).size;
       const st = taste().t.get(uid);
       setKey(v.hero, [uid, w.name, w.avatar, w.handle, pr ? pr.bio : '', fl, fr, !!(S.me && S.me.following[uid]), canPost(), !!S.me, st ? st.badges.join() + fmtStars(st.dev) : '', !!(pr && pr.pk), JSON.stringify((S.idx.F.get(uid) || {}).fl || {})].join('|'), () => hero(uid, w, pr, fl, fr));
@@ -7077,16 +7238,17 @@ const VIEWS = {
       }
       if (v.tab === 'members') { spMembersView(v.body, c, sp); return; }
       const own = c.by === S.uid && !c.builtin;
-      setKey(v.body, ['ab', c.d, (c.rules || []).join('\n'), c.by || '', own, c.at, sp ? sp.m.pub + r : '', S.owner, c.by ? who(c.by).name : ''].join('|'), () => h('div', { class: 'sec' },
+      setKey(v.body, ['ab', c.d, (c.rules || []).join('\n'), c.by || '', own, c.at, sp ? sp.m.pub + r : '', S.owner, c.by ? who(c.by).name : '', canReport()].join('|'), () => h('div', { class: 'sec' },
         h('h2', { text: 'About' }), h('p', { text: c.d || 'No description yet.' }),
         c.rules && c.rules.length ? h('div', null, h('h3', { class: 'lab', text: 'Rules' }), h('ol', { class: 'rules' }, c.rules.map(x => h('li', { text: x })))) : null,
         h('p', { class: 'fine', text: c.builtin ? 'One of Leto’s own communities.' : 'Started by ' + (c.by === S.uid ? 'you' : who(c.by).name) + (c.at ? ', ' + new Date(c.at).toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' }) : '') + '.' }),
-        h('p', { class: 'fine', text: !sp ? 'Joining a community and your flair are public, like on Reddit or Twitter Communities.' : sp.m.pub ? 'Public: anyone on Leto can read it and join. Who’s joined, and their flairs, are public too.' : 'Private: only members can see it, its threads and who’s in it. People get in by accepting an invite from the owner or a moderator, or with the invite link.' }),
+        h('p', { class: 'fine', text: !sp ? 'Joining a community and your flair are public, like on Reddit or Twitter Communities.' : sp.m.pub ? 'Public: anyone on Leto can read it and join. Who’s joined, and their flairs, are public too.' : 'Private: only members can see it, its threads and who’s in it. People get in by accepting an invite from the owner or a moderator, or with the invite link. Leto’s admins can look at anything in it that’s reported.' }),
         own && !sp ? h('button', { type: 'button', class: 'ghost', 'data-a': 'comset' }, icon('gear'), 'Edit community') : null,
         sp && (own || (S.owner && sp.m.pub) || r === 'mod' || r === 'member') ? h('div', { class: 'row abrow' },
           own ? h('button', { type: 'button', class: 'ghost', 'data-a': 'comset' }, icon('gear'), 'Edit community') : null,
           own || (S.owner && sp.m.pub) ? h('button', { type: 'button', class: 'ghost', onclick: () => spDrop(c) }, icon('trash'), own ? 'Delete community' : 'Remove community') : null,
-          r === 'mod' || r === 'member' ? h('button', { type: 'button', class: 'ghost', 'data-a': 'joincom' }, 'Leave') : null) : null));
+          r === 'mod' || r === 'member' ? h('button', { type: 'button', class: 'ghost', 'data-a': 'joincom' }, 'Leave') : null) : null,
+        sp && !own && canReport() ? h('div', { class: 'row abrow' }, h('button', { type: 'button', class: 'ghost sm', onclick: () => reportCom(c) }, icon('flag'), 'Report this community')) : null));
     }
   },
   team: {
@@ -7162,7 +7324,7 @@ const VIEWS = {
       const body = S.bodies.get(t.id), n = S.idx.ncom.get(t.id) || 0, f = t.f && S.films.get(t.f);
       const chn = t.space ? thCh(t) : null, mod = S.owner || spMod(t.space), talk = canPost() && canTalk(t.c);
       setKey(v.head, comName(t.c) + (chn ? chn.n : ''), () => vhead(comName(t.c), true, chn ? '#' + chn.n : 'Thread'));
-      setKey(v.card, [t.ti, body, tScore(t), myVote(t.id), n, who(t.uid).name, ago(t.at), S.revealed.has('t:' + t.id), canPost(), f ? f.t : '', (flairOf(t.uid, t.c) || {}).id || '', t.tm, mod].join('|'), () => h('div', { class: 'tpage' }, voteBox(t.id, 1, false, t.space || null), h('div', null,
+      setKey(v.card, [t.ti, body, tScore(t), myVote(t.id), n, who(t.uid).name, ago(t.at), S.revealed.has('t:' + t.id), canPost(), f ? f.t : '', (flairOf(t.uid, t.c) || {}).id || '', t.tm, mod, canReport()].join('|'), () => h('div', { class: 'tpage' }, voteBox(t.id, 1, false, t.space || null), h('div', null,
         h('div', { class: 'tmeta' }, h('a', { href: '#f-' + t.c, text: comName(t.c) }), h('a', { href: profHref(t.uid), text: who(t.uid).name }), userFlair(t.uid, t.c), h('span', { text: ago(t.at), title: fullTime(t.at) }), t.sp ? h('span', { class: 'tsp', text: 'Spoilers' }) : null),
         h('h2', { text: t.ti }),
         teamTagOf(t) ? h('div', { class: 'ttag' }, flairChip(teamTagOf(t), t.c)) : null,
@@ -7170,6 +7332,7 @@ const VIEWS = {
         t.nb ? (body == null ? h('p', { class: 'think', text: 'Loading…' }) : spoiler('t:' + t.id, body, t.sp, 'tbody')) : null,
         h('div', { class: 'tbar' }, h('span', { class: 'rlab', text: plural(n, 'comment', 'comments') }), h('span', { class: 'grow' }),
           n >= 3 ? h('button', { type: 'button', class: 'ghost ai sm ai-only', 'data-a': 'sumthread' }, icon('spark'), 'Sum it up') : null,
+          canReport() && t.uid !== S.uid ? h('button', { type: 'button', class: 'ghost sm', onclick: () => reportThread(t) }, icon('flag'), 'Report') : null,
           canPost() && (t.uid === S.uid || mod) ? h('button', { type: 'button', class: 'ghost sm', 'data-a': 'delthread' }, icon('trash'), t.uid === S.uid ? 'Delete' : 'Remove') : null))));
       sumPanel(v.sum, 't:' + t.id);
       if (talk && S.me) { if (!v.cb) { v.cb = commentBox(t.id, 'Add a comment'); v.box.replaceChildren(v.cb); } } else if (v.cb) { v.cb = null; v.box.replaceChildren(); }
@@ -7506,6 +7669,565 @@ const VIEWS = {
   }
 };
 VIEWS.me = VIEWS.profile;
+/* ---------- Remix: picture challenges, after Something Awful's Photoshop Friday ----------
+   Someone posts a picture as a challenge, and everyone else posts their own edit of it. Both are ordinary posts, so they
+   show in feeds like anything else: a challenge is a photo post marked rx, and a remix quotes the challenge with a
+   picture of its own, marked rmx. A challenge is open for a week; then the remix with the most likes wins. The Remix
+   page puts the challenge with the newest remix first, and on Fridays it says so. */
+const RMX_DAYS = 7, RXSEEN = 'leto.rxseen';
+Object.assign(ICONS, {
+  remix: '<rect x="3" y="7" width="13.5" height="13.5" rx="2.6"/><path d="M7.5 7V5.6a2.1 2.1 0 0 1 2.1-2.1h8.8a2.1 2.1 0 0 1 2.1 2.1v8.8a2.1 2.1 0 0 1-2.1 2.1h-1.9"/><path d="m3.4 17.6 3.9-3.9 3 3 1.7-1.7 4.3 4.3"/><circle cx="12.3" cy="11.3" r="1.3"/>',
+  trophy: '<path d="M7.5 4.5h9v4.4a4.5 4.5 0 0 1-9 0z"/><path d="M7.5 6.5H5.2a2.4 2.4 0 0 0 2.7 3.9M16.5 6.5h2.3a2.4 2.4 0 0 1-2.7 3.9M12 13.4v3M9 20h6M10 20l.5-3.6h3l.5 3.6"/>',
+  flag: '<path d="M6 21V4"/><path d="M6 4.5h11.4l-2.5 4.2 2.5 4.3H6"/>'
+});
+const rxEnd = c => c.at + RMX_DAYS * DAY;
+const rxOpen = c => Date.now() < rxEnd(c);
+const isRemixDay = () => new Date().getDay() === 5;
+const challenges = () => [...S.idx.posts.values()].filter(p => p.rx);
+/* remixes posted while the challenge was open */
+function remixesOf(id) {
+  const c = S.idx.posts.get(id), end = c ? rxEnd(c) : Infinity;
+  return (S.idx.reposts.get(id) || []).filter(p => p.rmx && p.quote === id && p.at <= end);
+}
+/* once it's over: the remix with the most likes (the earlier one if two tie). None if nobody liked any */
+function rxWinner(c) {
+  if (!c || rxOpen(c)) return null;
+  let best = null, bn = 0;
+  for (const r of remixesOf(c.id)) { const n = nLikes(r.id); if (n > bn || (n && n === bn && r.at < best.at)) { best = r; bn = n; } }
+  return best;
+}
+const rxLast = c => remixesOf(c.id).reduce((m, r) => Math.max(m, r.at), c.at);
+function rxLeft(c) {
+  const ms = rxEnd(c) - Date.now(), hr = Math.ceil(ms / HOUR);
+  return hr <= 1 ? 'Under an hour left' : hr < 48 ? hr + ' hours left' : Math.ceil(ms / DAY) + ' days left';
+}
+const rxDate = t => new Date(t).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+const rxHandle = uid => '@' + (who(uid).handle || 'someone');
+
+/* in a post: a challenge gets a strip that leads to its page, and a remix says what it's a remix of */
+function rxChip(p) {
+  const n = remixesOf(p.id).length, open = rxOpen(p);
+  return h('a', { class: 'rxchip', href: '#remix-' + p.id }, icon('remix'),
+    h('span', { class: 'rxk' }, h('b', { text: open ? 'Remix challenge' : 'Remix challenge, ended' }), h('span', { text: n ? plural(n, 'remix', 'remixes') + (open ? ' so far' : '') : open ? 'No remixes yet' : 'Nobody remixed it' })),
+    open && canPost() ? h('span', { class: 'rxgo', text: 'Remix it' }) : null);
+}
+function rxOf(q) {
+  return h('div', { class: 'rto rxof' }, icon('remix'), 'Remix of ', q ? h('a', { href: '#remix-' + q.id, text: (q.uid === S.uid ? 'your' : rxHandle(q.uid) + '’s') + ' challenge' }) : 'a challenge that’s been deleted');
+}
+
+/* the grid on the Remix page */
+function rxCard(c) {
+  const n = remixesOf(c.id).length, open = rxOpen(c), m = c.md[0], win = open ? null : rxWinner(c);
+  return h('a', { class: 'rxc' + (open ? '' : ' done'), href: '#remix-' + c.id },
+    h('span', { class: 'rxc-im' }, h('img', { src: S.media.postUrl(m.p), alt: m.alt || '', loading: 'lazy', decoding: 'async' }),
+      n ? h('span', { class: 'rxc-n', 'aria-label': plural(n, 'remix', 'remixes') }, icon('remix'), String(n)) : null),
+    h('span', { class: 'rxc-b' }, h('span', { class: 'rxc-t', text: c.text || 'Remix this' }),
+      h('span', { class: 'rxc-m', text: rxHandle(c.uid) + ', ' + (open ? rxLeft(c).toLowerCase() : win ? 'won by ' + rxHandle(win.uid) : 'ended ' + rxDate(rxEnd(c))) })));
+}
+const rxSig = c => [c.id, c.text, c.md[0].p, remixesOf(c.id).length, who(c.uid).handle, rxOpen(c) ? rxLeft(c) : ((w => (w ? w.id + who(w.uid).handle : ''))(rxWinner(c)))].join(',');
+/* one remix on a challenge's page: tap it to open the post, or like it right there */
+function rxTile(r, win) {
+  const m = r.md[0], n = nLikes(r.id), on = liked(r.id), w = who(r.uid);
+  return h('figure', { class: 'rxt' + (win ? ' win' : '') },
+    h('a', { class: 'rxt-im', href: '#post-' + r.id, 'aria-label': (win ? 'Winning remix' : 'Remix') + ' by ' + w.name + (r.text ? ': ' + r.text : m.alt ? ': ' + m.alt : '') },
+      h('img', { src: S.media.postUrl(m.p), alt: '', loading: 'lazy', decoding: 'async' }), win ? h('span', { class: 'rxt-win' }, icon('trophy'), 'Winner') : null),
+    h('figcaption', null, h('a', { class: 'rxt-who', href: profHref(r.uid) }, avatar(r.uid, 's24'), h('span', { text: rxHandle(r.uid) })),
+      h('button', { type: 'button', class: 'rxt-like' + (on ? ' on' : ''), 'aria-pressed': on ? 'true' : 'false', 'aria-label': 'Like this remix' + (n ? ', ' + plural(n, 'like', 'likes') + ' so far' : ''), onclick: () => toggleLike(r.id) }, icon('like'), h('span', { text: n ? String(n) : '' }))));
+}
+
+/* picking the picture: one, and not a video. Picking another replaces it */
+function rxPicker(say, onChange) {
+  const pk = mediaPicker(onChange), add = pk.add;
+  pk.add = list => {
+    const all = [...list], pics = all.filter(f => fileKind(f) === 'i');
+    if (pics.length) { if (pk.files.length) pk.clear(); add([pics[pics.length - 1]]); }
+    if (pics.length < all.length) pk.say(say, true);
+  };
+  pk.input.accept = 'image/jpeg,image/png,image/webp,image/gif';
+  pk.input.multiple = false;
+  return pk;
+}
+function rxDrop(pk, title, sub) {
+  const b = h('button', { type: 'button', class: 'rxdrop' }, icon('image'), h('b', { text: title }), h('span', { text: sub }));
+  b.addEventListener('click', () => pk.input.click());
+  return b;
+}
+async function rxSend(pk, btn, body) {
+  btn.disabled = true;
+  pk.lock(true);
+  let md = [];
+  try {
+    md = await uploadPostMedia(pk.files, x => pk.say(x));
+    const p = await publish(Object.assign(body, { md }));
+    pk.clear();
+    return p;
+  } catch (x) {
+    if (md.length) dropPostMedia(md);
+    pk.say(x && x.message && !x.reported ? x.message : '', true);
+    pk.lock(false);
+    btn.disabled = !pk.files.length;
+    return null;
+  }
+}
+function rxStart() {
+  if (!needJoin()) return;
+  if (!postMediaOK()) { toast('Remix challenges use photos, which work on Leto’s website.'); return; }
+  const cap = h('textarea', { id: 'rs-t', class: 'inp', rows: '2', maxlength: String(LIMIT), placeholder: 'What should people do with it? (optional)' });
+  const btn = h('button', { type: 'submit', class: 'primary big', text: 'Post challenge', disabled: true });
+  const pk = rxPicker('A challenge needs a picture, not a video.', () => { drop.hidden = !!pk.files.length; btn.disabled = !pk.files.length || !!pk.locked; });
+  const drop = rxDrop(pk, 'Add a picture', 'Something funny, strange or begging to be edited');
+  openDlg(h('div', { class: 'dlg-pad rxdlg' }, dlgHead('Start a remix challenge'),
+    h('p', { class: 'lead', text: 'Post a picture and everyone can post their own edit of it. It’s open for a week, then the remix with the most likes wins.' }),
+    h('form', { class: 'joinf', onsubmit: async e => {
+      e.preventDefault();
+      if (!pk.files.length || btn.disabled) return;
+      const p = await rxSend(pk, btn, { text: cap.value.trim(), rx: true });
+      if (!p) return;
+      closeDlg();
+      W.location.hash = '#remix-' + p.id;
+      toast('Challenge posted. It’s open for a week.');
+    } }, drop, pk.strip, pk.altRow, pk.note, pk.input, h('label', { class: 'lab', for: 'rs-t', text: 'Caption' }), cap,
+      h('p', { class: 'fine', text: 'Only use pictures you’re allowed to share, and don’t post photos of people who haven’t agreed to it.' }), btn)));
+}
+function rxRemix(c) {
+  if (!needJoin()) return;
+  if (!postMediaOK()) { toast('Remixes use photos, which work on Leto’s website.'); return; }
+  if (!rxOpen(c)) { toast('This challenge has ended.'); return; }
+  const m = c.md[0], url = S.media.postUrl(m.p);
+  const cap = h('textarea', { id: 'rr-t', class: 'inp', rows: '2', maxlength: String(LIMIT), placeholder: 'Add a caption (optional)' });
+  const btn = h('button', { type: 'submit', class: 'primary big', text: 'Post remix', disabled: true });
+  const pk = rxPicker('Remixes are pictures. Pick a photo or an image.', () => { drop.hidden = !!pk.files.length; btn.disabled = !pk.files.length || !!pk.locked; });
+  const drop = rxDrop(pk, 'Add your remix', 'Your edit of the picture above');
+  openDlg(h('div', { class: 'dlg-pad rxdlg' }, dlgHead('Remix it'),
+    h('div', { class: 'rxsrc' }, h('img', { src: url, alt: m.alt || 'The challenge picture' }), h('div', null,
+      h('b', { text: (c.uid === S.uid ? 'Your' : rxHandle(c.uid) + '’s') + ' challenge' }), c.text ? h('p', { text: c.text }) : null,
+      h('p', { class: 'fine', text: 'Save the picture (on a phone, press and hold it), edit it in any app, then add your version here.' }),
+      h('a', { class: 'ghost sm', href: url, target: '_blank', rel: 'noopener noreferrer' }, icon('download'), 'Open full size'))),
+    h('form', { class: 'joinf', onsubmit: async e => {
+      e.preventDefault();
+      if (!pk.files.length || btn.disabled) return;
+      if (!rxOpen(c)) { pk.say('This challenge has just ended.', true); return; }
+      const p = await rxSend(pk, btn, { text: cap.value.trim(), quote: c.id, rmx: true });
+      if (!p) return;
+      closeDlg();
+      toast('Remix posted.', S.route.name === 'rmx' && S.route.id === c.id ? null : { href: '#remix-' + c.id, label: 'See all remixes' });
+    } }, drop, pk.strip, pk.altRow, pk.note, pk.input, h('label', { class: 'lab', for: 'rr-t', text: 'Caption' }), cap,
+      h('p', { class: 'fine', text: 'Your remix is a post: it shows on your profile and in your followers’ feeds, with the original attached.' }), btn)));
+}
+
+/* the Remix page */
+VIEWS.remix = {
+  mount(v) {
+    v.sort = 'active';
+    v.head = h('div', { class: 'hold' }); v.fri = h('div'); v.open = h('div'); v.done = h('div');
+    v.sortEl = sortRow(v, [['active', 'Active'], ['new', 'New'], ['top', 'Top']]);
+    v.root = h('div', null, v.head, v.fri, v.sortEl, v.open, v.done);
+  },
+  update(v) {
+    const ok = postMediaOK(), can = ok && canPost() && !!S.me;
+    setKey(v.head, 'h' + can, () => vhead('Remix', false, 'Picture challenges', can ? h('button', { type: 'button', class: 'primary', onclick: rxStart }, 'Start a challenge') : null));
+    if (!ok) {
+      setKey(v.open, 'off' + S.conn, () => h('p', { class: 'state', text: S.conn === 'wait' ? 'Loading…' : 'Remix challenges use photos, which work on Leto’s website.' }));
+      for (const b of [v.fri, v.done]) { b.replaceChildren(); b._k = ''; }
+      v.sortEl.hidden = true;
+      return;
+    }
+    const all = challenges(), newest = all.reduce((m, c) => Math.max(m, c.at), 0);
+    if (newest > +(LS.get(RXSEEN) || 0)) LS.set(RXSEEN, String(newest));
+    const ord = v.sort === 'new' ? (a, b) => b.at - a.at
+      : v.sort === 'top' ? (a, b) => remixesOf(b.id).length - remixesOf(a.id).length || nLikes(b.id) - nLikes(a.id) || b.at - a.at
+      : (a, b) => rxLast(b) - rxLast(a);
+    const open = all.filter(rxOpen).sort(ord), done = all.filter(c => !rxOpen(c)).sort((a, b) => rxEnd(b) - rxEnd(a)).slice(0, 24);
+    const day = new Date(); day.setHours(0, 0, 0, 0);
+    const fri = isRemixDay(), today = all.filter(c => c.at >= day.getTime()).length;
+    setKey(v.fri, fri ? 'f' + today + !!open.length : '', () => (fri ? h('section', { class: 'rxfri' }, h('span', { class: 'rxfri-i', 'aria-hidden': 'true' }, icon('remix')), h('div', null,
+      h('h2', { text: 'It’s Remix Friday' }), h('p', { text: 'Start a challenge today and see what everyone’s done with it by next Friday.' + (open.length ? ' Or remix one of these.' : '') }),
+      today ? h('p', { class: 'rxfri-n', text: plural(today, 'challenge', 'challenges') + ' started today' }) : null)) : null));
+    v.sortEl.hidden = open.length < 2;
+    setKey(v.open, v.sort + '|' + open.map(rxSig).join(';') + can, () => (open.length ? h('div', { class: 'rxgrid' }, open.map(rxCard))
+      : h('div', { class: 'state rxempty' }, h('p', { text: 'No challenges going right now. Post a picture and challenge everyone to remix it: it’s open for a week, then the remix with the most likes wins.' }), can ? h('button', { type: 'button', class: 'primary', onclick: rxStart }, 'Start a challenge') : null)));
+    setKey(v.done, 'd|' + done.map(rxSig).join(';'), () => (done.length ? h('section', { class: 'rxdone' }, h('h2', { class: 'rxlab', text: 'Ended' }), h('div', { class: 'rxgrid' }, done.map(rxCard))) : null));
+  }
+};
+/* one challenge: the original, then everyone's remixes */
+VIEWS.rmx = {
+  mount(v) {
+    v.sort = 'top';
+    v.head = h('div', { class: 'hold' }); v.post = h('div'); v.bar = h('div'); v.lab = h('div'); v.grid = h('div');
+    v.sortEl = sortRow(v, [['top', 'Top'], ['new', 'New']]);
+    v.root = h('div', null, v.head, v.post, v.bar, v.lab, v.sortEl, v.grid);
+  },
+  update(v) {
+    const c = S.idx.posts.get(v.route.id), ok = postMediaOK();
+    if (!c || !c.rx || !ok) {
+      setKey(v.head, 'x', () => vhead('Remix challenge', true));
+      const wait = S.conn === 'wait' || !S.peopleReady;
+      setKey(v.post, 'x' + ok + wait + !!c, () => h('p', { class: 'state', text: !ok ? (S.conn === 'wait' ? 'Loading…' : 'Remix challenges use photos, which work on Leto’s website.') : wait ? 'Loading…' : c ? 'This post isn’t a remix challenge.' : 'This challenge was deleted.' }));
+      if (v.post.firstChild && v.post.firstChild._key != null) v.post.replaceChildren();
+      for (const b of [v.bar, v.lab, v.grid]) { b.replaceChildren(); b._k = ''; }
+      v.sortEl.hidden = true;
+      return;
+    }
+    if (v.post._k) { v.post.replaceChildren(); v.post._k = ''; }
+    const open = rxOpen(c), rs = remixesOf(c.id), win = rxWinner(c), can = open && canPost() && !!S.me;
+    setKey(v.head, open ? rxLeft(c) : 'e' + rxEnd(c), () => vhead('Remix challenge', true, open ? rxLeft(c) : 'Ended ' + rxDate(rxEnd(c))));
+    syncPosts(v.post, [{ key: 'c', p: c, mode: 'feed', rxpage: true }]);
+    setKey(v.bar, [open, can, win ? win.id + nLikes(win.id) + who(win.uid).handle : '', rs.length].join('|'), () => h('div', { class: 'rxbar' },
+      can ? h('button', { type: 'button', class: 'primary', onclick: () => rxRemix(c) }, icon('remix'), 'Remix it') : null,
+      h('p', { text: open ? 'Open until ' + fullTime(rxEnd(c)) + '. Then the remix with the most likes wins.'
+        : win ? 'Won by ' + rxHandle(win.uid) + ' with ' + plural(nLikes(win.id), 'like', 'likes') + '.' : rs.length ? 'It ended without a winner: none of the remixes got a like.' : 'It ended without any remixes.' })));
+    const list = rs.slice().sort(v.sort === 'new' ? (a, b) => b.at - a.at : (a, b) => nLikes(b.id) - nLikes(a.id) || a.at - b.at);
+    if (win) { list.splice(list.indexOf(win), 1); list.unshift(win); }
+    setKey(v.lab, 'l' + rs.length, () => h('h2', { class: 'rxlab', text: rs.length ? plural(rs.length, 'remix', 'remixes') : 'Remixes' }));
+    v.sortEl.hidden = rs.length < 2;
+    setKey(v.grid, v.sort + '|' + list.map(r => [r.id, nLikes(r.id), liked(r.id), who(r.uid).handle, who(r.uid).avatar, r.md[0].p].join(',')).join(';') + '|' + (win ? win.id : '') + can, () => (list.length ? h('div', { class: 'rxgrid tiles' }, list.map(r => rxTile(r, r === win)))
+      : h('div', { class: 'state' }, h('p', { text: open ? 'No remixes yet. Save the picture, edit it in any app, and post yours.' : 'Nobody remixed this one.' }), can ? h('button', { type: 'button', class: 'primary', onclick: () => rxRemix(c) }, icon('remix'), 'Remix it') : null)));
+  }
+};
+Object.assign(NT, { remix: ['remix', 'remixed your picture'], rend: ['trophy', 'won your remix challenge'], rwin: ['trophy', ''] });
+function repNote(el, x) {
+  const r = x.rep, fresh = x.at > ((V && V.seen) || 0), sig = ['rep', x.type, r.id, r.st, r.act, fresh, ago(x.at)].join('|');
+  if (el._sig === sig) return;
+  el._sig = sig;
+  el.className = 'nt' + (fresh ? ' new' : '');
+  el._go = '#reports';
+  el.replaceChildren(h('div', { class: 'ni flag' }, icon('flag')), h('div', null,
+    h('div', { class: 'who' }, h('span', null, h('b', { text: x.type === 'ropen' ? 'New report: ' + rpWhy(r).toLowerCase() : r.k === 'appeal' ? 'We looked again' : 'We looked at your report' })), h('time', { text: ago(x.at) })),
+    h('div', { class: 'snip', text: x.type === 'ropen' ? rpAbout(r) + (r.snap.t ? ': ' + r.snap.t : '') : rpOutcome(r) })));
+}
+/* ---------- keeping Leto safe: reports, the admins' queue, suspensions and the rules ----------
+   On Leto's website anyone can report a post, profile, remix, thread, comment, review, message or community. A report
+   goes to report/<id>, which only Leto's admins and whoever sent it can read. Admins work through them on #reports,
+   illegal things first: they can take the thing down, decide it's fine, or suspend the account (a suspended account can
+   still read Leto, but can't post, comment, message, react or vote). Whoever sent the report is told once it's been
+   looked at, and anyone can ask for a decision to be looked at again. The rules are at #rules, and in rules.html for
+   people who aren't signed in. */
+const RULES = {"title": "Leto’s rules", "updated": "17 December 2026", "intro": ["Leto is for talking about the films, shows, sport, music and games you love. These rules apply everywhere on Leto: posts, replies, remixes, threads, comments, reviews, community chats, group chats, radio rooms and profiles. Communities can add rules of their own on top.", "If something breaks them, we may take it down. For serious or repeated breaks, we suspend the account."], "sections": [{"h": "Who can use Leto", "p": ["You need to be 13 or older to have an account."]}, {"h": "Never allowed: anything illegal", "p": ["That includes:"], "li": ["child sexual abuse material, sexualising children in any way, or trying to groom a child", "terrorism, or anything that supports or promotes it", "threats to hurt or kill someone, stalking, and harassment", "stirring up hatred against people because of their race, religion or sexual orientation", "sharing, or threatening to share, intimate images of someone without their consent", "fraud and scams", "selling or supplying drugs, weapons or anything else that’s illegal", "encouraging or helping someone to end their life or seriously harm themselves"]}, {"h": "Also not allowed on Leto", "li": ["Porn, and anything else sexually explicit", "Bullying and harassment, including piling on someone and sharing their private details", "Hate: attacking people for their race, ethnicity, nationality, religion, sex, gender identity, sexual orientation, disability or age", "Anything that promotes or glorifies suicide, self-harm or eating disorders", "Graphic violence and gore", "Spam, scams and fake accounts, and pretending to be someone else", "Spoilers without a warning: tick “Contains spoilers” when you post them"]}, {"h": "Remix challenges", "p": ["Only post pictures you’re allowed to share. Remixes are meant to be fun, so leave real people out of them unless they’ve said it’s OK: making fun of someone who hasn’t agreed to it counts as bullying."]}, {"h": "Reporting", "p": ["You can report any post, profile, remix, thread, comment, review, message or community. For posts, profiles and messages it’s in the ⋯ menu. Comments, reviews and threads have a Report button.", "Only Leto’s admins see reports, and we never tell anyone who reported them. We deal with reports of illegal content first.", "We take down anything that breaks these rules, and suspend accounts for serious or repeated breaks. A suspended account can still read Leto, but can’t post, comment, message, react or vote.", "Once we’ve looked at your report, you’ll get a notification telling you what we decided. All your reports are in Your reports, in your account menu."]}, {"h": "Private communities and group chats", "p": ["Private communities can only be seen by their members, but Leto’s admins can look at anything in one that’s been reported.", "Group chats are end-to-end encrypted, so nobody outside the chat can read them, including us. If you report a message from a group chat, its text is sent to us with your report so we can act on it."]}, {"h": "If you think we got it wrong", "p": ["If we took down something of yours, suspended your account, or decided something about your report that you don’t agree with, open Your reports and choose Ask us to look again. Tell us what happened and we’ll review it."]}, {"h": "If you or someone else is in danger", "p": ["If someone is in danger right now, call 999 in the UK or 911 in the US.", "If you’re struggling, you can talk to Samaritans for free at any time on 116 123 in the UK and Ireland. In the US, call or text 988.", "You can report child sexual abuse images to the Internet Watch Foundation at https://www.iwf.org.uk, or in the US to the NCMEC CyberTipline at https://report.cybertip.org. If you’re worried about how someone is talking to a child online, you can report it to CEOP at https://www.ceop.police.uk."]}]};
+const RP_WHY = [
+  ['illegal', 'It’s illegal', 'Like child abuse, terrorism, threats, fraud, or selling drugs or weapons'],
+  ['bully', 'Bullying or harassment', 'Targeting someone, piling on, or sharing their private details'],
+  ['hate', 'Hate', 'Attacking people for their race, religion, sexuality, gender, disability or similar'],
+  ['harm', 'Suicide, self-harm or eating disorders', 'Encouraging or glorifying it'],
+  ['sex', 'Nudity, sex or gore', 'Porn, sexual content or graphic violence'],
+  ['spam', 'Spam, a scam or a fake account', 'Including pretending to be someone else'],
+  ['spoil', 'Spoilers without a warning', ''],
+  ['other', 'Something else', 'Tell us what in the box below']
+];
+const RP_ILL = [['csea', 'Child sexual abuse or grooming'], ['terror', 'Terrorism'], ['threat', 'Threats to hurt or kill someone'], ['stalk', 'Stalking or harassment'],
+  ['hatecrime', 'Stirring up hatred'], ['iia', 'Intimate images shared without consent'], ['fraud', 'Fraud or a scam'], ['sale', 'Selling drugs, weapons or other illegal things'],
+  ['suicide', 'Encouraging suicide or self-harm'], ['other', 'Something else illegal']];
+const RP_KIND = { post: 'post', profile: 'profile', thread: 'thread', comment: 'comment', review: 'review', cmsg: 'message', gmsg: 'chat message', com: 'community', appeal: 'request to look again' };
+const RP_PATH = /^[A-Za-z0-9_.~:@+\-\/]{3,400}$/, RP_HREF = /^#[A-Za-z0-9~._-]{1,120}$/, RP_ITEM = /^(k|th|rv):[A-Za-z0-9_-]{1,60}$/;
+const canReport = () => !!(S.mod && S.db && S.uid);
+const isAdmin = () => !!(S.modMe && S.modMe.admin);
+const isSuspended = () => !!(S.modMe && S.modMe.suspended);
+const pathUid = p => { const s = p.split('/'); return s[0] === 'space' ? s[3] || '' : s[1] || ''; };
+function cleanReport(id, d) {
+  if (!ID_RE.test(id) || !isObj(d) || typeof d.by !== 'string' || !UID_S.test(d.by)) return null;
+  const ref = isObj(d.ref) ? d.ref : {}, sn = isObj(d.snap) ? d.snap : {}, s = (v, re) => (typeof v === 'string' && re.test(v) ? v : '');
+  return {
+    id, by: d.by, at: num(d.at), k: RP_KIND[d.k] ? d.k : 'post',
+    ref: { path: s(ref.path, RP_PATH), item: s(ref.item, RP_ITEM), body: s(ref.body, RP_PATH), href: s(ref.href, RP_HREF) },
+    sid: s(d.sid, /^[a-z0-9]{8,24}$/), who: s(d.who, UID_S),
+    why: d.why === 'appeal' || RP_WHY.some(x => x[0] === d.why) ? d.why : 'other', sub: RP_ILL.some(x => x[0] === d.sub) ? d.sub : '',
+    note: str(d.note, 1000),
+    snap: { t: typeof sn.t === 'string' ? sn.t.slice(0, 2000) : '', ti: str(sn.ti, 200), md: Array.isArray(sn.md) ? sn.md.filter(p => typeof p === 'string' && PPATH.test(p)).slice(0, 4) : [] },
+    st: ['open', 'done', 'dismissed'].includes(d.st) ? d.st : 'open', act: ['removed', 'suspended', 'lifted', 'none'].includes(d.act) ? d.act : '',
+    rv: typeof d.rv === 'string' ? d.rv.slice(0, 64) : '', rat: num(d.rat)
+  };
+}
+const rpOut = r => ({ by: r.by, at: r.at, k: r.k, ref: clone(r.ref), sid: r.sid, who: r.who, why: r.why, sub: r.sub, note: r.note, snap: clone(r.snap), st: r.st, act: r.act, rv: r.rv, rat: r.rat, v: 1 });
+const rpWhy = r => (r.k === 'appeal' ? 'Asked us to look again' : r.why === 'illegal' ? 'Illegal: ' + ((RP_ILL.find(x => x[0] === r.sub) || [0, 'something else'])[1]).toLowerCase() : (RP_WHY.find(x => x[0] === r.why) || [0, 'Something else'])[1]);
+/* what a report is about, as a sentence: "@dee’s thread, “You know who you are”" */
+function rpAbout(r) {
+  const w = r.who ? who(r.who) : null, at = w ? '@' + (w.handle || w.name) : '', ti = r.snap.ti;
+  const own = thing => (w ? (r.who === S.uid ? 'Your ' : at + '’s ') : 'A ') + thing;
+  switch (r.k) {
+    case 'appeal': return r.ref.path === 'account' ? 'About ' + (r.who === S.uid ? 'your' : at + '’s') + ' suspension' : 'About a decision on a report';
+    case 'profile': return 'The profile ' + (at || 'of someone');
+    case 'com': return 'The community ' + (ti || '');
+    case 'thread': return own('thread') + (ti ? ', “' + ti + '”' : '');
+    case 'review': return own('review') + (ti ? ' of ' + ti : '');
+    case 'cmsg': return own('message') + (ti ? ' in ' + ti : '');
+    case 'gmsg': return own('message') + (ti ? ' in the group chat ' + ti : ' in a private chat');
+    default: return own(RP_KIND[r.k] || 'post');
+  }
+}
+function rpOutcome(r) {
+  if (r.st === 'open') return 'We haven’t looked at it yet.';
+  if (r.k === 'appeal') return r.act === 'lifted' ? 'We looked again and lifted the suspension.' : r.act === 'removed' ? 'We looked again and took it down.' : 'We looked again, and our decision stands.';
+  return r.act === 'removed' ? 'We took it down. Thanks for telling us.' : r.act === 'suspended' ? 'We suspended the account. Thanks for telling us.' : 'We looked at it, and it doesn’t break Leto’s rules.';
+}
+
+/* your standing on Leto, the reports you can see (all of them, for admins), and who's suspended */
+function watchMod() {
+  if (S.modOn || !S.mod || !S.db || !S.uid) return;
+  S.modOn = true;
+  /* checked again every few minutes and whenever Leto comes back on screen, so a suspension (or its end) shows up */
+  const me = () => Promise.resolve(S.mod.me()).then(x => {
+    const was = S.modMe;
+    S.modMe = x || { admin: false, suspended: false };
+    if (S.modMe.admin && !(was && was.admin)) loadSus();
+    if (!was || was.admin !== S.modMe.admin || was.suspended !== S.modMe.suspended || was.why !== S.modMe.why) schedule();
+  }, () => {});
+  me();
+  setInterval(me, 5 * MIN);
+  D.addEventListener('visibilitychange', () => { if (D.visibilityState === 'visible') me(); });
+  try {
+    S.db.collection('report').orderBy('at', 'desc').limit(500).onSnapshot(snap => {
+      const m = new Map();
+      for (const d of snap.docs) if (d.exists) { const r = cleanReport(d.id, d.data()); if (r) m.set(r.id, r); }
+      S.reports = m; S.repReady = true; schedule();
+    }, () => { S.repReady = true; schedule(); });
+  } catch (e) { S.repReady = true; }
+}
+function loadSus() { if (S.mod && isAdmin()) Promise.resolve(S.mod.suspended()).then(l => { S.sus = new Map(l.map(x => [x.uid, x])); S.susReady = true; schedule(); }, () => {}); }
+
+/* reporting */
+function reportDlg(o) {
+  if (!canReport()) { toast('Reporting works on Leto’s website.'); return; }
+  let why = '', sub = '';
+  const subSel = h('select', { id: 'rp-sub', class: 'inp' }, h('option', { value: '', text: 'Pick one' }), RP_ILL.map(([k, l]) => h('option', { value: k, text: l })));
+  const subBox = h('div', { class: 'rpsub', hidden: true }, h('label', { class: 'lab', for: 'rp-sub', text: 'What kind?' }), subSel);
+  const help = h('div', { class: 'rphelp', hidden: true });
+  const note = h('textarea', { id: 'rp-n', class: 'inp', rows: '3', maxlength: '1000', placeholder: 'Anything that would help us understand (optional)' });
+  const err = h('p', { class: 'err', role: 'alert' });
+  const btn = h('button', { type: 'submit', class: 'primary big', text: 'Send report', disabled: true });
+  const paint = () => {
+    subBox.hidden = why !== 'illegal';
+    const hurt = why === 'harm' || sub === 'suicide', kid = sub === 'csea', danger = sub === 'threat' || sub === 'terror';
+    help.hidden = !(hurt || kid || danger);
+    help.replaceChildren(...(kid ? [h('p', { text: 'If a child is in danger right now, call 999 in the UK or 911 in the US.' }), h('p', null, 'You can also report child sexual abuse images to the ', h('a', { href: 'https://www.iwf.org.uk', target: '_blank', rel: 'noopener noreferrer', text: 'Internet Watch Foundation' }), ', or in the US to the ', h('a', { href: 'https://report.cybertip.org', target: '_blank', rel: 'noopener noreferrer', text: 'NCMEC CyberTipline' }), '.')]
+      : hurt ? [h('p', { text: 'If someone is in danger right now, call 999 in the UK or 911 in the US.' }), h('p', { text: 'If you’re struggling yourself, you can talk to Samaritans for free at any time on 116 123 (UK and Ireland), or call or text 988 in the US.' })]
+      : danger ? [h('p', { text: 'If someone is in danger right now, call 999 in the UK or 911 in the US.' })] : []));
+    btn.disabled = !why || (why === 'illegal' && !sub) || (why === 'other' && !note.value.trim());
+  };
+  const opts = h('div', { class: 'rpopts', role: 'radiogroup', 'aria-label': 'What’s wrong with it?' }, RP_WHY.map(([k, l, d]) => h('label', { class: 'rpopt' },
+    h('input', { type: 'radio', name: 'rp-why', value: k, onchange: () => { why = k; paint(); } }), h('span', null, h('b', { text: l }), d ? h('small', { text: d }) : null))));
+  subSel.addEventListener('change', () => { sub = subSel.value; paint(); });
+  note.addEventListener('input', paint);
+  const form = h('form', { class: 'joinf', onsubmit: async e => {
+    e.preventDefault();
+    if (btn.disabled) return;
+    btn.disabled = true; err.textContent = '';
+    const id = newId(), sn = o.snap || {};
+    const r = { by: S.uid, at: Date.now(), k: o.k, ref: { path: o.path || '', item: o.item || '', body: o.body || '', href: o.href || '' }, sid: o.sid || '', who: o.who || '', why, sub: why === 'illegal' ? sub : '',
+      note: note.value.trim().slice(0, 1000), snap: { t: (sn.t || '').slice(0, 2000), ti: (sn.ti || '').slice(0, 200), md: (sn.md || []).filter(p => PPATH.test(p)).slice(0, 4) }, st: 'open', v: 1 };
+    try { await put(S.db.doc('report/' + id), r); }
+    catch (x) { btn.disabled = false; err.textContent = 'Your report didn’t send. Check your connection and try again.'; return; }
+    const c = cleanReport(id, r);
+    if (c) { S.reports.set(id, c); schedule(); }
+    openDlg(h('div', { class: 'ask' }, h('h2', { text: 'Thanks for telling us' }),
+      h('p', { text: 'We’ll look at it and send you a notification when we’ve decided what to do. We don’t tell anyone who reported them.' }),
+      h('div', { class: 'ask-b' }, h('a', { class: 'ghost', href: '#reports', text: 'Your reports', onclick: closeDlg }), h('button', { type: 'button', class: 'primary', text: 'Done', onclick: closeDlg }))), true);
+  } }, h('p', { class: 'lab', id: 'rp-l', text: 'What’s wrong with it?' }), opts, subBox, help, h('label', { class: 'lab', for: 'rp-n', text: 'More details' }), note,
+    o.warn ? h('p', { class: 'fine', text: o.warn }) : null, h('p', { class: 'fine', text: 'Only Leto’s admins see reports. We don’t tell anyone who reported them.' }), err, btn);
+  opts.setAttribute('aria-labelledby', 'rp-l');
+  openDlg(h('div', { class: 'dlg-pad' }, dlgHead('Report ' + o.label), form));
+}
+const snapMd = md => (md || []).map(m => m.p);
+function reportPost(p) { reportDlg({ k: 'post', label: p.ai ? 'this AI reply' : p.rmx ? 'this remix' : 'this post', path: 'people/' + p.uid + '/posts/' + p.id, href: '#post-' + p.id, who: p.ai ? '' : p.uid, snap: { t: p.text, md: snapMd(p.md) } }); }
+function reportUser(uid) { const w = who(uid), pr = prof(uid); reportDlg({ k: 'profile', label: '@' + (w.handle || w.name), path: 'people/' + uid, href: profHref(uid), who: uid, snap: { ti: w.name + (w.handle ? ' (@' + w.handle + ')' : ''), t: (pr && pr.bio) || '' } }); }
+function reportThread(t) { const sid = t.space || null; reportDlg({ k: 'thread', label: 'this thread', path: fdoc(sid, t.uid), item: 'th:' + t.id, body: t.nb ? fdoc(sid, t.uid) + '/t/' + t.id : '', href: '#t-' + t.id, sid: sid || '', who: t.uid, snap: { ti: t.ti, t: S.bodies.get(t.id) || t.s || '' } }); }
+function reportComment(tk, c) { const sid = spOf(tk); reportDlg({ k: 'comment', label: 'this comment', path: fdoc(sid, c.uid) + '/k/' + tk, item: 'k:' + c.id, href: tk.slice(0, 2) === 'g-' ? '#game-' + tk.slice(2) : '#t-' + tk, sid: sid || '', who: c.uid, snap: { t: c.t } }); }
+function reportReview(r) { const f = S.films.get(r.fid); reportDlg({ k: 'review', label: 'this review', path: 'reviews/' + r.uid, item: 'rv:' + r.fid, href: filmHref(r.fid), who: r.uid, snap: { ti: f ? filmName(f) : r.fid, t: r.t || '' } }); }
+function reportCMsg(sp, ch, m) { reportDlg({ k: 'cmsg', label: 'this message', path: 'space/' + sp.id + '/x/' + ch + '/m/' + m.id, href: '#fc-' + sp.id + '.' + ch + '~' + m.id, sid: sp.id, who: m.uid, snap: { ti: sp.m.n + ' #' + ((sp.m.chn.find(x => x.id === ch) || { n: ch }).n), t: m.p.t || '', md: snapMd(m.p.md) } }); }
+function reportGMsg(c, m) {
+  reportDlg({ k: 'gmsg', label: 'this message', who: m.p && m.p.ai ? '' : m.uid, snap: { ti: isDM(c) ? '' : chatName(c), t: (m.p && m.p.t) || (m.p && m.p.md ? '(a photo or video)' : '') },
+    warn: 'Group chats are end-to-end encrypted, so Leto can’t read them. Reporting sends this message’s text to Leto’s admins. Photos and videos aren’t sent.' });
+}
+function reportCom(c) { reportDlg({ k: 'com', label: c.n, path: 'space/' + c.id, href: '#f-' + c.id, sid: c.id, who: c.by || '', snap: { ti: c.n, t: c.d || '' } }); }
+/* the ⋯ button on someone's profile */
+function profMenu(uid) {
+  if (!uid || uid === AI || uid === S.uid || !canReport()) return null;
+  return h('button', { type: 'button', class: 'iconbtn pmenu2', 'aria-label': 'More options for this profile', onclick: e => {
+    const w = who(uid), items = [{ icon: 'flag', label: 'Report @' + (w.handle || w.name), fn: () => reportUser(uid) }];
+    if (isAdmin()) items.push(S.sus.has(uid) ? { icon: 'check', label: 'Lift the suspension', fn: () => liftSus(uid) } : { icon: 'lock', label: 'Suspend this account', danger: true, fn: () => suspendDlg(uid, '') });
+    openMenu(e.currentTarget, items);
+  } }, icon('dots'));
+}
+
+/* asking for a decision to be looked at again */
+function appealDlg(o) {
+  if (!S.mod || !S.db || !S.uid) { toast('This works on Leto’s website.'); return; }
+  const ta = h('textarea', { id: 'ap-t', class: 'inp', rows: '5', maxlength: '1000', placeholder: o.place || 'Tell us what happened, and why you think we got it wrong.' });
+  const err = h('p', { class: 'err', role: 'alert' });
+  const btn = h('button', { type: 'submit', class: 'primary big', text: 'Send', disabled: true });
+  ta.addEventListener('input', () => { btn.disabled = !ta.value.trim(); });
+  openDlg(h('div', { class: 'dlg-pad' }, dlgHead('Ask us to look again'), h('p', { class: 'lead', text: o.lead || 'One of Leto’s admins will review it and let you know what we decide.' }),
+    h('form', { class: 'joinf', onsubmit: async e => {
+      e.preventDefault();
+      if (btn.disabled) return;
+      btn.disabled = true; err.textContent = '';
+      const id = newId(), r = { by: S.uid, at: Date.now(), k: 'appeal', ref: { path: o.path || 'account', item: '', body: '', href: '' }, sid: '', who: S.uid, why: 'appeal', sub: '', note: ta.value.trim().slice(0, 1000), snap: { t: '', ti: o.ti || '', md: [] }, st: 'open', v: 1 };
+      try { await put(S.db.doc('report/' + id), r); }
+      catch (x) { btn.disabled = false; err.textContent = 'That didn’t send. Check your connection and try again.'; return; }
+      const c = cleanReport(id, r);
+      if (c) { S.reports.set(id, c); schedule(); }
+      closeDlg(); toast('Sent. We’ll let you know what we decide.');
+    } }, h('label', { class: 'lab', for: 'ap-t', text: 'What should we look at again?' }), ta, err, btn)));
+  setTimeout(() => ta.focus(), 40);
+}
+/* for anyone whose account is suspended, at the top of Home */
+function susBar() {
+  const why = S.modMe && S.modMe.why;
+  return h('div', { class: 'note-bar susbar' }, h('b', { text: 'Your account is suspended.' }),
+    h('span', { text: 'You can still read Leto, but you can’t post, comment, message, react or vote.' + (why ? ' The reason we gave: ' + why : '') }),
+    h('div', { class: 'row' }, h('button', { type: 'button', class: 'ghost sm', onclick: () => appealDlg({ lead: 'If you think we got this wrong, tell us. One of Leto’s admins will look at your suspension again.', ti: 'Suspension' }) }, 'Ask us to look again'), h('a', { class: 'ghost sm', href: '#rules', text: 'Leto’s rules' })));
+}
+
+/* admins: taking things down, and suspending accounts */
+async function rmReported(r) {
+  const M = S.mod, path = r.ref.path, item = r.ref.item;
+  const drop = (d, uid) => { const md = isObj(d) && uid ? cleanPostMedia(d.md, uid) : []; if (md.length) dropPostMedia(md); };
+  try {
+    if (r.k === 'post') { const d = await M.peek(path); if (!(await M.fix(path, null)) && d) return false; drop(d, pathUid(path)); }
+    else if (r.k === 'thread') { const b = r.ref.body ? await M.peek(r.ref.body) : null; await M.fix(path, item); if (r.ref.body) await M.fix(r.ref.body, null); drop(b, pathUid(path)); }
+    else if (r.k === 'comment') { const d = await M.peek(path), c = d && isObj(d.items) ? d.items[item.slice(2)] : null; await M.fix(path, item); drop(c, pathUid(path)); }
+    else if (r.k === 'review') await M.fix(path, item);
+    else if (r.k === 'cmsg') { const d = await M.peek(path); await M.fix(path, null); drop(d, d && typeof d.u === 'string' ? d.u : ''); }
+    else if (r.k === 'com' && S.spaces && r.sid) await S.spaces.drop(r.sid);
+    else return false;
+  } catch (e) { writeFailed(e); return false; }
+  return true;
+}
+/* closing a report; taking something down closes every other open report about the same thing too */
+async function rpClose(r, st, act) {
+  const same = act === 'removed' ? [...S.reports.values()].filter(x => x.id !== r.id && x.st === 'open' && x.k !== 'appeal' && x.ref.path && x.ref.path === r.ref.path && x.ref.item === r.ref.item) : [];
+  for (const x of [r].concat(same)) {
+    const out = Object.assign(rpOut(x), { st, act, rv: S.uid, rat: Date.now() });
+    try { await put(S.db.doc('report/' + x.id), out); } catch (e) { writeFailed(e); return false; }
+    S.reports.set(x.id, cleanReport(x.id, out));
+  }
+  schedule();
+  return true;
+}
+function suspendDlg(uid, why, done) {
+  const w = who(uid), inp = h('input', { id: 'su-w', class: 'inp', maxlength: '300', autocomplete: 'off', value: why || '' });
+  const err = h('p', { class: 'err', role: 'alert' });
+  const btn = h('button', { type: 'submit', class: 'primary big danger', text: 'Suspend account' });
+  openDlg(h('div', { class: 'dlg-pad' }, dlgHead('Suspend @' + (w.handle || w.name) + '?'),
+    h('p', { class: 'lead', text: 'They’ll still be able to read Leto, but not post, comment, message, react or vote until you lift it. They’ll see the reason you give here.' }),
+    h('form', { class: 'joinf', onsubmit: async e => {
+      e.preventDefault();
+      btn.disabled = true;
+      let ok = false;
+      try { ok = await S.mod.suspend(uid, true, inp.value.trim()); } catch (x) {}
+      if (!ok) { btn.disabled = false; err.textContent = 'That didn’t work. Admins can’t be suspended, and your connection may have dropped.'; return; }
+      S.sus.set(uid, { uid, at: Date.now(), why: inp.value.trim() }); loadSus();
+      closeDlg(); toast('Suspended @' + (w.handle || w.name) + '.');
+      if (done) done();
+    } }, h('label', { class: 'lab', for: 'su-w', text: 'Reason' }), inp, err, btn)));
+  setTimeout(() => inp.focus(), 40);
+}
+async function liftSus(uid, done) {
+  const w = who(uid);
+  if (!(await ask({ title: 'Lift the suspension?', body: '@' + (w.handle || w.name) + ' will be able to post, comment and message again.', ok: 'Lift it' }))) return false;
+  let ok = false;
+  try { ok = await S.mod.suspend(uid, false, null); } catch (e) {}
+  if (!ok) { toast('That didn’t work. Try again.'); return false; }
+  S.sus.delete(uid); loadSus();
+  toast('Lifted the suspension on @' + (w.handle || w.name) + '.');
+  if (done) await done();
+  return true;
+}
+
+/* one report, as an admin sees it (or, without the buttons, as whoever sent it sees it) */
+function repCard(r, admin) {
+  const by = who(r.by), tgt = r.who ? who(r.who) : null, live = S.rpeek.get(r.id), sus = r.who && S.sus.has(r.who);
+  const kids = [h('div', { class: 'rp-h' }, h('span', { class: 'rp-k' }, icon(r.k === 'appeal' ? 'msg' : 'flag'), h('b', { text: rpWhy(r) })), h('time', { text: ago(r.at), title: fullTime(r.at) }))];
+  kids.push(h('p', { class: 'rp-m' }, admin ? [r.k === 'appeal' ? ['From ', h('b', { text: by.name })] : ['Reported by ', h('b', { text: by.name })], '. '] : null, rpAbout(r) + '.'));
+  if (r.snap.t || r.snap.md.length) kids.push(h('div', { class: 'rp-snap' }, r.snap.t ? h('span', { text: r.snap.t }) : null,
+    r.snap.md.length && postMediaOK() ? h('div', { class: 'rp-md' }, r.snap.md.map(p => h('img', { src: S.media.postUrl(p), alt: '', loading: 'lazy' }))) : null));
+  if (r.note) kids.push(h('p', { class: 'rp-note' }, h('b', { text: r.k === 'appeal' ? (admin ? 'What they said: ' : 'What you said: ') : admin ? 'Their note: ' : 'Your note: ' }), r.note));
+  if (admin && r.st === 'open' && live) kids.push(h('p', { class: 'rp-live' + (live.up ? ' up' : ''), text: live.up ? 'It’s still up.' : 'It’s already gone.' }));
+  if (admin && sus) kids.push(h('p', { class: 'rp-live up', text: '@' + (tgt.handle || tgt.name) + ' is suspended.' }));
+  if (!(admin && r.st === 'open')) kids.push(h('p', { class: 'rp-st ' + (r.st === 'open' ? 'open' : 'done'), text: admin ? rpDone(r) : rpOutcome(r) }));
+  const acts = [];
+  if (admin && r.st === 'open') {
+    if (r.ref.href && r.k !== 'appeal') acts.push(h('a', { class: 'ghost sm', href: r.ref.href, text: 'Open it' }));
+    if (r.k === 'appeal') {
+      if (r.ref.path.slice(0, 7) === 'report/') acts.push(h('button', { type: 'button', class: 'ghost sm', onclick: () => { const x = S.reports.get(r.ref.path.slice(7)); if (x) { S.repFocus = x.id; schedule(); } else toast('That report isn’t here any more.'); } }, 'See the report'));
+      if (sus) acts.push(h('button', { type: 'button', class: 'primary sm', onclick: () => liftSus(r.who, () => rpClose(r, 'done', 'lifted')) }, 'Lift the suspension'));
+      acts.push(h('button', { type: 'button', class: 'ghost sm', onclick: async () => { if (await rpClose(r, 'dismissed', 'none')) toast('Closed. We’ve told them the decision stands.'); } }, 'Keep the decision'));
+    } else {
+      if (!['profile', 'gmsg'].includes(r.k) && !(live && !live.up)) acts.push(h('button', { type: 'button', class: 'ghost sm danger', onclick: async () => {
+        if (!(await ask({ title: 'Take it down?', body: r.k === 'com' ? 'This deletes the whole community, with everything in it. It can’t be undone.' : 'It’ll be removed from Leto for everyone. This can’t be undone.', ok: 'Take it down', danger: true }))) return;
+        if (!(await rmReported(r))) { toast('Couldn’t take it down. Try again.'); return; }
+        S.rpeek.set(r.id, { up: false });
+        if (await rpClose(r, 'done', 'removed')) toast('Taken down. We’ve told whoever reported it.');
+      } }, icon('trash'), 'Take it down'));
+      acts.push(h('button', { type: 'button', class: 'ghost sm', onclick: async () => { if (await rpClose(r, 'dismissed', 'none')) toast('Closed with no action.'); } }, 'No action'));
+      if (r.who && r.who !== S.uid && !sus) acts.push(h('button', { type: 'button', class: 'ghost sm', onclick: () => suspendDlg(r.who, rpWhy(r), () => rpClose(r, 'done', 'suspended')) }, icon('lock'), 'Suspend @' + (tgt.handle || tgt.name)));
+    }
+  } else if (!admin && r.st !== 'open' && r.k !== 'appeal') {
+    acts.push(h('button', { type: 'button', class: 'ghost sm', onclick: () => appealDlg({ path: 'report/' + r.id, ti: 'My report: ' + rpWhy(r).toLowerCase(), lead: 'Tell us why you think we got this report wrong, and one of Leto’s admins will look again.' }) }, 'Ask us to look again'));
+  }
+  if (admin && r.st !== 'open' && sus && r.k !== 'appeal') acts.push(h('button', { type: 'button', class: 'ghost sm', onclick: () => liftSus(r.who) }, 'Lift the suspension'));
+  if (acts.length) kids.push(h('div', { class: 'row rp-act' }, acts));
+  return h('article', { class: 'rpcard' + (r.why === 'illegal' ? ' ill' : '') + (r.st !== 'open' ? ' closed' : '') + (S.repFocus === r.id ? ' focus' : ''), 'data-rid': r.id }, kids);
+}
+const rpDone = r => (r.k === 'appeal' ? (r.act === 'lifted' ? 'Suspension lifted' : 'Decision kept') : r.act === 'removed' ? 'Taken down' : r.act === 'suspended' ? 'Account suspended' : 'No action') + (r.rat ? ', ' + ago(r.rat) + ' ago' : '');
+const rpSig = r => [r.id, r.st, r.act, r.rat, who(r.by).name, r.who ? who(r.who).handle : '', (S.rpeek.get(r.id) || {}).up, r.who && S.sus.has(r.who), S.repFocus === r.id].join(',');
+/* admins: is the reported thing still there? Looked up once per report */
+function rpPeek(r) {
+  if (S.rpeek.has(r.id) || !r.ref.path || r.ref.path.slice(0, 7) === 'report/' || r.ref.path === 'account' || r.k === 'gmsg') return;
+  S.rpeek.set(r.id, null);
+  Promise.resolve(S.mod.peek(r.ref.path)).then(d => {
+    const k = r.ref.item.slice(r.ref.item.indexOf(':') + 1);
+    const up = !!d && (r.k === 'comment' ? !!(isObj(d.items) && isObj(d.items[k]) && !d.items[k].del) : r.k === 'thread' ? !!(isObj(d.th) && d.th[k]) : r.k === 'review' ? !!(isObj(d.f) && d.f[k]) : true);
+    S.rpeek.set(r.id, { up }); schedule();
+  }, () => { S.rpeek.delete(r.id); });
+}
+
+VIEWS.reports = {
+  mount(v) { v.tab = 'open'; v.head = h('div', { class: 'hold' }); v.tabs = h('div'); v.list = h('div'); v.root = h('div', null, v.head, v.tabs, v.list); },
+  update(v) {
+    const adm = isAdmin();
+    setKey(v.head, 'h' + adm, () => vhead(adm ? 'Reports' : 'Your reports', true, adm ? 'Everything people have reported to Leto' : 'What you’ve reported, and what we decided'));
+    if (!S.mod) { setKey(v.list, 'off' + S.conn, () => h('p', { class: 'state', text: S.conn === 'wait' ? 'Loading…' : 'Reporting works on Leto’s website.' })); return; }
+    if (!S.repReady || !S.modMe) { setKey(v.list, 'wait', () => h('p', { class: 'state', text: 'Loading…' })); return; }
+    const all = [...S.reports.values()];
+    if (!adm) {
+      const mine = all.filter(r => r.by === S.uid).sort((a, b) => b.at - a.at);
+      v.tabs.replaceChildren(); v.tabs._k = '';
+      setKey(v.list, 'm|' + mine.map(rpSig).join(';'), () => [mine.length ? h('div', null, mine.map(r => repCard(r, false))) : h('p', { class: 'state', text: 'You haven’t reported anything. To report something, use the ⋯ menu on a post, profile or message, or the Report button on comments, reviews and threads.' }),
+        h('p', { class: 'fine padrow rpfoot' }, 'Did we take down something of yours, or suspend your account? ', h('button', { type: 'button', class: 'linkbtn', text: 'Ask us to look again', onclick: () => appealDlg({ ti: 'Something of mine', lead: 'Tell us what we took down or what happened, and why you think we got it wrong.' }) }), '. ', h('a', { href: '#rules', text: 'Leto’s rules' }), ' explain what’s allowed.')]);
+      return;
+    }
+    const open = all.filter(r => r.st === 'open').sort((a, b) => (b.why === 'illegal') - (a.why === 'illegal') || (b.sub === 'csea') - (a.sub === 'csea') || a.at - b.at);
+    const done = all.filter(r => r.st !== 'open').sort((a, b) => (b.rat || b.at) - (a.rat || a.at)).slice(0, 100), sus = [...S.sus.values()];
+    if (S.repFocus && S.reports.has(S.repFocus)) v.tab = S.reports.get(S.repFocus).st === 'open' ? 'open' : 'done';
+    for (const r of open.slice(0, 30)) rpPeek(r);
+    const tabs = [['open', 'To review' + (open.length ? ' (' + open.length + ')' : '')], ['done', 'Done'], ['sus', 'Suspended' + (sus.length ? ' (' + sus.length + ')' : '')]];
+    setKey(v.tabs, v.tab + tabs.map(t => t[1]).join(), () => h('div', { class: 'tabs', role: 'tablist' }, tabs.map(([k, l]) => h('button', { type: 'button', role: 'tab', 'aria-selected': v.tab === k ? 'true' : 'false', onclick: () => { v.tab = k; S.repFocus = null; v.tabs._k = ''; schedule(); } }, l))));
+    if (v.tab === 'sus') {
+      if (!S.susReady) loadSus();
+      setKey(v.list, 's|' + sus.map(x => x.uid + x.why + who(x.uid).name).join(';'), () => (sus.length ? h('div', null, sus.map(x => h('article', { class: 'rpcard' },
+        h('div', { class: 'rp-h' }, h('a', { class: 'rp-k', href: profHref(x.uid) }, avatar(x.uid, 's24'), h('b', { text: who(x.uid).name }), h('span', { class: 'rp-m', text: '@' + (who(x.uid).handle || '?') })), h('time', { text: 'since ' + ago(x.at) })),
+        x.why ? h('p', { class: 'rp-note' }, h('b', { text: 'Reason: ' }), x.why) : null,
+        h('div', { class: 'row rp-act' }, h('button', { type: 'button', class: 'ghost sm', onclick: () => liftSus(x.uid) }, 'Lift the suspension')))))
+        : h('p', { class: 'state', text: 'Nobody is suspended.' })));
+      return;
+    }
+    const list = v.tab === 'open' ? open : done;
+    setKey(v.list, v.tab + '|' + list.map(rpSig).join(';'), () => (list.length ? h('div', null, list.map(r => repCard(r, true)))
+      : h('p', { class: 'state', text: v.tab === 'open' ? 'Nothing to review. New reports show up here, with anything illegal at the top.' : 'No closed reports yet.' })));
+    if (S.repFocus) { const el = v.list.querySelector('[data-rid="' + S.repFocus + '"]'); if (el && !el._seen) { el._seen = true; setTimeout(() => el.scrollIntoView({ block: 'center' }), 30); } }
+  }
+};
+
+/* the rules, for everyone */
+function rulesBody() {
+  const para = t => h('p', null, rich(t));
+  return h('article', { class: 'rules-pg' }, h('p', { class: 'upd', text: 'Last updated ' + RULES.updated + '.' }), RULES.intro.map(para),
+    RULES.sections.map(s => [h('h2', { text: s.h }), (s.p || []).map(para), s.li ? h('ul', null, s.li.map(x => h('li', null, rich(x)))) : null]),
+    S.mod ? h('p', null, h('a', { href: '#reports', text: 'Your reports' })) : null);
+}
+VIEWS.rules = {
+  mount(v) { v.head = vhead(RULES.title, true, 'What’s allowed, and how reporting works'); v.body = h('div'); v.root = h('div', null, v.head, v.body); },
+  update(v) { setKey(v.body, 'r' + !!S.mod, rulesBody); }
+};
 /* ---------- live chat in communities, like Discord's text channels ----------
    Each message is its own document at space/<id>/x/<channel>/m/<message>, so a channel's newest messages come back in one
    query and new ones arrive live. Each person's reactions in a channel sit in one document, space/<id>/x/<channel>/r/<person>.
@@ -7812,6 +8534,7 @@ function ccAct(v, sp, m, b, M) {
       if (mine) items.push({ icon: 'edit', label: 'Edit message', fn: () => { v.edit = m.id; schedule(); } });
       if (m.p.t) items.push({ icon: 'copy', label: 'Copy text', fn: () => copyText(m.p.t) });
       items.push({ icon: 'link', label: 'Copy link to message', fn: () => copyText(pageUrl() + '#fc-' + sp.id + '.' + v.ch + '~' + m.id) });
+      if (!mine && canReport()) items.push({ icon: 'flag', label: 'Report message', fn: () => reportCMsg(sp, v.ch, m) });
       if (mine) items.push({ icon: 'trash', label: 'Delete message', danger: true, fn: () => ccDelete(v, sp, m) });
       else if (spMod(sp.id) || (S.owner && sp.m.pub)) items.push({ icon: 'trash', label: 'Remove message', danger: true, fn: () => ccDelete(v, sp, m) });
       v.sel = null;
@@ -8288,6 +9011,7 @@ function msgAct(v, c, m, b) {
       if (p && p.md) items.push({ icon: 'download', label: MEDIA_T[p.md.t] === 'v' ? 'Save video' : 'Save photo', fn: () => saveMedia(p.md) });
       if (p && canManage(c, S.uid)) items.push({ icon: 'pin', label: pinned ? 'Unpin message' : 'Pin message', fn: () => togglePin(c, m) });
       if (!mine) items.push({ icon: 'eye', label: 'Mark unread', fn: () => markUnread(c, v, m) });
+      if (!mine && p && canReport()) items.push({ icon: 'flag', label: 'Report message', fn: () => reportGMsg(c, m) });
       if (mine) items.push({ icon: 'trash', label: 'Delete message', danger: true, fn: () => deleteMsg(c, m) });
       else if (isAdm(c, S.uid) && !isDM(c)) items.push({ icon: 'trash', label: 'Remove message', danger: true, fn: () => hideMsg(c, m) });
       v.sel = null;
@@ -8705,11 +9429,13 @@ function render() {
 }
 function chrome() {
   const r = S.route.name;
-  const nav = r === 'profile' ? (V.route.handle === 'letoai' ? 'ai' : S.me && V.route.handle === S.me.handle ? 'me' : '') : r === 'chat' ? 'messages' : r === 'com' || r === 'thread' || r === 'team' || r === 'game' || r === 'join' || r === 'comchat' ? 'forums' : r === 'film' ? 'reviews' : r === 'room' ? 'radio' : r;
+  const nav = r === 'profile' ? (V.route.handle === 'letoai' ? 'ai' : S.me && V.route.handle === S.me.handle ? 'me' : '') : r === 'chat' ? 'messages' : r === 'com' || r === 'thread' || r === 'team' || r === 'game' || r === 'join' || r === 'comchat' ? 'forums' : r === 'film' ? 'reviews' : r === 'room' ? 'radio' : r === 'rmx' ? 'remix' : r;
   for (const a of D.querySelectorAll('[data-r]')) { if (a.dataset.r === nav) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }
   const ev = S.me ? alerts() : [], seen = +(LS.get('odyssey.seen') || 0);
   const un = r !== 'notifications' && ev.length > 0 && ev[0].at > seen;
   for (const d of D.querySelectorAll('.dot.dn')) d.hidden = !un;
+  const rxs = +(LS.get(RXSEEN) || 0), rxn = r !== 'remix' && !!S.me && postMediaOK() && challenges().some(c => c.uid !== S.uid && c.at > rxs && rxOpen(c));
+  for (const d of D.querySelectorAll('.dot.dx')) d.hidden = !rxn;
   const um = chatBadge();
   for (const d of D.querySelectorAll('.dot.dm')) { d.hidden = !um; const t = um ? (um > 99 ? '99+' : String(um)) : ''; if (d.textContent !== t) d.textContent = t; }
   const mc = $('#meCard');
@@ -8744,6 +9470,7 @@ function side() {
 function afterIndex() {
   if (S.db && S.uid) watchPrefs();
   if (S.spaces && S.db && S.uid) { watchSpaces(); spRoles(); watchMentions(); }
+  if (S.mod && S.db && S.uid) watchMod();
   if (S.live && S.db && S.uid) { watchRadio(); watchTmdb(); }
   if (S.me && canPost() && S.keyState === 'idle' && S.peopleReady) ensureKeys();
   if (S.prefsReady) { S.roomOff = !prefsNow().act; if (S.me && !S.roomOff && !S.roomState) roomStart(); }
@@ -9710,7 +10437,8 @@ VIEWS.room = {
 function parseRoute() {
   let s = '', m;
   try { s = decodeURIComponent(W.location.hash.slice(1)); } catch (e) {}
-  if (['explore', 'notifications', 'me', 'messages', 'forums', 'reviews', 'radio'].includes(s)) return { name: s };
+  if (['explore', 'notifications', 'me', 'messages', 'forums', 'reviews', 'radio', 'remix', 'rules', 'reports'].includes(s)) return { name: s };
+  if ((m = s.match(/^remix-([a-z0-9]{6,40})$/))) return { name: 'rmx', id: m[1] };
   if ((m = s.match(/^room-([a-z0-9]{10,16})$/))) return { name: 'room', id: m[1] };
   if (s === 'films') return { name: 'reviews', kind: 'film' };
   if ((m = s.match(/^reviews-([a-z]+)$/)) && KINDS[m[1]]) return { name: 'reviews', kind: m[1] };
@@ -9743,7 +10471,8 @@ function act(btn) {
   switch (a) {
     case 'reply': if (p) compose({ reply: p.id }); break;
     case 'repost': if (p && needJoin()) openMenu(btn, [{ icon: 'repost', label: myRepostOf(p.id) ? 'Undo repost' : 'Repost', fn: () => toggleRepost(p) }, { icon: 'quote', label: 'Quote', fn: () => compose({ quote: p.id }) }]); break;
-    case 'pmenu': if (p) openMenu(btn, (p.text ? [{ icon: 'copy', label: 'Copy text', fn: () => copyText(p.text) }] : []).concat(canDelete(p) ? [{ icon: 'trash', label: p.uid === S.uid ? 'Delete post' : 'Remove post', danger: true, fn: () => removePost(p) }] : [])); break;
+    case 'pmenu': if (p) openMenu(btn, (p.text ? [{ icon: 'copy', label: 'Copy text', fn: () => copyText(p.text) }] : []).concat(canDelete(p) ? [{ icon: 'trash', label: p.uid === S.uid ? 'Delete post' : 'Remove post', danger: true, fn: () => removePost(p) }] : []).concat([{ icon: 'link', label: 'Copy link to post', fn: () => copyText(pageUrl() + '#post-' + p.id) }])
+      .concat(canReport() && (p.uid !== S.uid || p.ai) ? [{ icon: 'flag', label: p.ai ? 'Report this AI reply' : p.rmx ? 'Report this remix' : 'Report post', fn: () => reportPost(p) }] : [])); break;
     case 'like': if (p) toggleLike(p.id); break;
     case 'explain': if (p) explain(p.id); break;
     case 'xclose': { const x = p && S.explains.get(p.id); if (x) { x.open = false; schedule(); } break; }
@@ -9827,6 +10556,7 @@ $('#fab').addEventListener('click', () => {
   if (r === 'game') compose({ game: S.route.id });
   else if (r === 'forums' || r === 'com' || r === 'thread' || r === 'team') threadForm({ c: r === 'com' || r === 'team' ? S.route.id : r === 'thread' && S.idx.threads.get(S.route.id) ? S.idx.threads.get(S.route.id).c : null, tm: r === 'team' ? S.route.team : '', ch: r === 'com' && V ? V.ch || '' : r === 'thread' && S.idx.threads.get(S.route.id) ? S.idx.threads.get(S.route.id).ch || '' : '' });
   else if (r === 'reviews' || r === 'film') addFilm('', r === 'film' ? kindOf(S.route.id) : V && V.kind && V.kind !== 'all' ? V.kind : 'film');
+  else if (r === 'remix' || r === 'rmx') { const c = r === 'rmx' && S.idx.posts.get(S.route.id); if (c && c.rx && rxOpen(c)) rxRemix(c); else rxStart(); }
   else if (r === 'messages') newChat();
   else compose({});
 });
@@ -9857,6 +10587,7 @@ function start(hot) {
   try { if (W.letoHost.features && [].concat(W.letoHost.features).includes('media')) W.letoHost.use('media').then(md => { S.media = md || null; schedule(); }, () => {}); } catch (e) {}
   try { if (W.letoHost.features && [].concat(W.letoHost.features).includes('live')) W.letoHost.use('live').then(l => { S.live = l || null; schedule(); }, () => {}); } catch (e) {}
   try { if (W.letoHost.features && [].concat(W.letoHost.features).includes('spaces')) W.letoHost.use('spaces').then(x => { S.spaces = x || null; schedule(); }, () => {}); } catch (e) {}
+  try { if (W.letoHost.features && [].concat(W.letoHost.features).includes('mod')) W.letoHost.use('mod').then(x => { S.mod = x || null; schedule(); }, () => {}); } catch (e) {}
   W.letoHost.use('sample').then(s => { S.sample = s; schedule(); Promise.resolve().then(() => s.limits()).then(l => { S.ws = !!(l && l.webSearch); schedule(); }, () => { S.ws = false; }); }, () => {});
 }
 const hotApi = W.letoHost && W.letoHost.hot;
