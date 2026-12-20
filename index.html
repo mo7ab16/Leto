@@ -1245,6 +1245,44 @@ a.cc-sub:hover{color:var(--ink);text-decoration:underline}
 .rules-pg li{margin:5px 0}
 .rules-pg a{color:var(--sea);text-decoration:underline}
 .rules-pg .upd{color:var(--mute);font-size:14px;margin-top:4px}
+/* live draft order draws */
+.ni.shuffle{color:var(--gold)}
+.dwcard{display:flex;align-items:center;gap:10px;margin-top:10px;padding:10px 8px 10px 12px;border:1px solid var(--line);border-radius:14px;color:var(--ink)}
+.dwcard:hover{background:var(--soft)}
+.dwcard.live{border-color:color-mix(in srgb,var(--live) 60%,var(--line))}
+.dwc-i{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--gold) 18%,var(--bg));color:var(--gold)}
+.dwc-i .i{width:20px;height:20px}
+.dwcard .rxk>span{display:flex;align-items:center;gap:6px}
+.dw-wrap{position:relative;margin:12px 16px 0}
+.dw-stage{border-radius:24px;padding:22px 20px 24px;text-align:center;background:var(--soft);border:1px solid var(--line);min-height:200px;display:flex;flex-direction:column;justify-content:center}
+.dw-n{margin:0 0 12px;color:var(--mute);font-weight:600;font-size:14px}
+.dw-lab{margin:0;font-size:15px;color:var(--mute)}
+.dw-big{margin:6px 0 0;font:700 clamp(28px,8vw,40px)/1.1 var(--serif);color:var(--ink);overflow-wrap:anywhere}
+.dw-sub{margin:12px 0 0;color:var(--mute);font-size:14px}
+.dw-stage.spin .dw-big{color:var(--mute)}
+.dw-stage.land{border-color:var(--gold);background:light-dark(color-mix(in srgb,var(--gold) 12%,#fff),color-mix(in srgb,var(--gold) 8%,var(--bg)))}
+.dw-stage.first{border:2px solid var(--gold);background:light-dark(color-mix(in srgb,var(--gold) 22%,#fff),color-mix(in srgb,var(--gold) 12%,var(--bg)))}
+@media (prefers-reduced-motion:no-preference){.dw-stage.land .dw-big{animation:dwland .5s ease-out}}
+@keyframes dwland{from{transform:scale(.86);opacity:.4}to{transform:none;opacity:1}}
+.dw-fx{position:absolute;inset:0;pointer-events:none;overflow:hidden;border-radius:24px}
+.dw-bar{display:flex;align-items:center;gap:10px;padding:10px 16px;flex-wrap:wrap}
+.dw-live{display:inline-flex;align-items:center;gap:6px;font-weight:700;color:var(--live)}
+.dw-w{display:inline-flex;align-items:center;gap:5px;color:var(--mute);font-size:14px}
+.dw-w .i{width:16px;height:16px}
+.dw-rx{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--bg);font-size:20px;line-height:1;padding:0}
+.dw-rx:active{transform:scale(.92)}
+.dw-host{padding:0 16px 6px}
+.dw-host .row{gap:8px;flex-wrap:wrap}
+.dw-host .primary,.dw-host .ghost{display:inline-flex;align-items:center;gap:6px}
+.dw-host .i{width:18px;height:18px}
+.dw-share{margin-top:8px}
+.dw-list{list-style:none;margin:8px 0 0;padding:0 16px}
+.dw-list li{display:flex;align-items:center;gap:14px;padding:11px 6px;border-bottom:1px solid var(--line)}
+.dw-pk{width:30px;font:700 18px/1 var(--serif);color:var(--gold);text-align:right;flex:none}
+.dw-tm{font-weight:600;font-size:16px;overflow-wrap:anywhere}
+.dw-list li.tbd .dw-tm{color:var(--mute);font-weight:400}
+.dw-list li.new{background:color-mix(in srgb,var(--gold) 14%,transparent);border-radius:10px}
+.dw-foot{margin:14px 0 28px}
 </style>
 <nav id="tabs" aria-label="Main">
 <a href="#home" data-r="home" aria-label="Home"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 10.5 12 3.8l8.5 6.7V20a1 1 0 0 1-1 1h-5v-6.5h-5V21h-5a1 1 0 0 1-1-1z"/></svg></a>
@@ -2241,8 +2279,23 @@ function friendly(e) {
   return (e && e.message) || 'Something went wrong. Try again.';
 }
 let card = null;
+/* someone who opens a link to a page of Leto (a draw, an invite) before they have an account gets taken there once they're in,
+   even if confirming their email brought them back to the front page */
+const NEXT_RE = /^#[A-Za-z0-9~._-]{1,200}$/;
+function rememberNext() {
+  try { const hs = W.location.hash; if (NEXT_RE.test(hs) && hs !== '#home') W.localStorage.setItem('leto.next', JSON.stringify({ h: hs, at: Date.now() })); } catch (e) {}
+}
+function takeNext() {
+  try {
+    const nx = JSON.parse(W.localStorage.getItem('leto.next') || 'null');
+    W.localStorage.removeItem('leto.next');
+    const hs = W.location.hash;
+    if (nx && typeof nx.h === 'string' && NEXT_RE.test(nx.h) && Date.now() - nx.at < 3 * 86400000 && (hs.length <= 1 || hs === '#home')) W.location.hash = nx.h;
+  } catch (e) {}
+}
 function screen(kind, extra) {
   if (!scr) {
+    rememberNext();
     const bg = el('canvas', { class: 'oa-bg', 'aria-hidden': 'true' }), big = el('canvas', { class: 'oa-ring', 'aria-hidden': 'true' }), mk = el('canvas', { class: 'mark', 'aria-hidden': 'true' });
     card = el('div', { class: 'oa-card' });
     scr = el('div', { id: 'ody-auth', role: 'main' }, el('div', { class: 'oa-side' }, bg, big, el('div', { class: 'oa-brand' }, mk, el('span', { text: 'Leto' })),
@@ -2367,6 +2420,7 @@ async function enter() {
   closeScreen();
   account();
   keepStorage();
+  takeNext();
   ready.done = true;
   ready.res(true);
 }
@@ -2619,7 +2673,7 @@ const S = {
   local: new Map(), hidden: new Set(), me: null, meDirty: false, meWriting: false, created: false,
   reviews: new Map(), forum: new Map(), chatm: new Map(), films: new Map(), ready: {},
   spaces: null, space: new Map(), sg: { j: new Map(), i: new Map(), b: new Map() }, sgU: new Map(), sgReady: {},
-  mod: null, modMe: null, modOn: false, reports: new Map(), repReady: false, sus: new Map(), susReady: false, rpeek: new Map(), repFocus: null, spWatching: false, spSig: null,
+  mod: null, modMe: null, modOn: false, reports: new Map(), repReady: false, sus: new Map(), susReady: false, rpeek: new Map(), repFocus: null, dwState: new Map(), dwNext: new Map(), dwTimer: null, dwBusy: false, spWatching: false, spSig: null,
   prefs: null, prefsReady: false, prefsSub: null, prefsDirty: false, prefsWriting: false,
   names: {}, digest: null, digestLocal: null, dg: { busy: false, err: '' },
   pending: new Map(), aiFail: new Set(), aiOff: false, explains: new Map(), sums: new Map(),
@@ -2741,7 +2795,7 @@ function cleanPostMedia(a, uid) {
   const v = out.find(m => MEDIA_T[m.t] === 'v');
   return v ? [v] : out;
 }
-const mediaLabel = p => { const md = p && p.md; return !md || !md.length ? '' : MEDIA_T[md[0].t] === 'v' ? '🎥 Video' : md.length > 1 ? '📷 ' + md.length + ' photos' : '📷 Photo'; };
+const mediaLabel = p => { const md = p && p.md; if (p && p.draw && !(md && md.length)) return 'Draft draw: ' + p.draw.n; return !md || !md.length ? '' : MEDIA_T[md[0].t] === 'v' ? '🎥 Video' : md.length > 1 ? '📷 ' + md.length + ' photos' : '📷 Photo'; };
 const postMediaOK = () => !!(S.media && S.media.postUpload && S.media.postUrl);
 function cleanPost(uid, id, d) {
   if (!isObj(d) || !ID_RE.test(id)) return null;
@@ -2752,8 +2806,9 @@ function cleanPost(uid, id, d) {
     game: typeof d.game === 'string' && SLUG_RE.test(d.game) && lgOf(d.game) ? d.game : null, gx: null };
   if (p.game) p.gx = cleanSnap(d.gx);
   p.md = ai ? [] : cleanPostMedia(d.md, uid);
+  p.draw = !p.reply && !p.quote && !p.repost && !ai ? cleanDraw(d.draw) : null;
   if (p.repost) { p.text = ''; p.reply = null; p.quote = null; p.ai = false; p.film = null; p.game = null; p.gx = null; p.md = []; }
-  else if (!p.text.trim() && !p.film && !p.md.length) return null;
+  else if (!p.text.trim() && !p.film && !p.md.length && !p.draw) return null;
   const pic = p.md.length > 0 && MEDIA_T[p.md[0].t] === 'i';
   p.rx = d.rx === true && pic && !p.reply && !p.quote && !p.ai;
   p.rmx = d.rmx === true && pic && !!p.quote && !p.ai;
@@ -3495,6 +3550,7 @@ async function publish(f) {
   if (f.md && f.md.length) body.md = f.md;
   if (f.rx) body.rx = true;
   if (f.rmx) body.rmx = true;
+  if (f.draw) body.draw = f.draw;
   if (f.game) { body.game = f.game; const g = findGame(f.game); if (g) body.gx = { h: g.h, a: g.a, hi: g.hi, ai: g.ai, hs: g.hs, as: g.as, st: g.st, clk: g.clk, t: g.t, ti: g.ti, res: g.res }; }
   const p = cleanPost(S.uid, id, body);
   S.local.set(id, p); schedule();
@@ -6242,6 +6298,7 @@ function alerts() {
   for (const p of S.idx.posts.values()) {
     const a = authorOf(p);
     if (a === S.uid) continue;
+    if (p.draw && p.draw.go && (follows(S.uid, a) || dwSeen(p.id))) out.push({ type: 'drawlive', at: p.draw.go, who: a, p, dw: p.id });
     if (p.reply && mine.has(p.reply)) out.push({ type: 'reply', at: p.at, who: a, p });
     else if (p.repost && mine.has(p.repost)) out.push({ type: 'repost', at: p.at, who: a, p: S.idx.posts.get(p.repost) });
     else if (p.quote && mine.has(p.quote)) out.push(p.rmx ? { type: 'remix', at: p.at, who: a, p, rx: p.quote } : { type: 'quote', at: p.at, who: a, p });
@@ -6304,7 +6361,8 @@ function fillPost(el, it) {
   const q = p.quote ? S.idx.posts.get(p.quote) : null, parent = p.reply ? S.idx.posts.get(p.reply) : null, f = p.film ? S.films.get(p.film) : null;
   const sig = [p.id, p.text, (p.md || []).map(m => m.p).join(), k.lc, k.rc, k.sc, k.on, k.rp, w.name, w.avatar, w.handle, it.by ? who(it.by).name : '', it.mode, it.link, it.why || '', ago(p.at), S.pending.has(p.id), canDelete(p),
     q ? q.text + who(authorOf(q)).name + (q.md || []).length : p.quote ? 'gone' : '', parent ? who(authorOf(parent)).handle : '', S.idx.byHandle.size, f ? f.t + f.c1 : '', p.game ? (g => (g ? [g.hs, g.as, g.st, g.clk, g.res, freshLive(g)].join() : '-'))(findGame(p.game)) : '',
-    p.rx ? remixesOf(p.id).length + '|' + rxOpen(p) + '|' + canPost() : '', p.rmx && q ? q.uid + who(q.uid).handle : '', !!it.rxpage].join('\u0001');
+    p.rx ? remixesOf(p.id).length + '|' + rxOpen(p) + '|' + canPost() : '', p.rmx && q ? q.uid + who(q.uid).handle : '', !!it.rxpage,
+    p.draw ? [p.draw.st, p.draw.r.length, p.draw.at, p.draw.n, p.draw.t.join(), dwWhen(p.draw.at)].join('|') : ''].join('\u0001');
   if (el._sig !== sig) {
     el._sig = sig;
     el.className = 'post ' + (it.mode || 'feed') + (it.link ? ' linked' : '') + (p.ai ? ' is-ai' : '');
@@ -6332,6 +6390,7 @@ function postParts(it, k, q, parent) {
   if (p.text || !(p.md && p.md.length)) body.append(h('div', { class: 'ptxt' }, rich(p.text)));
   if (p.md && p.md.length) body.append(postMedia(p));
   if (p.rx && !it.rxpage) body.append(rxChip(p));
+  if (p.draw) body.append(drawCard(p));
   if (p.film) body.append(filmCard(p.film, p.rate));
   if (p.game) body.append(gameCard(p.game, p.gx));
   if (p.quote) body.append(quoteCard(q));
@@ -6420,7 +6479,7 @@ function fillNote(el, x) {
   if (el._sig === sig) return;
   el._sig = sig;
   el.className = 'nt' + (fresh ? ' new' : '');
-  el._go = x.rx ? '#remix-' + x.rx : x.type === 'follow' ? profHref(x.who) : x.cm ? '#fc-' + x.sid + '.' + x.ch + '~' + x.mid : x.sid ? '#f-' + x.sid : x.t ? '#t-' + x.t.id : x.p ? '#post-' + x.p.id : '#home';
+  el._go = x.dw ? '#draw-' + x.dw : x.rx ? '#remix-' + x.rx : x.type === 'follow' ? profHref(x.who) : x.cm ? '#fc-' + x.sid + '.' + x.ch + '~' + x.mid : x.sid ? '#f-' + x.sid : x.t ? '#t-' + x.t.id : x.p ? '#post-' + x.p.id : '#home';
   if (x.cm) {
     el.replaceChildren(h('div', { class: 'ni ' + NT[x.type][0] }, icon(NT[x.type][0])), h('div', null,
       h('div', { class: 'who' }, h('a', { class: 'ava', href: profHref(x.who), tabindex: '-1', 'aria-hidden': 'true' }, avatar(x.who, 's32')), h('span', null, h('b', { text: w.name }), ' ' + NT[x.type][1] + ' ', h('b', { text: '#' + (chn ? chn.n : x.ch) }), sp ? ' in ' + sp.m.n : ''), h('time', { text: ago(x.at) })),
@@ -6668,7 +6727,8 @@ function composer(o) {
   const pm = postMediaOK() ? mediaPicker(() => sync()) : null;
   const form = h('form', { class: 'composer' + (o.big ? ' big' : '') }, h('span', { class: 'ava' }, avatar(S.uid)),
     h('div', null, ta, mbox, pm ? [pm.strip, pm.altRow] : null, o.quote ? quoteCard(S.idx.posts.get(o.quote)) : null, o.game ? gameCard(o.game) : null, sugg, pm ? pm.note : null,
-      h('div', { class: 'cbar' }, pm ? [pm.btn, pm.input] : null, aiBtn, h('span', { class: 'grow' }), count, go)));
+      h('div', { class: 'cbar' }, pm ? [pm.btn, pm.input] : null,
+        o.reply || o.quote || o.game ? null : h('button', { type: 'button', class: 'ghost mbtn dwbtn', 'aria-label': 'Draft order draw', title: 'Draft order draw', onclick: () => dwSetup() }, icon('shuffle')), aiBtn, h('span', { class: 'grow' }), count, go)));
   Object.assign(c, { ta, sugg, form, pm });
   const sync = () => {
     const n = [...ta.value].length, left = LIMIT - n;
@@ -7669,6 +7729,255 @@ const VIEWS = {
   }
 };
 VIEWS.me = VIEWS.profile;
+/* ---------- live draft order draws ----------
+   A draw is a post with a draw in it: a league's name, its teams, and when it starts. When the time comes, the host's
+   Leto draws the order one pick at a time, from the last pick to the first, and writes each pick into the post as it
+   goes, so everyone watching sees it land together. Each pick is chosen at the moment it's revealed, so nobody knows the
+   order beforehand, the host included. Only the host's device draws: if they close Leto partway, it waits for them. */
+const DW_RX = ['🔥', '😂', '😱', '👏'], DW_SEEN = 'leto.draws';
+Object.assign(ICONS, { share: '<path d="M12 3.5v11"/><path d="m7.5 8 4.5-4.5L16.5 8"/><path d="M5 12.5v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/>', shuffle: '<path d="M3 7h3.2c2.3 0 3.6 1 4.9 3.1l1.8 2.8c1.3 2.1 2.6 3.1 4.9 3.1H21"/><path d="M3 17h3.2c1.7 0 2.9-.6 3.9-1.8M14 8.8c1-1.2 2.2-1.8 3.8-1.8H21"/><path d="m18 4 3 3-3 3M18 13l3 3-3 3"/>' });
+const dwGap = () => (W.__dwGap > 0 ? W.__dwGap : 8000);
+function cleanDraw(d) {
+  if (!isObj(d)) return null;
+  const n = str(d.n, 60), t = Array.isArray(d.t) ? d.t.map(x => str(x, 40)).filter(Boolean).slice(0, 32) : [];
+  if (!n || t.length < 2) return null;
+  const seen = new Set(), r = [];
+  if (Array.isArray(d.r)) for (const i of d.r) if (Number.isInteger(i) && i >= 0 && i < t.length && !seen.has(i)) { seen.add(i); r.push(i); }
+  const st = r.length >= t.length ? 'done' : d.st === 'live' || d.st === 'done' ? 'live' : 'wait';
+  return { n, t, at: num(d.at), st, r, go: num(d.go), lt: num(d.lt), end: num(d.end) };
+}
+/* the order so far: pick number to team, or -1 while it's still to come. The first pick drawn is the last pick */
+const dwOrder = (d, shown) => { const n = d.t.length, out = new Array(n).fill(-1); d.r.slice(0, shown).forEach((ti, k) => { out[n - 1 - k] = ti; }); return out; };
+const dwRand = n => { const a = new Uint32Array(1); W.crypto.getRandomValues(a); return a[0] % n; };
+function dwWhen(t) {
+  const d = new Date(t), now = new Date(), tm = d.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
+  if (d.toDateString() === now.toDateString()) return 'today at ' + tm;
+  if (d.toDateString() === new Date(now.getTime() + DAY).toDateString()) return 'tomorrow at ' + tm;
+  return d.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' }) + ' at ' + tm;
+}
+function dwLeft(ms) {
+  const s = Math.max(0, Math.ceil(ms / 1000)), m = Math.floor(s / 60), hr = Math.floor(m / 60), dy = Math.floor(hr / 24);
+  return dy ? dy + 'd ' + (hr % 24) + 'h' : hr ? hr + 'h ' + (m % 60) + 'm' : m ? m + 'm ' + String(s % 60).padStart(2, '0') + 's' : s + 's';
+}
+const dwUrl = id => pageUrl() + '#draw-' + id;
+const dwHost = p => '@' + (who(p.uid).handle || who(p.uid).name);
+/* draws you've opened: you get a notification when they start */
+function dwSeen(id) { try { return (JSON.parse(LS.get(DW_SEEN) || '[]') || []).includes(id); } catch (e) { return false; } }
+function dwMark(id) { try { const a = (JSON.parse(LS.get(DW_SEEN) || '[]') || []).filter(x => x !== id); a.unshift(id); LS.set(DW_SEEN, JSON.stringify(a.slice(0, 30))); } catch (e) {} }
+
+/* in feeds */
+function drawCard(p) {
+  const d = p.draw, o = dwOrder(d, d.r.length), top = o.slice(0, 3).map((ti, i) => (i + 1) + '. ' + d.t[ti]).join(', ');
+  return h('a', { class: 'dwcard' + (d.st === 'live' ? ' live' : ''), href: '#draw-' + p.id }, h('span', { class: 'dwc-i' }, icon('shuffle')),
+    h('span', { class: 'rxk' }, h('b', { text: d.n }),
+      h('span', null, d.st === 'live' ? [h('i', { class: 'ldot', 'aria-hidden': 'true' }), ' Live now, ' + plural(d.r.length, 'pick', 'picks') + ' drawn'] : d.st === 'done' ? top + (d.t.length > 3 ? '…' : '') : 'Draft order draw, ' + dwWhen(d.at))),
+    h('span', { class: 'rxgo', text: d.st === 'live' ? 'Watch' : d.st === 'done' ? 'See it' : 'Open' }));
+}
+
+/* setting one up, or changing it before it starts */
+const dwInput = t => { const d = new Date(t - new Date(t).getTimezoneOffset() * MIN); return d.toISOString().slice(0, 16); };
+function dwSetup(p) {
+  if (!needJoin()) return;
+  const d = p && p.draw, soon = new Date(); soon.setMinutes(0, 0, 0); soon.setHours(soon.getHours() + 1);
+  const nm = h('input', { id: 'dw-n', class: 'inp', maxlength: '60', autocomplete: 'off', placeholder: 'Your league’s name', value: d ? d.n : '' });
+  const tt = h('textarea', { id: 'dw-t', class: 'inp', rows: '8', placeholder: 'One team or manager per line' });
+  const when = h('input', { id: 'dw-w', class: 'inp', type: 'datetime-local', value: dwInput(d ? d.at : soon.getTime()), min: dwInput(Date.now()) });
+  const cap = h('textarea', { id: 'dw-c', class: 'inp', rows: '2', maxlength: String(LIMIT), placeholder: 'Say something about it (optional)' });
+  const cnt = h('p', { class: 'fine', 'aria-live': 'polite' }), err = h('p', { class: 'err', role: 'alert' });
+  const btn = h('button', { type: 'submit', class: 'primary big', text: p ? 'Save changes' : 'Post the draw' });
+  tt.value = d ? d.t.join('\n') : '';
+  cap.value = p ? p.text : '';
+  const teams = () => tt.value.split('\n').map(x => x.trim()).filter(Boolean);
+  const paint = () => { const n = teams().length; cnt.textContent = n ? plural(n, 'team', 'teams') + (n > 32 ? ': that’s more than 32' : '') : 'One team or manager per line.'; };
+  tt.addEventListener('input', paint); paint();
+  openDlg(h('div', { class: 'dlg-pad' }, dlgHead(p ? 'Change the draw' : 'Draft order draw'),
+    h('p', { class: 'lead', text: 'Leto draws your league’s draft order live, one pick at a time, and everyone watching sees each pick land at the same moment.' }),
+    h('form', { class: 'joinf', onsubmit: async e => {
+      e.preventDefault();
+      const n = nm.value.trim(), t = teams(), at = new Date(when.value).getTime();
+      const dup = t.find((x, i) => t.findIndex(y => y.toLowerCase() === x.toLowerCase()) !== i);
+      err.textContent = !n ? 'Give it a name, like your league’s.' : t.length < 2 ? 'Add at least 2 teams, one per line.' : t.length > 32 ? 'A draw can have up to 32 teams.'
+        : t.some(x => x.length > 40) ? 'Keep each team under 40 characters.' : dup ? dup + ' is in there twice.' : !isFinite(at) ? 'Pick a day and a time.' : at < Date.now() - MIN ? 'Pick a time that hasn’t happened yet.' : '';
+      if (err.textContent) return;
+      btn.disabled = true;
+      const draw = { n, t, at, st: 'wait', r: [], go: 0, lt: 0, end: 0 };
+      if (p) {
+        const cur = S.idx.posts.get(p.id);
+        if (!cur || !cur.draw || cur.draw.st !== 'wait') { err.textContent = 'It’s already started, so it can’t be changed now.'; btn.disabled = false; return; }
+        if (await dwSave(cur, draw, cap.value.trim())) { closeDlg(); toast('Saved.'); } else btn.disabled = false;
+        return;
+      }
+      try { const np = await publish({ text: cap.value.trim(), draw }); closeDlg(); W.location.hash = '#draw-' + np.id; toast('Posted. Share the link so your league can watch.'); }
+      catch (x) { btn.disabled = false; }
+    } }, h('label', { class: 'lab', for: 'dw-n', text: 'Name' }), nm, h('label', { class: 'lab', for: 'dw-t', text: 'Teams' }), tt, cnt,
+      h('label', { class: 'lab', for: 'dw-w', text: 'When' }), when,
+      h('p', { class: 'fine', text: 'Have Leto open on your phone at that time: the draw runs from your phone. You can also start it early.' }),
+      h('label', { class: 'lab', for: 'dw-c', text: 'Caption' }), cap, err, btn)));
+}
+
+/* the host's phone runs the draw: it starts on time (if Leto's open), then draws a pick every few seconds */
+async function dwSave(p, d, text) {
+  const body = { text: text == null ? p.text : text, at: p.at, reply: null, quote: null, repost: null, ai: false, draw: d };
+  S.dwState.set(p.id, d);
+  try { await put(S.db.doc('people/' + S.uid + '/posts/' + p.id), body); return true; }
+  catch (e) { S.dwState.delete(p.id); writeFailed(e); return false; }
+}
+const dwNow = p => { const x = S.dwState.get(p.id); return x && x.r.length >= p.draw.r.length && x.at === p.draw.at ? x : p.draw; };
+const dwDue = d => d.st === 'wait' && Date.now() >= d.at && Date.now() - d.at < 30 * MIN;
+async function dwStart(p) {
+  const d = dwNow(p);
+  if (p.uid !== S.uid || d.st !== 'wait' || S.dwBusy) return;
+  S.dwBusy = true;
+  const now = Date.now();
+  if (await dwSave(p, Object.assign({}, d, { st: 'live', go: now, lt: now, r: [] }))) S.dwNext.set(p.id, now + Math.max(1500, dwGap() * 0.7));
+  S.dwBusy = false;
+  dwArm();
+}
+async function dwTick() {
+  if (S.dwBusy || !S.uid) return;
+  const now = Date.now(), mine = [...S.idx.posts.values()].filter(p => p.uid === S.uid && p.draw && (p.draw.st === 'live' || (p.draw.st === 'wait' && p.draw.at - now < DAY)));
+  if (!mine.length) { clearInterval(S.dwTimer); S.dwTimer = null; return; }
+  for (const p of mine) {
+    const d = dwNow(p);
+    if (d.st === 'wait') { if (dwDue(d)) { await dwStart(p); return; } continue; }
+    if (d.st !== 'live') continue;
+    if (!S.dwNext.has(p.id)) S.dwNext.set(p.id, now + 2500);
+    if (now < S.dwNext.get(p.id)) continue;
+    S.dwBusy = true;
+    const left = d.t.map((_, i) => i).filter(i => !d.r.includes(i)), r = d.r.concat([left[dwRand(left.length)]]), done = r.length >= d.t.length;
+    if (await dwSave(p, Object.assign({}, d, { r, lt: now, st: done ? 'done' : 'live', end: done ? now : 0 }))) {
+      const after = d.t.length - r.length;
+      if (done) S.dwNext.delete(p.id); else S.dwNext.set(p.id, Date.now() + (after === 1 ? dwGap() * 0.6 : after === 2 ? dwGap() * 1.4 : dwGap()));
+    } else S.dwNext.set(p.id, Date.now() + 4000);
+    S.dwBusy = false;
+    return;
+  }
+}
+function dwArm() {
+  if (S.dwTimer || !S.uid || !S.idx || !S.idx.posts) return;
+  const now = Date.now();
+  if ([...S.idx.posts.values()].some(p => p.uid === S.uid && p.draw && (p.draw.st === 'live' || (p.draw.st === 'wait' && p.draw.at - now < DAY)))) S.dwTimer = setInterval(dwTick, 500);
+}
+
+/* watching it: the post itself (in case its author's posts aren't followed live), who else is here, and reactions */
+function dwWatch(v, p) {
+  liveSub(v, 'dp', () => S.db.doc('people/' + p.uid + '/posts/' + p.id).onSnapshot(s => {
+    if (S.subs.has(p.uid)) return;
+    const q = s.exists ? cleanPost(p.uid, p.id, s.data()) : null, list = (S.postsBy.get(p.uid) || []).filter(x => x.id !== p.id);
+    if (q) list.push(q);
+    S.postsBy.set(p.uid, list); schedule();
+  }, () => {}));
+  liveSub(v, 'tick', () => { const t = setInterval(() => { if (V === v) schedule(); }, 1000); return () => clearInterval(t); });
+  if (!S.room) { if (!S.roomState) roomStart(); return; }
+  if (S.roomOff || v.room || v.rbusy) return;
+  v.rbusy = true;
+  S.room.join('draw' + p.id).then(r => {
+    if (V !== v) { r.leave().catch(() => {}); return; }
+    v.room = r;
+    try { r.onPeers(() => schedule(), () => {}); } catch (e) {}
+    try { if (typeof r.onMessage === 'function') r.onMessage(m => { if (m && m.t === 'rx' && DW_RX.includes(m.e)) dwFloat(v, m.e); }); } catch (e) {}
+    v.subs.set('room', () => r.leave().catch(() => {}));
+    schedule();
+  }, () => { v.rbusy = false; });
+}
+function dwWatching(v) {
+  if (!v.room) return 0;
+  try { return new Set(v.room.peers().map(x => x.by).filter(Boolean)).size; } catch (e) { return 0; }
+}
+function dwFloat(v, e) {
+  const box = v.fx;
+  if (!box || box.childElementCount > 24) return;
+  const f = h('span', { class: 'rxf', text: e, 'aria-hidden': 'true' });
+  f.style.left = (6 + Math.random() * 82) + '%';
+  f.addEventListener('animationend', () => f.remove());
+  box.append(f);
+  setTimeout(() => f.remove(), 3200);
+}
+function dwReact(v, e) {
+  const now = Date.now();
+  if (now - (v.rxAt || 0) < 250) return;
+  v.rxAt = now;
+  dwFloat(v, e);
+  if (v.room && typeof v.room.send === 'function') v.room.send({ t: 'rx', e }).catch(() => {});
+}
+/* each new pick: the names flick past for a moment, then it lands */
+function dwAnimate(v, d) {
+  const k = v.shown, pool = d.t.filter((_, i) => !d.r.slice(0, k).includes(i)), still = !!(D.documentElement.hasAttribute('data-reduce-motion') || (W.matchMedia && W.matchMedia('(prefers-reduced-motion: reduce)').matches));
+  v.anim = { k, end: Date.now() + (still ? 600 : 2400) };
+  const spin = () => { if (v.nameEl && pool.length) v.nameEl.textContent = pool[dwRand(pool.length)]; };
+  if (!still) { spin(); v.animT = setInterval(spin, 90); }
+  setTimeout(() => { clearInterval(v.animT); v.anim = null; v.shown = k + 1; v.landed = k; v.stage._k = ''; schedule(); }, v.anim.end - Date.now());
+}
+
+VIEWS.draw = {
+  mount(v) {
+    v.shown = -1;
+    v.head = h('div', { class: 'hold' }); v.stage = h('div', { class: 'dw-stage', 'aria-live': 'polite' }); v.fx = h('div', { class: 'dw-fx', 'aria-hidden': 'true' });
+    v.bar = h('div'); v.host = h('div'); v.list = h('div'); v.foot = h('div');
+    v.root = h('div', { class: 'dwpg' }, v.head, h('div', { class: 'dw-wrap' }, v.stage, v.fx), v.bar, v.host, v.list, v.foot);
+  },
+  update(v) {
+    const p = S.idx.posts.get(v.route.id);
+    if (!p || !p.draw) {
+      setKey(v.head, 'x', () => vhead('Draft draw', true));
+      setKey(v.stage, 'x' + !!S.peopleReady, () => h('p', { class: 'state', text: !S.peopleReady ? 'Loading…' : p ? 'This post isn’t a draw.' : 'This draw was deleted.' }));
+      for (const b of [v.bar, v.host, v.list, v.foot]) { b.replaceChildren(); b._k = ''; }
+      return;
+    }
+    if (v.pid !== p.id) { v.pid = p.id; dwMark(p.id); }
+    dwWatch(v, p);
+    const d = p.draw, n = d.t.length, now = Date.now(), host = p.uid === S.uid;
+    if (v.shown < 0 || d.r.length < v.shown) v.shown = d.r.length;
+    if (!v.anim && d.r.length > v.shown) { if (d.r.length - v.shown > 1) v.shown = d.r.length - 1; dwAnimate(v, d); }
+    const shown = v.anim ? v.anim.k : v.shown, done = d.st === 'done' && shown >= n, stale = d.st === 'live' && now - d.lt > Math.max(20000, dwGap() * 3);
+    setKey(v.head, d.st + (done ? 'd' : '') + dwWhen(d.at), () => vhead('Draft draw', true, done ? 'Final order' : d.st === 'live' ? 'Live now' : 'Starts ' + dwWhen(d.at)));
+    let lab, big, sub, cls = '';
+    if (v.anim) { lab = 'Pick ' + (n - v.anim.k) + ' goes to'; big = null; sub = ''; cls = ' spin'; }
+    else if (d.st === 'wait') {
+      const due = now >= d.at;
+      lab = due ? 'It’s time' : 'Starts in'; big = due ? (host ? 'Starting…' : 'Any moment now') : dwLeft(d.at - now);
+      sub = due ? (host ? (dwDue(d) ? 'Here we go.' : 'Press Start when you’re ready.') : 'Waiting for ' + dwHost(p) + ' to start it.') : dwWhen(d.at).replace(/^./, c => c.toUpperCase()) + '. ' + plural(n, 'team', 'teams') + '.';
+    } else if (shown === 0) { lab = 'Here we go'; big = 'Pick ' + n + ' is up first'; sub = plural(n, 'team', 'teams') + ' in the draw.'; }
+    else {
+      const last = d.r[shown - 1], pk = n - shown + 1;
+      lab = 'Pick ' + pk + ' goes to'; big = d.t[last]; cls = v.landed === shown - 1 ? ' land' : '';
+      sub = done ? 'That’s the order. Good luck, everyone.' : stale ? 'Waiting for ' + dwHost(p) + ' to carry on.' : 'Pick ' + (pk - 1) + ' is next.';
+      if (pk === 1) cls += ' first';
+    }
+    const sig = [lab, big, sub, cls, d.n, v.anim ? v.anim.k : ''].join('|');
+    if (v.stage._k !== sig) {
+      v.stage._k = sig;
+      v.nameEl = h('p', { class: 'dw-big', text: big == null ? '' : big });
+      v.stage.className = 'dw-stage' + cls;
+      v.stage.replaceChildren(h('p', { class: 'dw-n', text: d.n }), h('p', { class: 'dw-lab', text: lab }), v.nameEl, sub ? h('p', { class: 'dw-sub', text: sub }) : null);
+      if (v.anim) { const pool = d.t.filter((_, i) => !d.r.slice(0, v.anim.k).includes(i)); v.nameEl.textContent = pool[dwRand(pool.length)] || ''; }
+    }
+    const w = dwWatching(v);
+    setKey(v.bar, [w, d.st, done].join('|'), () => h('div', { class: 'dw-bar' },
+      d.st === 'live' && !done ? h('span', { class: 'dw-live' }, h('i', { class: 'ldot', 'aria-hidden': 'true' }), 'Live') : null,
+      w ? h('span', { class: 'dw-w' }, icon('eye'), w + ' watching') : null, h('span', { class: 'grow' }),
+      DW_RX.map(e => h('button', { type: 'button', class: 'dw-rx', 'aria-label': 'React with ' + e, text: e, onclick: () => dwReact(v, e) }))));
+    setKey(v.host, [host, d.st, done, dwDue(d), now >= d.at, !!S.me, S.peopleReady].join('|'), () => {
+      const share = h('div', { class: 'row dw-share' },
+        h('button', { type: 'button', class: 'ghost sm', onclick: () => copyText(dwUrl(p.id)) }, icon('link'), 'Copy link'),
+        W.navigator.share ? h('button', { type: 'button', class: 'ghost sm', onclick: () => W.navigator.share({ title: d.n + ' draft draw', text: 'Watch the ' + d.n + ' draft order draw live on Leto', url: dwUrl(p.id) }).catch(() => {}) }, icon('share'), 'Share') : null);
+      const join = !S.me && S.peopleReady ? h('p', { class: 'fine' }, 'To reply and post on Leto, ', h('a', { href: '#home', text: 'pick your handle' }), '.') : null;
+      if (done) return h('div', { class: 'dw-host' }, join, h('div', { class: 'row dw-share' },
+        h('button', { type: 'button', class: 'ghost sm', onclick: () => copyText(d.n + ' draft order\n' + dwOrder(d, n).map((ti, i) => (i + 1) + '. ' + d.t[ti]).join('\n') + '\n' + dwUrl(p.id)) }, icon('copy'), 'Copy the order'),
+        h('a', { class: 'ghost sm', href: '#post-' + p.id }, icon('reply'), 'Talk about it')));
+      if (!host) return h('div', { class: 'dw-host' }, d.st === 'wait' ? h('p', { class: 'fine', text: 'Keep this page open and the draw will play here when ' + dwHost(p) + ' starts it.' }) : null, join, share);
+      if (d.st === 'live') return h('div', { class: 'dw-host' }, h('p', { class: 'fine', text: 'Leto is drawing from your phone. Keep Leto open until it’s done.' }), share);
+      return h('div', { class: 'dw-host' }, h('div', { class: 'row' }, h('button', { type: 'button', class: 'primary', onclick: async e => { e.currentTarget.disabled = true; await dwStart(S.idx.posts.get(p.id) || p); } }, icon('play'), 'Start now'),
+        h('button', { type: 'button', class: 'ghost', onclick: () => dwSetup(S.idx.posts.get(p.id) || p) }, icon('edit'), 'Change it')),
+        h('p', { class: 'fine', text: 'It starts by itself at the time you picked, as long as Leto is open on your phone. Share the link so your league can watch.' }), share);
+    });
+    const o = dwOrder(d, shown);
+    setKey(v.list, o.join() + '|' + v.landed + '|' + d.t.join('\u0001'), () => h('ol', { class: 'dw-list', 'aria-label': 'Draft order' }, o.map((ti, i) => h('li', { class: (ti < 0 ? 'tbd' : '') + (ti >= 0 && v.landed != null && d.r[v.landed] === ti ? ' new' : '') },
+      h('span', { class: 'dw-pk', text: String(i + 1) }), h('span', { class: 'dw-tm', text: ti < 0 ? 'To be drawn' : d.t[ti] })))));
+    setKey(v.foot, p.id, () => h('p', { class: 'fine padrow dw-foot' }, 'Hosted by ', h('a', { href: profHref(p.uid), text: dwHost(p) }), '. Each pick is drawn the moment it’s revealed, so nobody knows the order in advance. ', h('a', { href: '#post-' + p.id, text: 'Replies' }), '.'));
+  }
+};
+Object.assign(NT, { drawlive: ['shuffle', 'started a live draft draw'] });
 /* ---------- Remix: picture challenges, after Something Awful's Photoshop Friday ----------
    Someone posts a picture as a challenge, and everyone else posts their own edit of it. Both are ordinary posts, so they
    show in feeds like anything else: a challenge is a photo post marked rx, and a remix quotes the challenge with a
@@ -9471,6 +9780,7 @@ function afterIndex() {
   if (S.db && S.uid) watchPrefs();
   if (S.spaces && S.db && S.uid) { watchSpaces(); spRoles(); watchMentions(); }
   if (S.mod && S.db && S.uid) watchMod();
+  dwArm();
   if (S.live && S.db && S.uid) { watchRadio(); watchTmdb(); }
   if (S.me && canPost() && S.keyState === 'idle' && S.peopleReady) ensureKeys();
   if (S.prefsReady) { S.roomOff = !prefsNow().act; if (S.me && !S.roomOff && !S.roomState) roomStart(); }
@@ -10439,6 +10749,7 @@ function parseRoute() {
   try { s = decodeURIComponent(W.location.hash.slice(1)); } catch (e) {}
   if (['explore', 'notifications', 'me', 'messages', 'forums', 'reviews', 'radio', 'remix', 'rules', 'reports'].includes(s)) return { name: s };
   if ((m = s.match(/^remix-([a-z0-9]{6,40})$/))) return { name: 'rmx', id: m[1] };
+  if ((m = s.match(/^draw-([a-z0-9]{6,40})$/))) return { name: 'draw', id: m[1] };
   if ((m = s.match(/^room-([a-z0-9]{10,16})$/))) return { name: 'room', id: m[1] };
   if (s === 'films') return { name: 'reviews', kind: 'film' };
   if ((m = s.match(/^reviews-([a-z]+)$/)) && KINDS[m[1]]) return { name: 'reviews', kind: m[1] };
