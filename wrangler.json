@@ -3,6 +3,10 @@
   "compatibility_date": "2026-12-01",
   "workers_dev": true,
   "preview_urls": false,
-  "build": { "command": "rm -rf site && mkdir site && cp index.html rules.html site/ && (cp share.jpg site/ || echo 'No share.jpg, carrying on without it')" },
-  "assets": { "directory": "./site" }
+  "build": {
+    "command": "rm -rf site && mkdir site && cp index.html rules.html site/ && for f in sw.js manifest.json icon.png inter.woff2 share.jpg; do if [ -f \"$f\" ]; then cp \"$f\" site/; else echo \"No $f, carrying on without it\"; fi; done"
+  },
+  "assets": {
+    "directory": "./site"
+  }
 }
