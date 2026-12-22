@@ -1,0 +1,8 @@
+{
+  "name": "leto",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "build": { "command": "rm -rf site && mkdir site && cp index.html rules.html site/ && (cp share.jpg site/ || echo 'No share.jpg, carrying on without it')" },
+  "assets": { "directory": "./site" }
+}
